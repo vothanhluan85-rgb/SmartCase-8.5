@@ -86,7 +86,7 @@ function moGiaoDienChinh() {
         .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no')
         .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   
-  SpreadsheetApp.getUi().showModalDialog(output, "TRỢ LÝ THẨM PHÁN V8.5");
+  SpreadsheetApp.getUi().showModalDialog(output, " ");
 }
 
 /**

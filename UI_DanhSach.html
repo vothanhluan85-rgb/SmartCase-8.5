@@ -1,204 +1,187 @@
 <!--
   =========================================================================
-  HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - SỔ THỤ LÝ ĐIỆN TỬ & DASHBOARD VĨ MÔ
-  TỆP: UI_DanhSach.html - CHUẨN MỰC TACTILE & ELEGANT (BLACKBERRY-INSPIRED)
-  -------------------------------------------------------------------------
-  - THIẾT KẾ: Ngôn ngữ phẳng, viền Hairline 1px, Typography Inter sắc nét.
-  - 8 THẺ DASHBOARD: Co giãn đàn hồi trên Desktop, trượt mượt mà trên Mobile.
-  - BẢNG SỔ THỤ LÝ: Header dính (Sticky), dòng kẻ mỏng #f1f5f9, phân tách 2 dòng đương sự.
-  - PHẢN HỒI LỌC 0MS: Bộ lọc đa tiêu chí chạy tức thì trên RAM Client.
+  HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - SỔ THỤ LÝ ĐIỆN TỬ
+  TỆP: UI_DanhSach.html - BẢN TỐI ƯU KHÔNG GIAN LÀM VIỆC TẬP TRUNG
+  - GIẢI PHÓNG TỐI ĐA DIỆN TÍCH CHO BẢNG ÁN (MAX-HEIGHT Calc(100vh - 175px))
+  - THANH CÔNG CỤ LỌC PHÂN VẾ RÀNH MẠCH, TUYỆT ĐỐI KHÔNG XÔ LỆCH / ĐÈ CHỮ
   =========================================================================
 -->
 
 <style>
-  /* =========================================================================
-     1. DASHBOARD STATS GRID: 8 CỘT ĐÀN HỒI (EXECUTIVE TACTILE)
-     ========================================================================= */
+  /* 1. KHỐI 8 Ô THỐNG KÊ GỌN GÀNG (74PX) */
   .stat-grid-8 {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
 
   .stat-box {
     background: #ffffff;
-    border-radius: 10px;
-    padding: 10px 12px;
-    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     cursor: pointer;
     user-select: none;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 96px;
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 72px;
+    min-height: 72px;
+    max-height: 72px;
+    transition: all 0.12s ease;
     position: relative;
     overflow: hidden;
   }
   
   .stat-box:hover {
-    transform: translateY(-1.5px);
-    box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.08);
-    border-color: #cbd5e1;
+    border-color: #94a3b8;
+    background-color: #f8fafc;
   }
   
   .stat-box.active-filter {
-    border: 1.5px solid #2563eb !important;
+    border: 1.5px solid #1a73e8 !important;
     background-color: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15) !important;
   }
 
   .stat-box-title {
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
     color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    line-height: 1.3;
+    letter-spacing: 0.4px;
+    line-height: 1.1;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin: 0;
   }
 
   .stat-box-val {
-    font-size: 23px;
+    font-size: 18px;
     font-weight: 800;
-    line-height: 1.1;
-    margin: 3px 0 2px;
-    letter-spacing: -0.5px;
+    line-height: 1;
+    margin: 1px 0;
+    letter-spacing: -0.3px;
     font-variant-numeric: tabular-nums;
   }
 
   .stat-box-sub {
-    font-size: 11px;
+    font-size: 9.5px;
     color: #64748b;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.1;
   }
 
   .stat-box-reminder {
-    border: 1.5px solid #fecaca !important;
+    border: 1.5px solid #fca5a5 !important;
     background: #fffafa !important;
-  }
-  .stat-box-reminder:hover {
-    border-color: #fca5a5 !important;
-    box-shadow: 0 4px 10px -2px rgba(220, 38, 38, 0.1) !important;
   }
   .stat-box-reminder.active-filter {
     border-color: #dc2626 !important;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
   }
 
-  /* =========================================================================
-     2. THANH CÔNG CỤ TOOLBAR SẮC NÉT & BỘ LỌC ĐA TIÊU CHÍ
-     ========================================================================= */
+  /* 2. THANH CÔNG CỤ LỌC TINH GỌN (32PX) */
   .toolbar-container {
     background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    padding: 4px 8px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
 
   .search-wrapper {
     position: relative;
-    flex: 1 1 200px;
-    min-width: 160px;
-    max-width: 300px;
+    width: 240px;
+    flex-shrink: 0;
   }
   .search-wrapper .fa-search {
     position: absolute;
-    left: 11px;
+    left: 9px;
     top: 50%;
     transform: translateY(-50%);
     color: #94a3b8;
     font-size: 11px;
   }
   .search-wrapper input {
-    padding-left: 28px !important;
-    border-radius: 6px !important;
+    height: 30px !important;
+    padding-left: 26px !important;
+    border-radius: 5px !important;
     background-color: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     font-weight: 600 !important;
     color: #0f172a !important;
-    height: 32px;
-    transition: all 0.15s ease;
   }
   .search-wrapper input:focus {
     background-color: #ffffff !important;
-    border-color: #2563eb !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    border-color: #1a73e8 !important;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.12) !important;
     outline: none;
   }
 
-  .toolbar-container .form-control, 
-  .toolbar-container .form-select {
-    background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #1e293b;
-    height: 32px;
-    transition: all 0.15s ease;
+  .toolbar-input-sm {
+    height: 30px !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 5px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    padding: 0 6px !important;
   }
-  .toolbar-container .form-control:focus, 
-  .toolbar-container .form-select:focus {
-    background-color: #ffffff;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  .toolbar-input-sm:focus {
+    border-color: #1a73e8 !important;
     outline: none;
   }
 
   .btn-action-tool {
-    border-radius: 7px !important;
+    border-radius: 5px !important;
     font-weight: 700 !important;
-    font-size: 11.5px !important;
-    height: 32px !important;
-    padding: 0 0.75rem !important;
+    font-size: 11px !important;
+    height: 30px !important;
+    padding: 0 9px !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
-    transition: all 0.15s ease;
     border: 1px solid transparent;
     white-space: nowrap;
     text-decoration: none;
+    transition: all 0.1s ease;
   }
   .btn-action-primary {
-    background-color: #2563eb !important;
+    background-color: #1e3a8a !important;
     color: #ffffff !important;
-    border-color: #2563eb !important;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
   }
   .btn-action-primary:hover { 
-    background-color: #1d4ed8 !important; 
-    transform: translateY(-1px);
+    background-color: #172554 !important; 
   }
   .btn-action-outline {
     background-color: #ffffff !important;
     color: #334155 !important;
     border-color: #cbd5e1 !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
   }
   .btn-action-outline:hover { 
     background-color: #f8fafc !important; 
-    color: #0f172a !important; 
     border-color: #94a3b8 !important;
-    transform: translateY(-1px);
   }
 
-  /* =========================================================================
-     3. BẢNG DỮ LIỆU SỔ THỤ LÝ (HAIRLINE TABLE-ELEGANT)
-     ========================================================================= */
+  /* 3. BẢNG SỔ THỤ LÝ MỞ RỘNG TỐI ĐA */
   .table-card-wrapper {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
     overflow: hidden;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
   }
@@ -207,106 +190,62 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 13px;
+    margin: 0;
   }
-  
   .table-elegant thead th {
-    background-color: #f8fafc;
+    background-color: #f1f5f9;
     color: #475569;
+    font-size: 10px;
     font-weight: 800;
-    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    padding: 9px 12px;
-    border-bottom: 1px solid #e2e8f0;
+    padding: 7px 10px;
+    border-bottom: 1.5px solid #cbd5e1;
     white-space: nowrap;
     position: sticky;
     top: 0;
     z-index: 10;
   }
-
-  .table-elegant tbody tr {
-    transition: background-color 0.1s ease;
-  }
-  .table-elegant tbody tr:hover {
-    background-color: #f8fafd;
-  }
   .table-elegant tbody td {
-    padding: 9px 12px;
+    padding: 7px 10px;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
     color: #1e293b;
+    font-size: 12px;
+  }
+  .table-elegant tbody tr:hover td {
+    background-color: #f8fafd;
   }
 
-  /* =========================================================================
-     4. TỐI ƯU HÓA MOBILE CHỐNG LỆCH HÀNG
-     ========================================================================= */
-  @media (max-width: 1440px) {
+  @media (max-width: 991.98px) {
     .stat-grid-8 {
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 6px;
     }
+    .stat-grid-8::-webkit-scrollbar { display: none; }
+    .stat-box { min-width: 130px; flex-shrink: 0; }
   }
-
-  @media (max-width: 767.98px) {
-    .stat-grid-8 {
-      display: flex !important;
-      flex-wrap: nowrap !important;
-      overflow-x: auto !important;
-      gap: 8px !important;
-      padding-bottom: 4px !important;
-      margin-bottom: 8px !important;
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-    }
-    .stat-grid-8::-webkit-scrollbar { display: none !important; }
-
-    .stat-box {
-      min-height: 40px !important;
-      height: 40px !important;
-      padding: 6px 12px !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      gap: 8px !important;
-      flex: 0 0 auto !important;
-      border-radius: 20px !important;
-    }
-    .stat-box-title {
-      font-size: 10.5px !important;
-      margin: 0 !important;
-      white-space: nowrap !important;
-    }
-    .stat-box-val {
-      font-size: 14.5px !important;
-      margin: 0 !important;
-      font-weight: 800 !important;
-    }
-    .stat-box-sub {
-      display: none !important;
-    }
-    #notification-hub {
-      min-width: 180px !important;
-    }
-  }
-
 </style>
 
 <div class="animate-fadeIn">
 
   <!-- ========================================================= -->
-  <!-- 1. KHỐI 8 THẺ THỐNG KÊ DASHBOARD (VĨ MÔ 0MS)               -->
+  <!-- 1. KHỐI 8 Ô THỐNG KÊ (NÉN CHUẨN 72PX, ĐẦY ĐỦ DỮ LIỆU)      -->
   <!-- ========================================================= -->
   <div class="stat-grid-8">
     
     <!-- 1. TỔNG THỤ LÝ -->
-    <div class="stat-box active-filter sc-all" onclick="window.setFilter('category', 'ALL', event)" title="Xem toàn bộ số lượng án">
+    <div class="stat-box active-filter" onclick="window.setFilter('category', 'ALL', event)" title="Xem toàn bộ số lượng án thụ lý">
       <div class="stat-box-title">TỔNG THỤ LÝ</div>
       <div class="stat-box-val text-primary" id="stat-total">0</div>
       <div class="stat-box-sub" id="stat-sub-total">Mới: 0 | Cũ: 0</div>
     </div>
 
-    <!-- 2. ĐÃ HOÀN THÀNH -->
-    <div class="stat-box sc-finished" onclick="window.setFilter('category', 'FINISHED', event)" title="Xem các vụ án đã ra phán quyết giải quyết">
-      <div class="stat-box-title" id="stat-finished-title">ĐÃ HOÀN THÀNH</div>
+    <!-- 2. ĐÃ GIẢI QUYẾT -->
+    <div class="stat-box" onclick="window.setFilter('category', 'FINISHED', event)" title="Xem các vụ án đã giải quyết xong">
+      <div class="stat-box-title" id="stat-finished-title">ĐÃ XONG</div>
       <div class="stat-box-val text-success" id="stat-finished">0</div>
       <div class="stat-box-sub">
         <span id="stat-rate-label">Tỷ lệ:</span> <b id="stat-rate-text" class="text-success">0%</b>
@@ -314,83 +253,80 @@
     </div>
 
     <!-- 3. ĐANG GIẢI QUYẾT -->
-    <div class="stat-box sc-active" onclick="window.setFilter('category', 'ACTIVE', event)" title="Xem các hồ sơ đang trong thời hạn xử lý">
-      <div class="stat-box-title">ĐANG GIẢI QUYẾT</div>
+    <div class="stat-box" onclick="window.setFilter('category', 'ACTIVE', event)" title="Hồ sơ đang trong hạn luật định">
+      <div class="stat-box-title">ĐANG XỬ LÝ</div>
       <div class="stat-box-val text-dark" id="stat-active">0</div>
-      <div class="stat-box-sub">Hồ sơ đang xử lý</div>
+      <div class="stat-box-sub">Trong luật định</div>
     </div>
 
     <!-- 4. SẮP HẾT HẠN -->
-    <div class="stat-box sc-urgent" onclick="window.setFilter('category', 'URGENT', event)" title="Thời hạn chuẩn bị xét xử còn dưới 15 ngày">
-      <div class="stat-box-title">SẮP HẾT HẠN</div>
+    <div class="stat-box" onclick="window.setFilter('category', 'URGENT', event)" title="Thời hạn chuẩn bị xét xử còn dưới 15 ngày">
+      <div class="stat-box-title" style="color: #ea580c;">SẮP HẾT HẠN</div>
       <div class="stat-box-val" style="color: #ea580c;" id="stat-urgent">0</div>
       <div class="stat-box-sub">Còn &le; 15 ngày</div>
     </div>
 
     <!-- 5. QUÁ HẠN -->
-    <div class="stat-box sc-overdue" onclick="window.setFilter('category', 'OVERDUE', event)" title="Các vụ án đã quá thời hạn chuẩn bị xét xử">
-      <div class="stat-box-title">QUÁ HẠN</div>
+    <div class="stat-box" onclick="window.setFilter('category', 'OVERDUE', event)" title="Án đã quá hạn xét xử">
+      <div class="stat-box-title text-danger">QUÁ HẠN</div>
       <div class="stat-box-val text-danger" id="stat-overdue">0</div>
       <div class="stat-box-sub">Cần ưu tiên xử lý</div>
     </div>
 
     <!-- 6. TẠM ĐÌNH CHỈ -->
-    <div class="stat-box sc-frozen" onclick="window.setFilter('category', 'FROZEN', event)" title="Các vụ án đã ra quyết định tạm đình chỉ giải quyết">
+    <div class="stat-box" onclick="window.setFilter('category', 'FROZEN', event)" title="Vụ án đang tạm dừng giải quyết">
       <div class="stat-box-title">TẠM ĐÌNH CHỈ</div>
       <div class="stat-box-val text-secondary" id="stat-frozen">0</div>
       <div class="stat-box-sub">Đang tạm dừng</div>
     </div>
 
     <!-- 7. HG ĐỐI THOẠI -->
-    <div class="stat-box sc-hgdt" onclick="window.setFilter('category', 'HGĐT', event)" title="Án giải quyết theo Luật Hòa giải, đối thoại tại Tòa án">
-      <div class="stat-box-title">HG ĐỐI THOẠI</div>
+    <div class="stat-box" onclick="window.setFilter('category', 'HGĐT', event)" title="Hòa giải đối thoại tại Tòa án">
+      <div class="stat-box-title" style="color: #7c3aed;">HG ĐỐI THOẠI</div>
       <div class="stat-box-val" style="color: #7c3aed;">
-        <span id="stat-hgdt-success">0</span><span style="font-size: 16px; color: #cbd5e1; margin: 0 2px;">/</span><span id="stat-hgdt-total" style="font-size: 18px; font-weight: 700;">0</span>
+        <span id="stat-hgdt-success">0</span><span style="font-size: 13px; color: #94a3b8; margin: 0 1px;">/</span><span id="stat-hgdt-total" style="font-size: 14px;">0</span>
       </div>
-      <div class="stat-box-sub">Thành công / Tổng</div>
+      <div class="stat-box-sub">Thành / Tổng</div>
     </div>
 
-    <!-- 8. TRỢ LÝ NHẮC VIỆC -->
-    <div class="stat-box stat-box-reminder" id="notification-hub" onclick="window.cycleWarningCases ? window.cycleWarningCases() : null" title="Nhấp để xử lý nhanh công việc cấp bách">
-      <div class="stat-box-title" style="color: #b91c1c;">
+    <!-- 8. NHẮC VIỆC GỌN GÀNG -->
+    <div class="stat-box stat-box-reminder" id="notification-hub" onclick="window.cycleWarningCases ? window.cycleWarningCases() : null" title="Nhấp để xử lý việc gấp">
+      <div class="stat-box-title text-danger">
         <span><i class="fas fa-bell me-1"></i> NHẮC VIỆC</span>
       </div>
-      <div class="d-flex align-items-center justify-content-center flex-grow-1 text-center py-1">
-        <div id="notification-text" class="fw-bold" style="font-size: 11px; line-height: 1.4; color: #dc2626;">
-          Đang nạp dữ liệu...
+      <div class="d-flex align-items-center justify-content-center flex-grow-1 text-center py-0.5">
+        <div id="notification-text" class="fw-bold text-danger text-truncate" style="font-size: 10.5px; line-height: 1.2;">
+          Đang nạp...
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- 2. THANH CÔNG CỤ (TÌM KIẾM, LỌC KHOẢNG NGÀY, LOẠI ÁN, KẾT QUẢ) -->
+  <!-- 2. THANH CÔNG CỤ ĐIỀU HÀNH THẲNG HÀNG, KHÔNG ĐÈ CHỮ      -->
   <!-- ========================================================= -->
-  <div class="toolbar-container d-flex align-items-center justify-content-between gap-1 flex-nowrap p-2 mb-2" style="overflow-x: auto;">
+  <div class="toolbar-container">
     
-    <!-- Cụm Tìm kiếm & Bộ lọc linh hoạt -->
-    <div class="d-flex align-items-center gap-1 flex-grow-1 flex-nowrap" style="min-width: 0;">
+    <!-- Vế trái: Tìm kiếm & Lọc gọn gàng -->
+    <div class="d-flex align-items-center gap-1.5 flex-grow-1 flex-nowrap" style="min-width: 0;">
       
-      <!-- 1. Ô Tìm kiếm nhanh -->
       <div class="search-wrapper">
         <i class="fas fa-search"></i>
-        <input type="text" id="txtSearchMain" class="form-control form-control-sm" placeholder="Tìm số thụ lý, đương sự, tội danh..." oninput="window.runFilterEngine()" autocomplete="off">
+        <input type="text" id="txtSearchMain" class="form-control" placeholder="Tìm số thụ lý, đương sự, quan hệ..." oninput="window.runFilterEngine()" autocomplete="off">
       </div>
 
-      <!-- 2. Khoảng ngày thụ lý -->
-      <div class="d-flex gap-1 align-items-center flex-shrink-0">
-        <div style="width: 108px;">
-          <input type="date" id="filter-start" class="form-control form-control-sm px-1 fw-bold text-center" title="Từ ngày thụ lý" onchange="window.runFilterEngine()">
-        </div>
-        <span class="text-muted small" style="font-size: 11px;">–</span>
-        <div style="width: 108px;">
-          <input type="date" id="filter-end" class="form-control form-control-sm px-1 fw-bold text-center" title="Đến ngày thụ lý" onchange="window.runFilterEngine()">
-        </div>
+      <!-- Cụm khoảng ngày -->
+      <div class="d-flex gap-1 align-items-center flex-shrink-0 bg-light p-0.5 px-1.5 border rounded" style="border-color: #cbd5e1 !important;">
+        <span class="text-muted fw-bold" style="font-size: 9px;">TỪ:</span>
+        <input type="date" id="filter-start" class="toolbar-input-sm border-0 bg-transparent text-center p-0" style="width: 95px; height: 26px;" onchange="window.runFilterEngine()">
+        <span class="text-muted" style="font-size: 9px;">–</span>
+        <span class="text-muted fw-bold" style="font-size: 9px;">ĐẾN:</span>
+        <input type="date" id="filter-end" class="toolbar-input-sm border-0 bg-transparent text-center p-0" style="width: 95px; height: 26px;" onchange="window.runFilterEngine()">
       </div>
 
-      <!-- 3. Dropdown Loại án -->
-      <div class="flex-shrink-0" style="width: 130px;">
-        <select id="filter-loaiAn" class="form-select form-select-sm fw-bold px-2 text-truncate" onchange="window.setFilter('loaiAn', this.value, event)">
+      <!-- Dropdown Loại án -->
+      <div class="flex-shrink-0" style="width: 120px;">
+        <select id="filter-loaiAn" class="toolbar-input-sm form-select w-100 fw-bold" onchange="window.setFilter('loaiAn', this.value, event)">
           <option value="ALL">-- Loại án --</option>
           <option value="1. Hình sự">1. Hình sự</option>
           <option value="2. Dân sự">2. Dân sự</option>
@@ -403,9 +339,9 @@
         </select>
       </div>
 
-      <!-- 4. Dropdown Kết quả -->
-      <div class="flex-shrink-0" style="width: 135px;">
-        <select id="filter-ketQua" class="form-select form-select-sm fw-bold text-primary px-2 text-truncate" onchange="window.setFilter('ketQua', this.value, event)">
+      <!-- Dropdown Kết quả -->
+      <div class="flex-shrink-0" style="width: 125px;">
+        <select id="filter-ketQua" class="toolbar-input-sm form-select w-100 fw-bold text-primary" onchange="window.setFilter('ketQua', this.value, event)">
           <option value="ALL">-- Kết quả --</option>
           <option value="BAN_AN">Bản án sơ thẩm</option>
           <option value="THOA_THUAN">CN sự thỏa thuận</option>
@@ -418,51 +354,49 @@
         </select>
       </div>
 
-      <!-- 5. Nút Đặt lại bộ lọc -->
-      <button class="btn btn-action-outline px-2 py-0 flex-shrink-0 d-flex align-items-center justify-content-center" style="height: 32px; width: 32px; border-radius: 7px;" onclick="window.clearAllFilters()" title="Đặt lại toàn bộ bộ lọc">
-        <i class="fas fa-filter-circle-xmark" style="font-size: 12px;"></i>
+      <!-- Nút Đặt lại bộ lọc -->
+      <button class="btn btn-action-outline px-2 flex-shrink-0" onclick="window.clearAllFilters()" title="Đặt lại bộ lọc" style="width: 30px; height: 30px;">
+        <i class="fas fa-filter-circle-xmark"></i>
       </button>
     </div>
 
-    <!-- Cụm Nút Hành Động Bên Phải -->
-    <div class="d-flex align-items-center gap-1 flex-shrink-0 ms-1">
-      <button id="btn-bulk-delete-case" class="btn btn-danger d-none shadow-sm btn-action-tool py-0 px-2" style="height: 32px !important;" onclick="deleteSelectedCases()">
+    <!-- Vế phải: Các nút chức năng chuẩn -->
+    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+      <!-- Nút Xóa hàng loạt (chỉ hiện khi có chọn checkbox, không choán chỗ) -->
+      <button id="btn-bulk-delete-case" class="btn btn-danger d-none shadow-sm btn-action-tool" onclick="deleteSelectedCases()">
         <i class="fas fa-trash-alt me-1"></i> Xóa (<span id="bulk-case-count">0</span>)
       </button>
 
-      <!-- Làm mới -->
-      <button class="btn btn-action-outline btn-action-tool py-0 px-2.5" onclick="window.loadCaseList(true)" title="Đồng bộ lại dữ liệu Sổ thụ lý">
-        <i class="fas fa-sync-alt text-primary"></i> <span>Làm mới</span>
+      <button class="btn btn-action-outline btn-action-tool" onclick="window.loadCaseList(true)" title="Tải lại số liệu">
+        <i class="fas fa-sync-alt text-secondary"></i> Làm mới
       </button>
 
-      <!-- Xuất Excel -->
-      <button class="btn btn-action-outline btn-action-tool py-0 px-2.5 text-success" onclick="window.xuatExcelDanhSachAn()" title="Xuất file Excel danh sách hồ sơ đang lọc">
-        <i class="fas fa-file-excel text-success me-1"></i> <span>Xuất Excel</span>
+      <button class="btn btn-action-outline btn-action-tool text-success" onclick="window.xuatExcelDanhSachAn()" title="Xuất file Excel đúng danh sách đang lọc">
+        <i class="fas fa-file-excel text-success me-1"></i> Xuất Excel
       </button>
 
-      <!-- Thụ lý mới -->
-      <button class="btn btn-action-primary btn-action-tool py-0 px-3" onclick="moModalThemMoi()">
-        <i class="fas fa-plus me-1"></i> <span>THỤ LÝ</span>
+      <button class="btn btn-action-primary btn-action-tool shadow-sm" onclick="moModalThemMoi()">
+        <i class="fas fa-plus me-1"></i> THỤ LÝ
       </button>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- 3. BẢNG DANH SÁCH SỔ THỤ LÝ ĐIỆN TỬ                       -->
+  <!-- 3. BẢNG SỔ THỤ LÝ MỞ RỘNG TỐI ĐA (TẬP TRUNG HỒ SƠ ÁN)    -->
   <!-- ========================================================= -->
   <div class="table-card-wrapper">
-    <div class="table-responsive" style="max-height: calc(100vh - 250px); overflow-y: auto;">
-      <table class="table-elegant m-0">
+    <div class="table-responsive" style="max-height: calc(100vh - 170px); overflow-y: auto;">
+      <table class="table-elegant">
         <thead>
           <tr>
-            <th class="text-center ps-3" style="width: 40px;">
-              <input type="checkbox" class="form-check-input" id="select-all-checkbox" onclick="toggleAllCaseCheckboxes(this.checked)" title="Chọn / Bỏ chọn tất cả">
+            <th class="text-center ps-2" style="width: 36px;">
+              <input type="checkbox" class="form-check-input m-0" id="select-all-checkbox" onclick="toggleAllCaseCheckboxes(this.checked)" title="Chọn tất cả" style="cursor: pointer;">
             </th>
             <th style="width: 17%;">SỐ / NGÀY THỤ LÝ</th>
-            <th style="width: 25%;">ĐƯƠNG SỰ</th>
+            <th style="width: 27%;">ĐƯƠNG SỰ VỤ VIỆC</th>
             <th style="width: 26%;">QUAN HỆ / TỘI DANH</th>
             <th style="width: 17%;">TIẾN ĐỘ / KẾT QUẢ</th>
-            <th class="text-center" style="width: 15%;">THAO TÁC</th>
+            <th class="text-center" style="width: 13%;">THAO TÁC</th>
           </tr>
         </thead>
         <tbody id="list-data">
@@ -484,9 +418,9 @@
   }
 
   function toggleBulkCaseDeleteButton() {
-    const checkedCount = document.querySelectorAll('.case-select-checkbox:checked').length;
-    const btnDelete = document.getElementById('btn-bulk-delete-case');
-    const countSpan = document.getElementById('bulk-case-count');
+    var checkedCount = document.querySelectorAll('.case-select-checkbox:checked').length;
+    var btnDelete = document.getElementById('btn-bulk-delete-case');
+    var countSpan = document.getElementById('bulk-case-count');
     
     if (btnDelete && countSpan) {
       if (checkedCount > 0) {
@@ -501,29 +435,28 @@
   document.addEventListener('change', function(e) {
     if (e.target && e.target.classList.contains('case-select-checkbox')) {
       toggleBulkCaseDeleteButton();
-      const allCheckboxes = document.querySelectorAll('.case-select-checkbox');
-      const checkedCheckboxes = document.querySelectorAll('.case-select-checkbox:checked');
-      const selectAllCb = document.getElementById('select-all-checkbox');
-      if (selectAllCb) selectAllCb.checked = (allCheckboxes.length > 0 && checkedCheckboxes.length === allCheckboxes.length);
+      var allCb = document.querySelectorAll('.case-select-checkbox');
+      var checkedCb = document.querySelectorAll('.case-select-checkbox:checked');
+      var selectAllCb = document.getElementById('select-all-checkbox');
+      if (selectAllCb) selectAllCb.checked = (allCb.length > 0 && checkedCb.length === allCb.length);
     }
   });
 
-  // XÓA HÀNG LOẠT VỤ ÁN ĐÃ CHỌN
   function deleteSelectedCases() {
-    const checkedBoxes = document.querySelectorAll('.case-select-checkbox:checked');
+    var checkedBoxes = document.querySelectorAll('.case-select-checkbox:checked');
     if (checkedBoxes.length === 0) return;
    
-    const confirmMsg = `Xóa vĩnh viễn <b>${checkedBoxes.length}</b> hồ sơ đã chọn?\nMọi dữ liệu và thư mục Drive của các vụ án này sẽ bị xóa sạch hoàn toàn.`;
+    var confirmMsg = `Xóa vĩnh viễn <b>${checkedBoxes.length}</b> hồ sơ đã chọn?\nMọi dữ liệu và thư mục Drive của các vụ án này sẽ bị xóa hoàn toàn.`;
    
     if (typeof AppUI !== 'undefined') {
       AppUI.confirm("Cảnh báo xóa vĩnh viễn", confirmMsg, 'danger', function() {
-        const idsToDelete = Array.from(checkedBoxes).map(function(cb) { return cb.dataset.id; });
+        var idsToDelete = Array.from(checkedBoxes).map(function(cb) { return cb.dataset.id; });
         
         document.getElementById('btn-bulk-delete-case').classList.add('d-none');
-        const selectAllCb = document.getElementById('select-all-checkbox');
+        var selectAllCb = document.getElementById('select-all-checkbox');
         if (selectAllCb) selectAllCb.checked = false;
         
-        AppUI.showToast(`Đang dọn dẹp ${idsToDelete.length} hồ sơ...`, "");
+        AppUI.showToast(`Đang xóa ${idsToDelete.length} hồ sơ...`, "");
         
         google.script.run
           .withSuccessHandler(function(res) {
@@ -531,52 +464,13 @@
               AppUI.showToast("Đã xóa hoàn tất!", "success");
               window.loadCaseList(true);
             } else {
-              AppUI.showToast("Lỗi hệ thống: " + res.error, "error");
+              AppUI.showToast("Lỗi: " + res.error, "error");
             }
           })
           .withFailureHandler(function(err) {
             AppUI.showToast("Lỗi kết nối: " + err.message, "error");
           })
           .api_DeleteMultipleCases(idsToDelete);
-      });
-    }
-  }
-
-  // XÓA MỘT ÁN NGOÀI DANH SÁCH
-  function confirmDeleteSingleCase(idAn) {
-    if (typeof event !== 'undefined' && event) event.stopPropagation();
-   
-    const an = (window.G_Cases || window.G_An || []).find(function(c) { return c.id === idAn; });
-    const soThuLy = an ? an.soTL : "";
-    const confirmMsg = `Xóa vĩnh viễn hồ sơ <b>${soThuLy}</b>?\nDữ liệu không thể khôi phục và hệ thống sẽ xóa cả thư mục Drive.`;
-   
-    if (typeof AppUI !== 'undefined') {
-      AppUI.confirm("Xác nhận xóa", confirmMsg, 'danger', function() {
-        let row = document.querySelector(`input[data-id="${idAn}"]`);
-        if (row) { 
-          let tr = row.closest('tr');
-          if (tr) { tr.style.opacity = '0.35'; tr.style.pointerEvents = 'none'; }
-        }
-         
-        AppUI.showToast("Đang xóa hồ sơ...", "");
-        
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res.success) {
-              AppUI.showToast("Xóa hồ sơ thành công!", "success");
-              window.loadCaseList(true);
-            } else {
-              AppUI.showToast("Lỗi: " + res.error, "error");
-              let tr = row ? row.closest('tr') : null;
-              if (tr) { tr.style.opacity = '1'; tr.style.pointerEvents = 'auto'; }
-            }
-          })
-          .withFailureHandler(function(err) {
-            AppUI.showToast("Lỗi kết nối: " + err.message, "error");
-            let tr = row ? row.closest('tr') : null;
-            if (tr) { tr.style.opacity = '1'; tr.style.pointerEvents = 'auto'; }
-          })
-          .api_DeleteCase(idAn);
       });
     }
   }
