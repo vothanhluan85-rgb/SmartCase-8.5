@@ -1,541 +1,728 @@
 <!--
   =========================================================================
-  HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - HỒ SƠ VỤ ÁN CHUYÊN SÂU
-  TỆP: UI_ChiTiet.html - GIAO DIỆN HÀNH CHÍNH TƯ PHÁP CHUẨN MỰC TÒA ÁN
-  -------------------------------------------------------------------------
-  - THIẾT KẾ: Ngôn ngữ phẳng, viền Hairline 1px, Typography Inter sắc nét.
-  - TIÊU ĐỀ ĐỘNG: Tự động chuẩn hóa theo tính chất pháp lý của từng ngành án.
-  - PHÂN ĐỊNH RÀNH MẠCH: [THÀNH PHẦN ĐƯƠNG SỰ] và [DỮ LIỆU VỤ ÁN].
-  - BẢO TOÀN 100% TÍNH NĂNG: A4 In-place Editor, OCR chứng cứ, Timeline tố tụng.
+  HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
+  TỆP: UI_ChiTiet.html — Hồ sơ vụ án (Bố cục 2 cột · 2 Tab ngữ cảnh · 1px)
   =========================================================================
 -->
 
 <style>
-  .det-main-container {
-    color: #0f172a;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  .det-panel-card {
+  .case-workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--header-height) - 16px);
     background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
     overflow: hidden;
   }
 
-  /* Nút thao tác nghiệp vụ chuẩn Sleek Tool */
-  .btn-action-tool {
-    border-radius: 7px !important;
-    font-weight: 700 !important;
-    font-size: 11.5px !important;
-    height: 32px !important;
-    padding: 0 0.8rem !important;
+  /* 1. THANH TÁC VỤ ĐẦU HỒ SƠ */
+  .cw-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #ffffff;
+    flex-wrap: wrap;
+  }
+
+  /* 2. PHẦN TÓM TẮT ĐỊNH DANH HỒ SƠ */
+  .cw-hero {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    border-left: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cw-hero-so {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .cw-hero-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .cw-meta-item b {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+  .cw-hero-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .cw-stat-pill {
+    text-align: right;
+  }
+  .cw-stat-pill-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+  .cw-stat-pill-val {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* 3. LƯỚI 2 CỘT CHÍNH */
+  .cw-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cw-main-col {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  /* THANH TAB NGỮ CẢNH */
+  .cw-tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: #ffffff;
+    min-height: 40px;
+    flex-wrap: wrap;
+  }
+  .cw-tab-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cw-tab-btn {
+    position: relative;
+    height: 40px;
+    padding: 0 12px;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid transparent;
+    gap: 6px;
+    cursor: pointer;
     white-space: nowrap;
-    text-decoration: none;
+    transition: color 0.12s ease;
   }
-  .btn-action-primary {
-    background-color: #2563eb !important;
-    color: #ffffff !important;
-    border-color: #2563eb !important;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+  .cw-tab-btn:hover { color: var(--ink-primary); }
+  .cw-tab-btn.active {
+    color: var(--ink-primary);
+    font-weight: 600;
   }
-  .btn-action-primary:hover { 
-    background-color: #1d4ed8 !important; 
-    transform: translateY(-1px);
+  .cw-tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
   }
-  .btn-action-tonal {
-    background-color: #eff6ff !important;
-    color: #1d4ed8 !important;
-    border-color: #bfdbfe !important;
+  .cw-tab-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-hover);
+    color: var(--ink-muted);
   }
-  .btn-action-tonal:hover { 
-    background-color: #dbeafe !important; 
-    transform: translateY(-1px);
-  }
-  .btn-action-success {
-    background-color: #f0fdf4 !important;
-    color: #15803d !important;
-    border-color: #bbf7d0 !important;
-  }
-  .btn-action-success:hover {
-    background-color: #dcfce7 !important;
-    transform: translateY(-1px);
-  }
-  .btn-action-outline {
-    background-color: #ffffff !important;
-    color: #334155 !important;
-    border-color: #cbd5e1 !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-  }
-  .btn-action-outline:hover { 
-    background-color: #f8fafc !important; 
-    color: #0f172a !important; 
-    border-color: #94a3b8 !important;
-    transform: translateY(-1px);
-  }
-  .btn-action-danger {
-    background-color: #ffffff !important;
-    color: #dc2626 !important;
-    border-color: #fecaca !important;
-  }
-  .btn-action-danger:hover {
-    background-color: #fef2f2 !important;
-    border-color: #f87171 !important;
-    transform: translateY(-1px);
+  .cw-tab-badge.has-data {
+    background: var(--success-soft);
+    color: var(--success);
   }
 
-  /* Khung thông tin tổng quan hồ sơ vụ án */
-  .hero-case-banner {
-    background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    border-left: 4px solid #2563eb !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    padding: 10px 14px;
+  .cw-tab-pane {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
   }
-  .hero-meta-label {
-    font-size: 10px;
-    font-weight: 800;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    margin-bottom: 2px;
-  }
-  .hero-meta-val {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #0f172a;
+  .cw-tab-pane.active {
+    display: flex;
   }
 
-  /* Vùng soạn thảo đương sự A4 phẳng */
+  .cw-pane-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: #fcfcfd;
+    flex-wrap: wrap;
+  }
+
+  /* 4. TRÌNH SOẠN ĐƯƠNG SỰ DẠNG VĂN BẢN PHẲNG (TƯƠNG THÍCH A4 STATE) */
   .a4-paper-sheet {
-    padding: 14px 16px;
-    background-color: #ffffff;
-    min-height: 200px;
+    padding: 16px 20px 28px;
+    background: #ffffff;
+    flex: 1;
     font-size: 13px;
-    color: #1e293b;
+    color: var(--ink-primary);
+    overflow-y: auto;
   }
 
   .party-block {
-    margin-bottom: 10px;
-    padding: 10px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
     background: #ffffff;
     position: relative;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
   }
 
   .role-title-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-    border-bottom: 1px dashed #cbd5e1;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-subtle);
   }
   .role-title {
-    font-size: 11.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
     display: flex;
     align-items: center;
     gap: 6px;
   }
-  .role-nd { color: #1d4ed8; }
-  .role-bd { color: #dc2626; }
-  .role-lq { color: #d97706; }
-  .role-lc { color: #15803d; }
+  .role-nd { color: var(--accent); }
+  .role-bd { color: var(--ink-primary); }
+  .role-lq { color: var(--warning); }
+  .role-lc { color: var(--success); }
 
   .kebab-btn {
-    color: #64748b;
+    color: var(--ink-secondary);
     cursor: pointer;
     font-size: 15px;
-    border-radius: 6px;
+    border-radius: 5px;
     width: 24px;
     height: 24px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid transparent; 
+    border: 1px solid transparent;
     background: transparent;
   }
-  .kebab-btn:hover { background: #f1f5f9; color: #0f172a; }
+  .kebab-btn:hover { background: var(--surface-hover); color: var(--ink-primary); }
 
   .kebab-dropdown {
-    display: none; 
-    position: absolute; 
-    right: 12px; 
-    top: 32px; 
-    background: #ffffff; 
-    border: 1px solid #cbd5e1; 
-    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15); 
-    border-radius: 8px; 
-    z-index: 1050; 
-    min-width: 220px; 
-    padding: 4px 0;
+    display: none;
+    position: absolute;
+    right: 12px;
+    top: 34px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-float);
+    border-radius: var(--r-md);
+    z-index: 1050;
+    min-width: 240px;
+    padding: 4px;
   }
   .kebab-dropdown.show { display: block !important; }
-  .kebab-item { 
-    padding: 7px 14px; 
-    font-size: 12px; 
-    cursor: pointer; 
-    color: #1e293b; 
-    font-weight: 600; 
-    display: flex !important; 
-    align-items: center; 
-    gap: 8px; 
+  .kebab-item {
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--ink-body);
+    font-weight: 500;
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
   }
-  .kebab-item:hover { background-color: #f1f5f9; color: #2563eb; }
-  .kebab-item.text-red { color: #dc2626 !important; border-top: 1px solid #f1f5f9; }
+  .kebab-item:hover { background-color: var(--surface-hover); color: var(--ink-primary); }
+  .kebab-item.text-red { color: var(--danger) !important; border-top: 1px solid var(--line-subtle); margin-top: 2px; padding-top: 8px; }
 
-  .party-member-block { padding: 4px 0 8px 0; border-bottom: 1px solid #f8fafc; }
+  .party-member-block {
+    padding: 6px 0 10px;
+    border-bottom: 1px solid var(--line-subtle);
+  }
   .party-member-block:last-child { border-bottom: none; padding-bottom: 0; }
-  .party-line { margin-bottom: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; line-height: 1.65; }
+  .party-line {
+    margin-bottom: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    line-height: 1.6;
+  }
 
+  /* Ô nhập inline có gạch chân mảnh khi rê chuột -> rõ ràng chỗ sửa được */
   .word-input, .word-select, .select-title {
-    border: none !important; background: transparent !important; box-shadow: none !important;
-    border-radius: 4px !important; padding: 1px 4px !important; font-size: 13px !important;
-    color: #0f172a !important; outline: none !important; display: inline-block; vertical-align: baseline; field-sizing: content; min-width: 35px;
+    font-family: var(--font-ui) !important;
+    border: none !important;
+    border-bottom: 1px dashed transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 2px !important;
+    padding: 1px 4px !important;
+    font-size: 13px !important;
+    color: var(--ink-primary) !important;
+    outline: none !important;
+    display: inline-block;
+    vertical-align: baseline;
+    field-sizing: content;
+    min-width: 40px;
+    transition: border-color 0.12s, background-color 0.12s;
   }
-  .word-input:focus, .word-select:focus, .select-title:focus { 
-    background-color: #eff6ff !important; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important; 
+  .party-member-block:hover .word-input {
+    border-bottom-color: #d4dbe4 !important;
   }
-  .name-highlight { font-weight: 700 !important; font-size: 13.5px !important; color: #0f172a !important; min-width: 120px; }
+  .word-input:focus, .word-select:focus, .select-title:focus {
+    background-color: var(--accent-soft) !important;
+    border-bottom: 1px solid var(--accent) !important;
+  }
+  .name-highlight {
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: var(--ink-primary) !important;
+    min-width: 120px;
+  }
   .word-select, select.word-select, .select-title {
-    font-weight: 700 !important; color: #1e293b !important; cursor: pointer; appearance: none !important; padding-right: 12px !important;
+    font-weight: 600 !important;
+    color: var(--ink-body) !important;
+    cursor: pointer;
+    appearance: none !important;
+    padding-right: 14px !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath fill='%2364748b' d='M0 0l4 4 4-4z'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important; background-position: right 2px center !important; background-size: 7px 4px !important;
+    background-repeat: no-repeat !important;
+    background-position: right 2px center !important;
+    background-size: 7px 4px !important;
   }
-
-  .party-line input[placeholder*="địa chỉ"], .party-line input[placeholder*="Địa chỉ"] {
-    flex: 1 1 200px !important; width: auto !important; min-width: 180px !important;
+  .party-line input[placeholder*="địa chỉ"],
+  .party-line input[placeholder*="Địa chỉ"] {
+    flex: 1 1 210px !important;
+    width: auto !important;
+    min-width: 180px !important;
   }
 
   .btn-add-rep {
-    color: #64748b !important; background: #f8fafc !important; border: 1px dashed #cbd5e1 !important;
-    font-size: 11px !important; font-weight: 600 !important; padding: 1px 7px !important; border-radius: 6px !important;
-    cursor: pointer !important; display: inline-flex !important; align-items: center; gap: 3px; text-decoration: none !important;
+    color: var(--ink-secondary) !important;
+    background: var(--surface-subtle) !important;
+    border: 1px dashed var(--line-strong) !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    padding: 2px 8px !important;
+    border-radius: 5px !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none !important;
   }
-  .btn-add-rep:hover { color: #2563eb !important; border-color: #2563eb !important; background-color: #eff6ff !important; }
+  .btn-add-rep:hover {
+    color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    background: var(--accent-soft) !important;
+  }
 
   .rep-box {
-    border-left: 3px solid #f59e0b; margin-left: 4px; padding: 4px 10px; margin-top: 3px;
-    background: #fffdf7; border-radius: 0 6px 6px 0; border: 1px solid #fef3c7; border-left: 3px solid #f59e0b;
+    border-left: 2px solid #94a3b8;
+    margin-left: 4px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    background: var(--surface-subtle);
+    border-radius: 0 6px 6px 0;
   }
 
-  .btn-del { color: #94a3b8; font-size: 12px; cursor: pointer; padding: 2px 5px; border-radius: 4px; margin-left: auto; }
-  .btn-del:hover { color: #dc2626; background: #fee2e2; }
+  .btn-del {
+    color: var(--ink-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: auto;
+  }
+  .btn-del:hover { color: var(--danger); background: var(--danger-soft); }
 
   .party-block.empty-block {
-    opacity: 0.85; cursor: pointer; border: 1.5px dashed #cbd5e1; padding: 9px;
-    border-radius: 8px; background: #f8fafc; text-align: center; color: #64748b; font-weight: 600;
+    cursor: pointer;
+    border: 1px dashed var(--line-strong);
+    padding: 10px 14px;
+    border-radius: var(--r-md);
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  .party-block.empty-block:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
-  /* Khối Dữ liệu vụ án phẳng */
-  .open-canvas-card {
+  /* 5. VÙNG SOẠN THẢO NỘI DUNG, LỜI KHAI & CHỨNG CỨ */
+  .cw-canvas-wrap {
+    flex: 1;
+    padding: 14px 20px 24px;
+    display: flex;
+    flex-direction: column;
     background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    padding: 12px 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   }
-
   .canvas-free-textarea {
     width: 100%;
-    min-height: 240px;
+    flex: 1;
+    min-height: 360px;
     background-color: transparent;
     border: none;
     outline: none;
+    font-family: var(--font-ui);
     font-size: 13px;
-    font-family: inherit;
-    font-weight: 500;
-    color: #0f172a;
-    line-height: 1.65;
+    font-weight: 400;
+    color: var(--ink-primary);
+    line-height: 1.72;
     resize: vertical;
     padding: 0;
   }
   .canvas-free-textarea::placeholder {
-    color: #94a3b8;
-    font-style: italic;
-    font-weight: 400;
+    color: var(--ink-muted);
+    font-style: normal;
   }
 
-  /* Cột phụ trợ bên phải */
-  .sidebar-widget-card {
-    background: #ffffff; 
-    border-radius: 10px; 
-    border: 1px solid #e2e8f0; 
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); 
+  /* 6. CỘT PHẢI: TÀI LIỆU LƯU TRỮ & TIẾN TRÌNH TỐ TỤNG */
+  .cw-side-col {
+    display: flex;
+    flex-direction: column;
+    background: #fcfcfd;
+    min-width: 0;
+  }
+  .cw-side-section {
     padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
-  .widget-header-title { 
-    font-size: 11px; 
-    font-weight: 800; 
-    color: #334155; 
-    text-transform: uppercase; 
-    letter-spacing: 0.4px; 
-    margin: 0; 
+  .cw-side-section:last-child {
+    border-bottom: none;
+    flex: 1;
+  }
+  .cw-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .cw-side-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
-  /* Dòng thời gian tố tụng */
-  .timeline-container { position: relative; padding-left: 8px; }
-  .timeline-item { position: relative; padding-bottom: 12px; border-left: 2px solid #e2e8f0; padding-left: 14px; }
-  .timeline-item:last-child { border-left: 2px solid transparent; padding-bottom: 0; }
-  .timeline-dot { position: absolute; left: -5px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
-  .timeline-dot.root { background: #2563eb; }
-  .timeline-dot.result { background: #16a34a; }
-  .timeline-dot.tdc { background: #64748b; }
-  .timeline-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
-  
-  /* Danh sách tệp hồ sơ */
+  /* Hàng tệp Drive */
   .file-item-row {
-    transition: all 0.12s ease;
-    border-radius: 6px;
-    padding: 5px 8px !important;
+    border: 1px solid transparent !important;
+    border-bottom-color: var(--line-subtle) !important;
+    border-radius: 5px !important;
+    padding: 6px 6px !important;
+    margin-bottom: 1px !important;
+    background: transparent !important;
+    transition: background-color 0.1s ease;
   }
-  .file-item-row:hover {
-    background-color: #f1f5f9;
-  }
+  .file-item-row:hover { background: #f1f5f9 !important; }
   .btn-file-action-mini {
     width: 24px !important;
     height: 24px !important;
     min-width: 24px !important;
+    min-height: 24px !important;
     padding: 0 !important;
     border-radius: 5px !important;
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    box-shadow: none !important;
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+  .btn-file-action-mini:hover {
+    background: #ffffff !important;
+    border-color: var(--line) !important;
+  }
+
+  /* CÔ LẬP CSS TIẾN TRÌNH TỐ TỤNG — CHỐNG GHI ĐÈ TỪ UI_Lich.html */
+  #det-timeline-list .timeline-container {
+    position: relative !important;
+    display: block !important;
+    height: auto !important;
+    padding: 2px 0 0 8px !important;
+  }
+  #det-timeline-list .timeline-item {
+    position: relative;
+    padding: 0 0 12px 14px;
+    border-left: 1px solid var(--line-strong);
+  }
+  #det-timeline-list .timeline-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+  }
+  #det-timeline-list .timeline-dot {
+    position: absolute;
+    left: -4px;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: #94a3b8;
+  }
+  #det-timeline-list .timeline-dot.root { background: var(--accent); }
+  #det-timeline-list .timeline-dot.result { background: #16a34a; }
+  #det-timeline-list .timeline-dot.tdc { background: #64748b; }
+  #det-timeline-list .timeline-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+  }
+  #det-timeline-list .timeline-card.result-card {
+    border-color: #bbf7d0;
+    background: var(--success-soft);
+  }
+
+  @media (max-width: 991.98px) {
+    .cw-grid { grid-template-columns: 1fr; }
+    .cw-main-col { border-right: none; border-bottom: 1px solid var(--line); }
+    .cw-hero-right { width: 100%; justify-content: flex-start; border-top: 1px solid var(--line); padding-top: 8px; }
+    .cw-stat-pill { text-align: left; }
   }
 </style>
 
-<div class="det-main-container animate-fadeIn p-2 p-md-3">
-  
-  <!-- ========================================================================= -->
-  <!-- 1. THANH ĐIỀU HÀNH TỔNG THỂ HỒ SƠ VỤ VIỆC                                  -->
-  <!-- ========================================================================= -->
-  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+<div class="case-workspace animate-fadeIn">
+
+  <!-- 1. THANH TÁC VỤ ĐẦU HỒ SƠ -->
+  <div class="cw-topbar">
     <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-action-outline btn-action-tool" onclick="window.appNavigate('view-list')">
-        <i class="fas fa-arrow-left text-primary"></i> Sổ thụ lý
+      <button type="button" class="btn-ui" onclick="window.appNavigate('view-list')">
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        Sổ thụ lý
       </button>
-      <span id="party_editor_autosave_indicator" class="small fw-bold text-success ms-1" style="font-size: 11px;"></span>
+      <span id="party_editor_autosave_indicator" style="font-size: 12px; font-weight: 500; color: var(--success);"></span>
     </div>
-    
-    <!-- Cụm công cụ giải quyết vụ việc chuẩn hóa -->
-    <div class="d-flex gap-1 align-items-center flex-wrap">
-      <button class="btn btn-action-primary btn-action-tool shadow-sm" onclick="window.openDraftingModal('CURRENT_CASE')" title="Soạn thảo và ban hành văn bản tố tụng">
-        <i class="fas fa-file-signature"></i> Soạn văn bản
+
+    <div class="d-flex align-items-center gap-1 flex-wrap">
+      <button type="button" class="btn-ui" onclick="window.openResolutionModal()" title="Cập nhật kết quả giải quyết vụ án">
+        Cập nhật kết quả
+      </button>
+      <button type="button" class="btn-ui btn-ui-accent" onclick="window.toggleCopilotChat ? window.toggleCopilotChat() : null" title="Mở ngăn phân tích và đề xuất xử lý">
+        Phân tích hồ sơ
+      </button>
+      <button type="button" class="btn-ui btn-ui-primary" onclick="window.openDraftingModal('CURRENT_CASE')" title="Soạn và xuất văn bản tố tụng">
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Soạn văn bản
       </button>
 
-      <button class="btn btn-action-tonal btn-action-tool" onclick="window.openTaskModal(window.currentCaseId, document.getElementById('det-so').innerText)" title="Thiết lập lịch làm việc, phiên họp, phiên tòa">
-        <i class="fas fa-calendar-plus text-primary"></i> Lên lịch làm việc
-      </button>
-
-      <button class="btn btn-action-success btn-action-tool" onclick="window.openResolutionModal()" title="Cập nhật kết quả giải quyết vụ việc">
-        <i class="fas fa-gavel"></i> Kết quả giải quyết
-      </button>
-
-      <button class="btn btn-action-outline btn-action-tool" onclick="window.copyDataForQLTA()" title="Sao chép dữ liệu chuẩn hóa sang phần mềm Quản lý án">
-        <i class="fas fa-copy text-secondary"></i> Sao chép QLTA
-      </button>
-
-      <button class="btn btn-action-outline btn-action-tool" onclick="window.openEditCaseModal(window.currentCaseId)" title="Chỉnh sửa thông tin thụ lý vụ việc">
-        <i class="fas fa-edit text-primary"></i> Sửa thông tin
-      </button>
-
-      <button class="btn btn-action-danger btn-action-tool" onclick="window.confirmDeleteCase()" title="Xóa toàn bộ hồ sơ vụ việc">
-        <i class="fas fa-trash-alt"></i> Xóa hồ sơ
-      </button>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- 2. KHUNG THÔNG TIN THỤ LÝ ĐƯỢC CHUẨN HÓA ĐỘNG                             -->
-  <!-- ========================================================================= -->
-  <div class="hero-case-banner mb-3" id="banner-status-border">
-    <div class="row g-2 align-items-center">
-      <div class="col-12 col-md-3 border-end">
-        <div class="hero-meta-label" id="lbl-meta-so">Số thụ lý</div>
-        <div class="fw-bold text-primary text-truncate" id="det-so" data-id="" style="font-size: 14px;">---</div>
-      </div>
-      <div class="col-4 col-md-2 border-end">
-        <div class="hero-meta-label">Ngày thụ lý</div>
-        <div class="hero-meta-val" id="det-ngay">--/--/----</div>
-      </div>
-      <div class="col-8 col-md-3 border-end">
-        <div class="hero-meta-label" id="lbl-meta-quanhe">Quan hệ pháp luật tranh chấp</div>
-        <div class="hero-meta-val text-truncate" id="det-quanhe">---</div>
-      </div>
-      <div class="col-6 col-md-2 border-end text-md-center">
-        <div class="hero-meta-label">Trạng thái giải quyết</div>
-        <div class="hero-meta-val text-success text-truncate" id="det-trangthai">---</div>
-      </div>
-      <div class="col-6 col-md-2 text-md-center">
-        <div class="hero-meta-label">Thời hạn giải quyết</div>
-        <div class="hero-meta-val text-danger" id="det-thoihan">--/--/----</div>
+      <!-- Menu tác vụ phụ (tránh bấm nhầm Xóa) -->
+      <div class="dropdown">
+        <button type="button" class="btn-ui btn-ui-icon" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác khác">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 4px; min-width: 210px;">
+          <li><button type="button" class="dropdown-item rounded" onclick="window.openEditCaseModal(window.currentCaseId)">Sửa thông tin thụ lý</button></li>
+          <li><button type="button" class="dropdown-item rounded" onclick="window.openWizardCapNhatDuongSu()">Kiểm tra thông tin đương sự</button></li>
+          <li><button type="button" class="dropdown-item rounded" onclick="window.copyDataForQLTA()">Sao chép nhập QLTA</button></li>
+          <li><button type="button" class="dropdown-item rounded" onclick="window.downloadCaseZip()">Tải toàn bộ hồ sơ (.zip)</button></li>
+          <li><hr class="dropdown-divider my-1"></li>
+          <li><button type="button" class="dropdown-item rounded text-danger" onclick="window.confirmDeleteCase()">Xóa hồ sơ</button></li>
+        </ul>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- 3. KHÔNG GIAN TÁC NGHIỆP TRỌNG TÂM                                        -->
-  <!-- ========================================================================= -->
-  <div class="row g-2">
-    
-    <!-- CỘT TRÁI: THÀNH PHẦN ĐƯƠNG SỰ & DỮ LIỆU ÁN -->
-    <div class="col-lg-8 col-xl-9 d-flex flex-column gap-2">
-      
-      <!-- PHÂN KHU 1: THÀNH PHẦN ĐƯƠNG SỰ -->
-      <div class="det-panel-card d-flex flex-column mb-0">
-        <div class="p-2 p-md-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <span class="fw-bold text-dark text-uppercase d-flex align-items-center" id="lbl-panel-duongsu" style="font-size: 11.5px; letter-spacing: 0.3px;">
-            <i class="fas fa-users text-primary me-2"></i>THÀNH PHẦN ĐƯƠNG SỰ
+  <!-- 2. ĐỊNH DANH & TÌNH TRẠNG HỒ SƠ -->
+  <div class="cw-hero" id="banner-status-border">
+    <div style="min-width: 0; flex: 1;">
+      <div class="cw-hero-so tabular-nums" id="det-so" data-id="">---</div>
+      <div class="cw-hero-meta">
+        <span class="cw-meta-item">Ngày thụ lý: <b class="tabular-nums" id="det-ngay">--/--/----</b></span>
+        <span style="color: #cbd5e1;">·</span>
+        <span class="cw-meta-item text-truncate" style="max-width: 480px;">Quan hệ: <b id="det-quanhe">---</b></span>
+      </div>
+    </div>
+    <div class="cw-hero-right">
+      <div class="cw-stat-pill">
+        <div class="cw-stat-pill-label">Trạng thái</div>
+        <div class="cw-stat-pill-val text-primary text-truncate" id="det-trangthai">---</div>
+      </div>
+      <div style="width: 1px; height: 26px; background: var(--line);"></div>
+      <div class="cw-stat-pill">
+        <div class="cw-stat-pill-label">Hạn giải quyết</div>
+        <div class="cw-stat-pill-val text-danger tabular-nums" id="det-thoihan">--/--/----</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. KHÔNG GIAN TÁC NGHIỆP 2 CỘT -->
+  <div class="cw-grid">
+
+    <!-- CỘT TRÁI: 2 TAB (ĐƯƠNG SỰ / NỘI DUNG & CHỨNG CỨ) -->
+    <div class="cw-main-col">
+      <div class="cw-tabs-bar">
+        <div class="cw-tab-group" role="tablist">
+          <button type="button" class="cw-tab-btn active" id="cw-tab-btn-parties" onclick="window.switchCaseWorkspaceTab('parties')">
+            Thành phần đương sự
+          </button>
+          <button type="button" class="cw-tab-btn" id="cw-tab-btn-notes" onclick="window.switchCaseWorkspaceTab('notes')">
+            Nội dung &amp; lời khai
+            <span class="cw-tab-badge" id="cw-tab-canvas-status">Trống</span>
+          </button>
+        </div>
+        <span id="open_canvas_autosave_indicator" style="font-size: 12px; font-weight: 500; color: var(--success);"></span>
+      </div>
+
+      <!-- TAB 1: THÀNH PHẦN ĐƯƠNG SỰ -->
+      <div class="cw-tab-pane active" id="cw-pane-parties">
+        <div class="cw-pane-toolbar">
+          <span style="font-size: 12px; color: var(--ink-secondary);">
+            Nhấp vào từng mục để chỉnh sửa trực tiếp; thay đổi được tự động lưu.
           </span>
-          
           <div class="d-flex align-items-center gap-1 flex-wrap">
-            <button type="button" class="btn btn-sm btn-action-tonal btn-action-tool" onclick="document.getElementById('input_scan_parties_pure').click()" title="Nhận diện nhân thân đương sự, đối soát căn cước và người đại diện">
-              <i class="fas fa-wand-magic-sparkles text-primary"></i> Quét đương sự
+            <button type="button" class="btn-ui" onclick="window.openWizardCapNhatDuongSu()" title="Rà soát năm sinh, địa chỉ, SĐT, CCCD còn thiếu">
+              Kiểm tra thiếu sót
             </button>
-            <input type="file" id="input_scan_parties_pure" class="d-none" accept=".pdf,.doc,.docx,image/*" onchange="window.handleScanPartiesOnly(this)">
-
-            <button type="button" class="btn btn-sm btn-action-outline btn-action-tool" onclick="window.openWizardCapNhatDuongSu()" title="Kiểm tra các trường thông tin nhân thân còn thiếu trong hồ sơ">
-              <i class="fas fa-list-check text-secondary"></i> Rà soát thông tin
+            <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_scan_parties_pure').click()" title="Trích xuất danh sách đương sự từ tệp văn bản hoặc ảnh">
+              Quét đương sự
             </button>
+            <input type="file" id="input_scan_parties_pure" class="d-none" accept=".pdf,.doc,.docx,image/*" onchange="window.handleUploadPartiesFile(this)">
           </div>
         </div>
 
-        <div class="a4-paper-sheet flex-grow-1" id="parties-editor-root">
-          <div class="text-center p-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Đang nạp dữ liệu đương sự...</div>
+        <div class="a4-paper-sheet" id="parties-editor-root">
+          <div class="text-center p-4" style="color: var(--ink-muted); font-size: 13px;">
+            <div class="spinner-border spinner-border-sm me-2 text-dark" style="width: 14px; height: 14px; border-width: 1.5px;"></div>
+            Đang tải danh sách đương sự...
+          </div>
         </div>
       </div>
 
-      <!-- PHÂN KHU 2: DỮ LIỆU VỤ ÁN -->
-      <div class="open-canvas-card">
-        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom flex-wrap gap-2">
-          <div class="d-flex align-items-center gap-2">
-            <i class="fas fa-file-lines text-primary"></i>
-            <span class="fw-bold text-dark text-uppercase" id="lbl-panel-dulieu" style="font-size: 11.5px; letter-spacing: 0.4px;">
-              DỮ LIỆU VỤ ÁN
-            </span>
-          </div>
-          
+      <!-- TAB 2: NỘI DUNG, LỜI KHAI & CHỨNG CỨ -->
+      <div class="cw-tab-pane" id="cw-pane-notes">
+        <div class="cw-pane-toolbar">
           <div class="d-flex align-items-center gap-1 flex-wrap">
-            <span id="open_canvas_autosave_indicator" class="small fw-bold text-success me-1" style="font-size: 11px;"></span>
-            
-            <button type="button" class="btn btn-sm btn-action-outline btn-action-tool" onclick="window.copyCanvasContent()" title="Sao chép toàn bộ nội dung dữ liệu hồ sơ">
-              <i class="fas fa-copy text-primary"></i> Sao chép
+            <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_upload_ondemand').click()" title="Chọn tệp để trích xuất nội dung vào hồ sơ">
+              Nạp tài liệu
             </button>
+            <input type="file" id="input_upload_ondemand" class="d-none" accept=".pdf,.doc,.docx,image/*" multiple onchange="window.handleUploadDetailFile(this)">
 
-            <button type="button" class="btn btn-sm btn-action-danger btn-action-tool" onclick="window.clearCanvasDataWithConfirm()" title="Xóa trắng toàn bộ nội dung dữ liệu">
-              <i class="fas fa-trash-alt"></i> Xóa nội dung
-            </button>
-
-            <button type="button" class="btn btn-sm btn-action-tonal btn-action-tool" onclick="document.getElementById('input_upload_evidence_only').click()" title="Đọc và trích xuất nội dung từ tệp tài liệu">
-              <i class="fas fa-file-import text-primary"></i> Nạp dữ liệu
-            </button>
-            <input type="file" id="input_upload_evidence_only" class="d-none" accept=".pdf,.doc,.docx,image/*" onchange="window.handleUploadEvidenceOnly(this)">
-
-            <button type="button" class="btn btn-sm btn-action-outline btn-action-tool" onclick="document.getElementById('input_camera_multi').click()" title="Chụp ảnh tài liệu để nhận diện nội dung văn bản">
-              <i class="fas fa-camera text-success"></i> Quét ảnh tài liệu
+            <button type="button" class="btn-ui" onclick="document.getElementById('input_camera_multi').click()" title="Chụp một hoặc nhiều trang tài liệu">
+              Chụp tài liệu
             </button>
             <input type="file" id="input_camera_multi" class="d-none" accept="image/*" capture="environment" multiple onchange="window.handleMultiPhotoSelect(this)">
 
-            <select id="select_insert_placeholder" class="form-select form-select-sm fw-bold text-secondary" style="max-width: 160px; height: 32px; font-size: 11.5px;" onchange="window.insertPlaceholderToCanvas(this)">
-              <option value="">Chèn trường...</option>
-              <optgroup label="Lời khai và diễn biến">
-                <option value="{Lời khai đương sự}">{Lời khai đương sự}</option>
-                <option value="{Nội dung vụ án}">{Nội dung vụ án}</option>
-                <option value="{Lời khai Nguyên đơn}">{Lời khai Nguyên đơn}</option>
-                <option value="{Lời khai Bị đơn}">{Lời khai Bị đơn}</option>
-                <option value="{Lời khai Người yêu cầu}">{Lời khai Người yêu cầu}</option>
-                <option value="{Lời khai Người có quyền lợi, nghĩa vụ liên quan}">{Lời khai Người liên quan}</option>
-                <option value="{Lời khai người làm chứng}">{Lời khai Người làm chứng}</option>
+            <select id="select_insert_placeholder" class="form-select" style="width: 185px; height: 30px; min-height: 30px;" onchange="window.insertPlaceholderToCanvas(this)">
+              <option value="">Chèn mục nội dung...</option>
+              <optgroup label="Lời khai đương sự">
+                <option value="{Lời khai Nguyên đơn}">Lời khai Nguyên đơn</option>
+                <option value="{Lời khai Bị đơn}">Lời khai Bị đơn</option>
+                <option value="{Lời khai Người yêu cầu}">Lời khai Người yêu cầu</option>
+                <option value="{Lời khai Người bị yêu cầu}">Lời khai Người bị yêu cầu</option>
+                <option value="{Lời khai Người có quyền lợi, nghĩa vụ liên quan}">Lời khai Người liên quan</option>
+                <option value="{Lời khai người làm chứng}">Lời khai Người làm chứng</option>
               </optgroup>
-              <optgroup label="Nội dung hòa giải và thỏa thuận">
-                <option value="{Nội dung thỏa thuận}">{Nội dung thỏa thuận}</option>
-                <option value="{Quan hệ hôn nhân}">{Quan hệ hôn nhân}</option>
-                <option value="{Con chung}">{Con chung}</option>
-                <option value="{Thỏa thuận con chung}">{Thỏa thuận con chung}</option>
-                <option value="{Cấp dưỡng nuôi con}">{Cấp dưỡng nuôi con}</option>
-                <option value="{Tài sản chung}">{Tài sản chung}</option>
-                <option value="{Nợ chung}">{Nợ chung}</option>
-                <option value="{Thỏa thuận án phí}">{Thỏa thuận án phí}</option>
+              <optgroup label="Hôn nhân và gia đình">
+                <option value="{Quan hệ hôn nhân}">Quan hệ hôn nhân</option>
+                <option value="{Con chung}">Con chung</option>
+                <option value="{Thỏa thuận con chung}">Thỏa thuận con chung</option>
+                <option value="{Cấp dưỡng nuôi con}">Cấp dưỡng nuôi con</option>
+                <option value="{Tài sản chung}">Tài sản chung</option>
+                <option value="{Nợ chung}">Nợ chung</option>
+                <option value="{Thỏa thuận án phí}">Thỏa thuận án phí</option>
               </optgroup>
-              <optgroup label="Tài sản và nghĩa vụ">
-                <option value="{Tài liệu kèm theo đơn khởi kiện}">{Danh mục chứng cứ kèm đơn}</option>
-                <option value="{Biên lai tạm ứng án phí}">{Biên lai tạm ứng án phí}</option>
-                <option value="{Tài sản tranh chấp}">{Tài sản tranh chấp}</option>
-                <option value="{Vị trí tài sản tranh chấp}">{Vị trí tài sản tranh chấp}</option>
-                <option value="{Hợp đồng tín dụng}">{Hợp đồng tín dụng}</option>
-                <option value="{Dư nợ tín dụng}">{Dư nợ tín dụng}</option>
-                <option value="{Di sản thừa kế}">{Di sản thừa kế}</option>
+              <optgroup label="Dân sự, đất đai, tín dụng">
+                <option value="{Thỏa thuận nghĩa vụ chính}">Thỏa thuận nghĩa vụ chính</option>
+                <option value="{Thời hạn và phương thức thực hiện}">Thời hạn và phương thức</option>
+                <option value="{Thỏa thuận chi phí tố tụng}">Chi phí tố tụng</option>
+                <option value="{Tài sản tranh chấp}">Tài sản tranh chấp</option>
+                <option value="{Vị trí tài sản tranh chấp}">Vị trí tài sản tranh chấp</option>
+                <option value="{Hợp đồng tín dụng}">Hợp đồng tín dụng</option>
+                <option value="{Dư nợ tín dụng}">Dư nợ tín dụng</option>
+                <option value="{Di sản thừa kế}">Di sản thừa kế</option>
+                <option value="{Biên lai tạm ứng án phí}">Biên lai tạm ứng án phí</option>
+                <option value="{Tài liệu kèm theo đơn khởi kiện}">Danh mục chứng cứ kèm đơn</option>
               </optgroup>
             </select>
           </div>
+
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn-ui" onclick="copyCanvasContent()">Sao chép</button>
+            <button type="button" class="btn-ui btn-ui-danger" onclick="window.clearCanvasDataWithConfirm()">Xóa nội dung</button>
+          </div>
         </div>
 
-        <div id="case_open_canvas_wrapper">
-          <textarea id="case_free_narrative_text" class="canvas-free-textarea" placeholder="Vùng dữ liệu đang trống. Thông tin bóc tách từ tài liệu hoặc nội dung tóm tắt vụ việc sẽ được hiển thị và tự động lưu trữ tại đây để phục vụ soạn thảo văn bản tố tụng..." oninput="window.saveOpenCanvasText()"></textarea>
+        <div class="cw-canvas-wrap" id="case_open_canvas_wrapper">
+          <textarea id="case_free_narrative_text" class="canvas-free-textarea" placeholder="Chưa có nội dung ghi nhận. Bạn có thể nhập trực tiếp, chèn mục ở thanh trên, hoặc chọn Nạp tài liệu / Chụp tài liệu để trích xuất từ hồ sơ..." oninput="window.saveOpenCanvasText()"></textarea>
         </div>
       </div>
-
     </div>
 
-    <!-- CỘT PHẢI: HỒ SƠ ĐIỆN TỬ & DÒNG THỜI GIAN TỐ TỤNG -->
-    <div class="col-lg-4 col-xl-3 d-flex flex-column gap-2">
-      
-      <!-- KHỐI HỒ SƠ ĐIỆN TỬ -->
-      <div class="sidebar-widget-card">
-        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-          <h6 class="widget-header-title d-flex align-items-center">
-            <i class="fab fa-google-drive me-2 text-warning" style="font-size: 13px;"></i>HỒ SƠ ĐIỆN TỬ
+    <!-- CỘT PHẢI: TÀI LIỆU LƯU TRỮ & TIẾN TRÌNH TỐ TỤNG -->
+    <div class="cw-side-col">
+
+      <!-- TÀI LIỆU LƯU TRỮ -->
+      <div class="cw-side-section">
+        <div class="cw-side-head">
+          <h6 class="cw-side-title">
+            <svg class="svg-ico svg-ico-sm" style="color: var(--ink-secondary);" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            Tài liệu lưu trữ
           </h6>
-          <button class="btn btn-sm btn-outline-secondary border rounded-circle p-0 d-flex align-items-center justify-content-center" style="width: 22px; height: 22px;" onclick="window.refreshDetailFiles()" title="Cập nhật danh sách tệp">
-            <i class="fas fa-sync-alt" style="font-size: 9px;"></i>
+          <button type="button" class="btn-row-act" style="opacity: 1;" onclick="window.refreshDetailFiles()" title="Làm mới danh sách tệp">
+            <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
         </div>
-        
-        <div id="det-files" class="overflow-auto mb-2" style="max-height: 200px;">
-          <div class="text-center p-2 text-muted small">Chưa có tệp lưu trữ.</div>
+
+        <div id="det-files" class="overflow-auto mb-2" style="max-height: 230px;">
+          <div class="text-center p-2" style="color: var(--ink-muted); font-size: 12px;">Chưa mở hồ sơ.</div>
         </div>
-        
+
         <input type="file" id="local-file-uploader" class="d-none" multiple onchange="window.handleLocalFileUpload(this)">
-        
-        <div class="d-flex flex-column gap-1 mt-2">
-          <button class="btn btn-sm btn-action-outline w-100 justify-content-center" id="btn-open-drive" onclick="window.openDetailDrive()" style="font-size: 11px; height: 28px;">
-            <i class="fas fa-folder-open text-warning me-1"></i> Mở thư mục hồ sơ
-          </button>
-          <button class="btn btn-sm btn-action-tonal w-100 justify-content-center" style="font-size: 11px; height: 28px;" onclick="document.getElementById('local-file-uploader').click()">
-            <i class="fas fa-cloud-arrow-up text-primary me-1"></i> Tải lên tệp tin
-          </button>
+
+        <div class="d-flex gap-1">
+          <button type="button" class="btn-ui flex-grow-1" id="btn-open-drive" onclick="window.openDetailDrive()">Mở thư mục</button>
+          <button type="button" class="btn-ui btn-ui-accent flex-grow-1" onclick="document.getElementById('local-file-uploader').click()">Tải tệp lên</button>
         </div>
       </div>
 
-      <!-- KHỐI DÒNG THỜI GIAN TỐ TỤNG -->
-      <div class="sidebar-widget-card flex-grow-1 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-          <h6 class="widget-header-title d-flex align-items-center">
-            <i class="fas fa-stream me-2 text-primary" style="font-size: 11px;"></i>DÒNG THỜI GIAN
+      <!-- TIẾN TRÌNH TỐ TỤNG -->
+      <div class="cw-side-section">
+        <div class="cw-side-head">
+          <h6 class="cw-side-title">
+            <svg class="svg-ico svg-ico-sm" style="color: var(--ink-secondary);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Tiến trình tố tụng
           </h6>
-          <button class="btn btn-sm btn-action-tonal py-0 px-2 fw-bold" style="font-size: 10px; border-radius: 6px; height: 22px;" onclick="window.openTaskModal(window.currentCaseId, document.getElementById('det-so').innerText)">
-            <i class="fas fa-plus me-1"></i> Lập lịch
+          <button type="button" class="btn-ui" style="height: 24px; min-height: 24px; padding: 0 8px; font-size: 11px;" onclick="window.openTaskModal(window.currentCaseId, document.getElementById('det-so').innerText)">
+            + Lên lịch
           </button>
         </div>
-        
-        <div id="det-timeline-list" class="overflow-auto flex-grow-1" style="min-height: 240px;">
-          <div class="text-center p-3 text-muted small"><div class="spinner-border spinner-border-sm me-1 text-primary"></div>Đang nạp dòng thời gian...</div>
+
+        <div id="det-timeline-list" class="overflow-auto flex-grow-1" style="min-height: 260px;">
+          <div class="text-center p-3" style="color: var(--ink-muted); font-size: 12px;">Chưa có dữ liệu tiến trình.</div>
         </div>
       </div>
 
@@ -544,77 +731,96 @@
 </div>
 
 <script>
-  // Chuẩn hóa tiêu đề động theo tính chất pháp lý của từng loại vụ việc
-  window.updateCaseTypeDynamicLabels = function(loaiAn, quanHe) {
-    var la = String(loaiAn || "").toLowerCase();
-    var qh = String(quanHe || "").toLowerCase();
+  window.switchCaseWorkspaceTab = function(tabKey) {
+    var btnParties = document.getElementById('cw-tab-btn-parties');
+    var btnNotes = document.getElementById('cw-tab-btn-notes');
+    var paneParties = document.getElementById('cw-pane-parties');
+    var paneNotes = document.getElementById('cw-pane-notes');
 
-    var elSo = document.getElementById('lbl-meta-so');
-    var elQuanHe = document.getElementById('lbl-meta-quanhe');
-    var elPanelDuongSu = document.getElementById('lbl-panel-duongsu');
-    var elPanelDuLieu = document.getElementById('lbl-panel-dulieu');
-
-    // 1. Án Hình sự
-    if (la.includes("hình sự") || la.includes("1.")) {
-      if (elSo) elSo.innerText = "Số thụ lý vụ án hình sự";
-      if (elQuanHe) elQuanHe.innerText = "Tội danh truy tố";
-      if (elPanelDuongSu) elPanelDuongSu.innerHTML = '<i class="fas fa-users text-primary me-2"></i>NGƯỜI THAM GIA TỐ TỤNG';
-      if (elPanelDuLieu) elPanelDuLieu.innerText = "DỮ LIỆU ÁN HÌNH SỰ";
-    }
-    // 2. Án Hành chính
-    else if (la.includes("hành chính") || la.includes("6.")) {
-      if (elSo) elSo.innerText = "Số thụ lý vụ án hành chính";
-      if (elQuanHe) elQuanHe.innerText = "Đối tượng khởi kiện";
-      if (elPanelDuongSu) elPanelDuongSu.innerHTML = '<i class="fas fa-users text-primary me-2"></i>THÀNH PHẦN ĐƯƠNG SỰ';
-      if (elPanelDuLieu) elPanelDuLieu.innerText = "DỮ LIỆU ÁN HÀNH CHÍNH";
-    }
-    // 3. Việc dân sự hoặc Thuận tình ly hôn
-    else if (la.includes("việc") || qh.includes("thuận tình") || qh.includes("thuan tinh")) {
-      if (elSo) elSo.innerText = "Số thụ lý việc dân sự";
-      if (elQuanHe) elQuanHe.innerText = "Nội dung yêu cầu giải quyết";
-      if (elPanelDuongSu) elPanelDuongSu.innerHTML = '<i class="fas fa-users text-primary me-2"></i>NGƯỜI YÊU CẦU VÀ NGƯỜI LIÊN QUAN';
-      if (elPanelDuLieu) elPanelDuLieu.innerText = "DỮ LIỆU VIỆC DÂN SỰ";
-    }
-    // 4. Hòa giải đối thoại tại Tòa án
-    else if (la.includes("hòa giải") || la.includes("đối thoại") || la.includes("8.")) {
-      if (elSo) elSo.innerText = "Số thụ lý hòa giải đối thoại";
-      if (elQuanHe) elQuanHe.innerText = "Nội dung hòa giải đối thoại";
-      if (elPanelDuongSu) elPanelDuongSu.innerHTML = '<i class="fas fa-users text-primary me-2"></i>CÁC BÊN THAM GIA HÒA GIẢI';
-      if (elPanelDuLieu) elPanelDuLieu.innerText = "DỮ LIỆU HÒA GIẢI ĐỐI THOẠI";
-    }
-    // 5. Tranh chấp Hôn nhân và gia đình
-    else if (la.includes("hôn nhân") || la.includes("3.")) {
-      if (elSo) elSo.innerText = "Số thụ lý vụ án hôn nhân và gia đình";
-      if (elQuanHe) elQuanHe.innerText = "Quan hệ hôn nhân tranh chấp";
-      if (elPanelDuongSu) elPanelDuongSu.innerHTML = '<i class="fas fa-users text-primary me-2"></i>THÀNH PHẦN ĐƯƠNG SỰ';
-      if (elPanelDuLieu) elPanelDuLieu.innerText = "DỮ LIỆU VỤ ÁN HÔN NHÂN VÀ GIA ĐÌNH";
-    }
-    // 6. Án Dân sự, Kinh doanh thương mại, Lao động thông thường
-    else {
-      if (elSo) elSo.innerText = "Số thụ lý vụ án sơ thẩm";
-      if (elQuanHe) elQuanHe.innerText = "Quan hệ pháp luật tranh chấp";
-      if (elPanelDuongSu) elPanelDuongSu.innerHTML = '<i class="fas fa-users text-primary me-2"></i>THÀNH PHẦN ĐƯƠNG SỰ';
-      if (elPanelDuLieu) elPanelDuLieu.innerText = "DỮ LIỆU VỤ ÁN";
-    }
+    var isNotes = (tabKey === 'notes');
+    if (btnParties) btnParties.classList.toggle('active', !isNotes);
+    if (btnNotes) btnNotes.classList.toggle('active', isNotes);
+    if (paneParties) paneParties.classList.toggle('active', !isNotes);
+    if (paneNotes) paneNotes.classList.toggle('active', isNotes);
   };
 
-  // Giám sát cập nhật tiêu đề tự động mỗi khi nạp hồ sơ mới
-  (function() {
-    var observer = new MutationObserver(function() {
-      var qhText = document.getElementById('det-quanhe') ? document.getElementById('det-quanhe').innerText : "";
-      var loaiAn = "";
-      if (window.currentCaseData && window.currentCaseData.info) {
-        loaiAn = window.currentCaseData.info.loaiAn || "";
-      } else if (window.currentCaseId && (window.G_An || window.G_Cases)) {
-        var c = (window.G_An || window.G_Cases).find(function(x) { return x.id === window.currentCaseId; });
-        if (c) loaiAn = c.loaiAn || "";
-      }
-      window.updateCaseTypeDynamicLabels(loaiAn, qhText);
-    });
-
-    var targetEl = document.getElementById('det-quanhe');
-    if (targetEl) {
-      observer.observe(targetEl, { childList: true, characterData: true, subtree: true });
+  function updateCanvasStatusBadge() {
+    var ta = document.getElementById('case_free_narrative_text');
+    var badge = document.getElementById('cw-tab-canvas-status');
+    if (!ta || !badge) return;
+    var hasText = String(ta.value || '').trim().length > 0;
+    if (hasText) {
+      badge.textContent = 'Đã có dữ liệu';
+      badge.classList.add('has-data');
+    } else {
+      badge.textContent = 'Trống';
+      badge.classList.remove('has-data');
     }
+  }
+
+  (function() {
+    var ta = document.getElementById('case_free_narrative_text');
+    if (!ta) return;
+    var desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    if (desc) {
+      try {
+        Object.defineProperty(ta, 'value', {
+          get: function() { return desc.get.call(this); },
+          set: function(val) { desc.set.call(this, val); updateCanvasStatusBadge(); }
+        });
+      } catch (e) {}
+    }
+    ta.addEventListener('input', updateCanvasStatusBadge);
+    updateCanvasStatusBadge();
   })();
+
+  function copyCanvasContent() {
+    var ta = document.getElementById('case_free_narrative_text');
+    if (!ta || !ta.value.trim()) {
+      AppUI.showToast('Nội dung đang trống.', 'info');
+      return;
+    }
+    navigator.clipboard.writeText(ta.value.trim()).then(function() {
+      AppUI.showToast('Đã sao chép.', 'success');
+    }).catch(function() {
+      AppUI.showToast('Không thể sao chép.', 'info');
+    });
+  }
+
+  window.insertPlaceholderToCanvas = function(selectEl) {
+    var val = selectEl.value;
+    if (!val) return;
+    var textarea = document.getElementById('case_free_narrative_text');
+    if (!textarea) return;
+
+    var curText = textarea.value;
+    textarea.value = curText.trim() ? (curText + '\n' + val + ': ') : (val + ': ');
+    textarea.focus();
+    selectEl.value = '';
+    if (typeof window.saveOpenCanvasText === 'function') window.saveOpenCanvasText();
+  };
+
+  window.downloadCaseZip = function() {
+    var el = document.getElementById('btn-open-drive');
+    var folderUrl = el ? el.getAttribute('data-url') : '';
+    if (!folderUrl || !folderUrl.includes('http')) {
+      AppUI.alert('Thông báo', 'Hồ sơ chưa có thư mục lưu trữ.');
+      return;
+    }
+    AppUI.showToast('Đang nén toàn bộ hồ sơ...', '');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        AppUI.hideToast();
+        if (res && res.success && res.zipUrl) {
+          window.open(res.zipUrl, '_blank');
+        } else {
+          AppUI.alert('Thông báo', res ? res.error : 'Không thể nén thư mục.');
+        }
+      })
+      .withFailureHandler(function(err) {
+        AppUI.hideToast();
+        AppUI.showToast('Lỗi kết nối: ' + err.message, 'error');
+      })
+      .api_ZipThuMucVuAn(folderUrl);
+  };
 </script>

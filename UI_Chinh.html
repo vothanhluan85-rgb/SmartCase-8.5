@@ -4,11 +4,11 @@
   <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TRỢ LÝ THẨM PHÁN V8.5</title>
+  <title>Hệ thống hỗ trợ giải quyết án</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -17,344 +17,302 @@
 
   <style>
     :root {
-      --sidebar-width: 260px;
-      --header-height: 62px;
-      --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --primary-navy: #1e3a8a;
-      --accent-blue: #2563eb;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --sidebar-bg: #ffffff;
-      --app-canvas: #f8fafc;
-      --border-subtle: #e2e8f0;
-      --shadow-header: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
-      --shadow-sidebar: 2px 0 8px -2px rgba(15, 23, 42, 0.04);
+      --sidebar-width: 220px;
+      --header-height: 48px;
     }
 
     #main-sidebar {
       width: var(--sidebar-width);
       height: 100vh;
       position: fixed;
-      top: 0; left: 0; z-index: 1040;
-      background-color: var(--sidebar-bg);
-      border-right: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-sidebar);
+      top: 0;
+      left: 0;
+      z-index: 1040;
+      background-color: var(--surface-sidebar);
+      border-right: 1px solid var(--line);
       overflow-y: auto;
       overflow-x: hidden;
-      transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: width 0.16s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    #main-sidebar::-webkit-scrollbar { width: 4px; }
-    #main-sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
     #main-content-wrapper {
       margin-left: var(--sidebar-width);
       min-height: 100vh;
-      display: flex; 
+      display: flex;
       flex-direction: column;
-      background-color: var(--app-canvas);
-      transition: margin-left 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    #main-header {
-      height: var(--header-height);
-      background-color: #ffffff;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-header);
-      position: sticky;
-      top: 0;
-      z-index: 1020;
+      background-color: var(--surface-main);
+      transition: margin-left 0.16s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .sidebar-brand-box {
-      padding: 18px 18px 14px;
-      text-align: center;
-      border-bottom: 1px solid var(--border-subtle);
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      height: var(--header-height);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--cta-dark);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .sidebar-section-title {
-      font-size: 10px;
-      font-weight: 800;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 14px 20px 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 16px 14px 4px;
     }
 
     .nav-menu-item {
       display: flex;
       align-items: center;
-      padding: 9px 18px;
-      color: #475569;
-      font-weight: 600;
+      height: 32px;
+      padding: 0 10px;
+      margin: 1px 8px;
+      color: var(--ink-body);
+      font-weight: 500;
       font-size: 13px;
-      border-radius: 0 10px 10px 0;
-      margin-right: 12px;
-      margin-bottom: 2px;
+      border-radius: var(--r-sm);
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.15s ease;
-      border-left: 3px solid transparent;
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+    .nav-menu-item .svg-ico {
+      margin-right: 9px;
+      color: var(--ink-secondary);
+      transition: color 0.1s ease;
     }
     .nav-menu-item:hover {
-      background-color: #f1f5f9;
-      color: var(--text-main);
+      background-color: #eceff4;
+      color: var(--ink-primary);
     }
+    .nav-menu-item:hover .svg-ico { color: var(--ink-primary); }
     .nav-menu-item.active {
-      background-color: #eff6ff;
-      color: var(--accent-blue);
-      font-weight: 700;
-      border-left-color: var(--accent-blue);
+      background-color: #ffffff;
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--line);
     }
-    .nav-menu-item i {
-      width: 24px; 
-      font-size: 15px; 
-      margin-right: 10px; 
-      text-align: center;
-      transition: transform 0.15s ease;
-    }
-    .nav-menu-item:hover i {
-      transform: scale(1.1);
+    .nav-menu-item.active .svg-ico { color: var(--accent); }
+
+    #main-header {
+      height: var(--header-height);
+      background-color: #ffffff;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
     }
 
-    .app-footer-brand {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-      text-align: center;
-      padding: 16px;
-      margin-top: auto;
-      border-top: 1px solid var(--border-subtle);
-      background: #ffffff;
-    }
-
-    #ai-floating-btn {
-      position: fixed; 
-      bottom: 24px; 
-      right: 24px; 
-      width: 50px; 
-      height: 50px; 
-      border-radius: 14px;
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-      color: #ffffff;
-      display: flex; 
-      align-items: center; 
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-      cursor: pointer; 
-      z-index: 9999; 
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    #ai-floating-btn:hover { 
-      transform: translateY(-3px) scale(1.05); 
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45); 
-    }
-    #ai-floating-btn i {
-      font-size: 20px;
-    }
-
-    .spa-view { display: none; }
-    .spa-view.active { display: block; animation: fadeIn 0.18s ease-in-out; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ĐÃ XÓA KEYFRAMES RUNG RINH - HOA THỊ ĐỨNG YÊN TĨNH LẶNG */
-    .hub-splat {
-      display: inline-block;
-      color: #dc2626;
-      font-size: 14px;
-      font-weight: 900;
-      margin-left: 2px;
-      text-shadow: 0 0 3px rgba(220, 38, 38, 0.4);
-    }
-
-    .btn-sidebar-toggle {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+    .btn-header-toggle {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #f8fafc;
-      border: 1px solid var(--border-subtle);
-      color: #475569;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.1s ease, color 0.1s ease;
     }
-    .btn-sidebar-toggle:hover {
-      background: #eff6ff;
-      color: var(--accent-blue);
-      border-color: #bfdbfe;
+    .btn-header-toggle:hover {
+      background: var(--surface-hover);
+      color: var(--ink-primary);
     }
 
-    /* NGĂN KÉO PEEK */
-    #hub-peek-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 440px;
-      max-width: 90vw;
-      height: 100vh;
+    .header-meta-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+    }
+
+    .btn-header-analysis {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
       background: #ffffff;
-      box-shadow: -10px 0 35px rgba(15, 23, 42, 0.2);
-      z-index: 1060;
-      transform: translateX(100%);
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      display: flex;
-      flex-direction: column;
-      border-left: 1px solid #cbd5e1;
+      color: var(--ink-body);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
     }
-    #hub-peek-drawer.active {
-      transform: translateX(0);
+    .btn-header-analysis:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-line);
+      color: var(--accent);
     }
-    .peek-overlay {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(15, 23, 42, 0.35); z-index: 1055;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s;
-      backdrop-filter: blur(1px);
+
+    .judge-monogram {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
-    .peek-overlay.active { opacity: 1; pointer-events: auto; }
-    
-    .peek-trigger-zone {
-      position: fixed; right: 0; top: 25%; height: 50%; width: 6px;
-      z-index: 1050; cursor: pointer;
+
+    .spa-view { display: none; }
+    .spa-view.active { display: block; animation: fadeIn 0.14s ease-out; }
+    #view-list { padding: 0; }
+    .spa-view:not(#view-list) {
+      padding: 8px 10px 24px;
+      background: var(--surface-app);
+      min-height: calc(100vh - var(--header-height));
     }
-    .peek-trigger-zone:hover { background: rgba(37, 99, 235, 0.35); }
 
     @media (max-width: 991.98px) {
-      #main-sidebar { transform: translateX(-100%); width: 280px !important; }
-      #main-sidebar.show { transform: translateX(0); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+      #main-sidebar { transform: translateX(-100%); width: 248px !important; }
+      #main-sidebar.show { transform: translateX(0); box-shadow: var(--shadow-float); }
       #main-content-wrapper { margin-left: 0 !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- MÀN HÌNH CHỜ -->
-  <div id="splash-screen" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #ffffff; z-index: 999999; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.4s ease;">
-    <div class="p-3 bg-light rounded-circle shadow-sm mb-3 border">
-      <i class="fas fa-scale-balanced fa-2x text-primary"></i>
+  <!-- Màn hình khởi động -->
+  <div id="splash-screen" style="position: fixed; inset: 0; background: #ffffff; z-index: 999999; display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.3s ease;">
+    <div style="width: 36px; height: 36px; border-radius: 8px; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
     </div>
-    <h6 class="fw-bold text-dark m-0" style="letter-spacing: 0.5px;">TRỢ LÝ THẨM PHÁN V8.5</h6>
-    <p id="splash-message" class="text-muted small mt-2">Đang kết nối hệ thống dữ liệu nghiệp vụ...</p>
-    <div class="spinner-border spinner-border-sm text-primary mt-1" role="status"></div>
+    <div class="fw-semibold text-dark" style="font-size: 14px;">Hệ thống hỗ trợ giải quyết án</div>
+    <p id="splash-message" class="mt-1 mb-2" style="font-size: 12px; color: #64748b;">Đang tải dữ liệu...</p>
+    <div class="spinner-border spinner-border-sm text-dark" role="status" style="width: 14px; height: 14px; border-width: 1.5px;"></div>
   </div>
 
-  <div class="sidebar-overlay d-lg-none" id="mobile-overlay" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px); z-index:1030; display:none;" onclick="toggleMobileMenu()"></div>
+  <div class="sidebar-overlay d-lg-none" id="mobile-overlay" style="position:fixed; inset:0; background:rgba(15, 23, 42, 0.3); backdrop-filter: blur(2px); z-index:1030; display:none;" onclick="toggleMobileMenu()"></div>
 
-  <!-- SIDEBAR -->
+  <!-- Thanh điều hướng bên trái -->
   <nav id="main-sidebar" class="d-flex flex-column justify-content-between">
     <div>
       <div class="sidebar-brand-box">
-        <div class="position-relative d-inline-block mb-1">
-          <i class="fas fa-scale-balanced text-primary" style="font-size: 30px;"></i>
-          <i class="fas fa-sparkles text-warning position-absolute" style="font-size: 12px; bottom: -2px; right: -6px;"></i>
+        <div class="brand-mark">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
         </div>
-        <div class="fw-bold text-dark mt-1" style="font-size: 14px; letter-spacing: 0.4px;">TRỢ LÝ THẨM PHÁN</div>
-        <div class="text-muted fw-semibold" style="font-size: 11px;">Phiên bản V8.5 – AI Studio</div>
+        <div class="sb-hide overflow-hidden">
+          <div class="fw-semibold text-dark text-truncate" style="font-size: 13px; line-height: 1.2;">Quản lý án</div>
+          <div style="font-size: 11px; color: var(--ink-muted);">Nghiệp vụ Tòa án</div>
+        </div>
       </div>
 
-      <!-- SMARTCASE HUB -->
-      <a class="nav-menu-item active" id="menu-view-hub" onclick="appNavigate('view-hub')" title="Trung tâm Hợp nhất Tác nghiệp">
-        <i class="fas fa-layer-group text-danger"></i> 
-        <span class="fw-bold text-dark" style="letter-spacing: 0.3px;">
-          SMARTCASE HUB <span class="hub-splat" style="display: none;">✻</span>
-        </span>
-      </a>
-
-      <!-- NGHIỆP VỤ CHÍNH -->
-      <div class="sidebar-section-title">NGHIỆP VỤ CHÍNH</div>
+      <div class="sidebar-section-title sb-hide">Nghiệp vụ</div>
       <div>
-        <a class="nav-menu-item" id="menu-view-danh-sach-don" onclick="appNavigate('view-danh-sach-don')" title="Sổ Nhận Đơn">
-          <i class="fas fa-inbox text-info"></i> <span>SỔ NHẬN ĐƠN</span>
+        <a class="nav-menu-item" id="menu-view-danh-sach-don" onclick="appNavigate('view-danh-sach-don')" title="Sổ nhận đơn">
+          <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <span class="sb-hide">Sổ nhận đơn</span>
         </a>
-        <a class="nav-menu-item" id="menu-view-list" onclick="appNavigate('view-list')" title="Sổ Thụ Lý">
-          <i class="fas fa-list-ul text-primary"></i> <span>SỔ THỤ LÝ</span>
+        <a class="nav-menu-item active" id="menu-view-list" onclick="appNavigate('view-list')" title="Sổ thụ lý">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <span class="sb-hide">Sổ thụ lý</span>
         </a>
-        <a class="nav-menu-item" id="menu-view-detail" style="display:none;" onclick="appNavigate('view-detail')" title="Chi Tiết Vụ Án">
-          <i class="fas fa-folder-open text-warning"></i> <span>Chi Tiết Vụ Án</span>
+        <a class="nav-menu-item" id="menu-view-detail" style="display:none;" onclick="appNavigate('view-detail')" title="Chi tiết vụ án">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="sb-hide">Chi tiết vụ án</span>
         </a>
-        <a class="nav-menu-item" id="menu-view-chi-tiet-don" style="display:none;" onclick="appNavigate('view-chi-tiet-don')" title="Chi Tiết Đơn">
-          <i class="fas fa-file-signature text-info"></i> <span>Chi Tiết Đơn</span>
+        <a class="nav-menu-item" id="menu-view-chi-tiet-don" style="display:none;" onclick="appNavigate('view-chi-tiet-don')" title="Chi tiết đơn">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="sb-hide">Chi tiết đơn</span>
         </a>
-        <a class="nav-menu-item" id="menu-view-schedule" onclick="appNavigate('view-schedule')" title="Lịch Công Tác">
-          <i class="fas fa-calendar-check text-secondary"></i> <span>LỊCH CÔNG TÁC</span>
+        <a class="nav-menu-item" id="menu-view-schedule" onclick="appNavigate('view-schedule')" title="Lịch công tác">
+          <svg class="svg-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="sb-hide">Lịch công tác</span>
         </a>
-        <a class="nav-menu-item" id="menu-view-stats" onclick="appNavigate('view-stats')" title="Báo Cáo Thống Kê">
-          <i class="fas fa-chart-pie text-success"></i> <span>THỐNG KÊ</span>
-        </a>
-      </div>
-      
-      <!-- CÔNG CỤ HỖ TRỢ -->
-      <div class="sidebar-section-title">CÔNG CỤ HỖ TRỢ</div>
-      <div>
-        <a class="nav-menu-item" onclick="openDraftingModal('CURRENT_CASE')" title="Soạn Thảo Văn Bản">
-          <i class="fas fa-file-signature text-primary"></i> <span>SOẠN THẢO VĂN BẢN</span>
-        </a>
-        <a class="nav-menu-item" onclick="openAnPhiModal()" title="Tính Án Phí NQ 326">
-          <i class="fas fa-calculator text-danger"></i> <span>TÍNH ÁN PHÍ</span>
-        </a>
-        <a href="https://trolyao.toaan.gov.vn/?module=editor" target="_blank" class="nav-menu-item" title="Mã Hóa & Chính Tả TANDTC">
-          <i class="fas fa-spell-check text-info"></i> <span>MÃ HÓA & CHÍNH TẢ</span>
-        </a>
-        <a href="https://qlta.toaan.gov.vn/Launcher.aspx" target="_blank" class="nav-menu-item" title="Phần Mềm Quản Lý Án QLTA">
-          <i class="fas fa-shield-halved text-danger"></i> <span style="font-weight: 700;">QLTA</span>
-        </a>
-        <a class="nav-menu-item" onclick="window.openTemplateFolder()" title="Kho Hồ Sơ Drive">
-          <i class="fab fa-google-drive text-success"></i> <span>KHO HỒ SƠ</span>
+        <a class="nav-menu-item" id="menu-view-stats" onclick="appNavigate('view-stats')" title="Thống kê">
+          <svg class="svg-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="sb-hide">Thống kê</span>
         </a>
       </div>
 
+      <div class="sidebar-section-title sb-hide">Công cụ</div>
+      <div>
+        <a class="nav-menu-item" onclick="openDraftingModal('CURRENT_CASE')" title="Soạn thảo văn bản">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="sb-hide">Soạn thảo văn bản</span>
+        </a>
+        <a class="nav-menu-item" onclick="openAnPhiModal()" title="Tính án phí">
+          <svg class="svg-ico" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="15"/></svg>
+          <span class="sb-hide">Tính án phí</span>
+        </a>
+        <a href="https://trolyao.toaan.gov.vn/?module=editor" target="_blank" class="nav-menu-item" title="Mã hóa và kiểm tra chính tả">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+          <span class="sb-hide">Mã hóa &amp; Chính tả</span>
+        </a>
+        <a href="https://qlta.toaan.gov.vn/Launcher.aspx" target="_blank" class="nav-menu-item" title="Phần mềm QLTA">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+          <span class="sb-hide">QLTA</span>
+        </a>
+        <a class="nav-menu-item" onclick="window.openTemplateFolder()" title="Kho biểu mẫu">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M12 10v6"/><path d="m9 13 3-3 3 3"/></svg>
+          <span class="sb-hide">Kho biểu mẫu</span>
+        </a>
+      </div>
     </div>
 
-    <!-- Cài đặt -->
-    <div class="p-2 border-top" style="border-color: var(--border-subtle) !important;">
-      <a class="nav-menu-item m-0 rounded" id="menu-view-settings" onclick="appNavigate('view-settings')" title="Cài Đặt & Trợ Giúp">
-        <i class="fas fa-user-cog text-secondary"></i> <span>Cài đặt & Trợ giúp</span>
+    <div class="py-2 border-top" style="border-color: var(--line) !important;">
+      <a class="nav-menu-item" id="menu-view-settings" onclick="appNavigate('view-settings')" title="Cài đặt">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/></svg>
+        <span class="sb-hide">Cài đặt</span>
       </a>
     </div>
   </nav>
 
-  <!-- NỘI DUNG CHÍNH (CONTENT WRAPPER) -->
+  <!-- Nội dung chính -->
   <div id="main-content-wrapper">
-    <!-- Top Header -->
     <header id="main-header" class="d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <button class="btn-sidebar-toggle d-lg-none" onclick="toggleMobileMenu()" title="Mở danh mục">
-          <i class="fas fa-bars"></i>
+        <button type="button" class="btn-header-toggle d-lg-none" onclick="toggleMobileMenu()" title="Mở danh mục">
+          <svg class="svg-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
-        <button class="btn-sidebar-toggle d-none d-lg-inline-flex" onclick="toggleSidebarCollapse()" title="Thu gọn / Mở rộng Sidebar">
-          <i class="fas fa-bars-staggered"></i>
+        <button type="button" class="btn-header-toggle d-none d-lg-inline-flex" onclick="toggleSidebarCollapse()" title="Thu gọn thanh bên">
+          <svg class="svg-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
         </button>
-        <span class="fw-bold text-dark ms-2" id="current-page-title" style="font-size: 14px; letter-spacing: 0.3px;">
-          TRUNG TÂM HỢP NHẤT TỐ TỤNG (SMARTCASE HUB)
+        <div class="header-meta-divider d-none d-lg-block"></div>
+        <span class="fw-semibold text-dark" id="current-page-title" style="font-size: 13px;">
+          Sổ thụ lý
         </span>
       </div>
-      <div class="d-flex align-items-center gap-3">
-        <!-- ĐÃ XÓA NÚT LIẾC NHANH TO ĐÙNG, THAY BẰNG ICON TIA SÉT GỌN GÀNG -->
-        <button class="btn btn-link text-secondary p-0 shadow-none d-none d-md-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px; border-radius: 50%; background: #f8fafc; border: 1px solid var(--border-subtle);" onclick="window.togglePeekDrawer()" title="Liếc nhanh Hub (Ctrl + Space)">
-          <i class="fas fa-bolt text-danger"></i>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn-header-analysis" id="btn-header-analysis" onclick="window.toggleCopilotChat ? window.toggleCopilotChat() : null" title="Mở ngăn phân tích và đề xuất giải quyết">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="d-none d-sm-inline">Phân tích hồ sơ</span>
         </button>
 
+        <div class="header-meta-divider d-none d-sm-block"></div>
+
         <div class="text-end d-none d-sm-block">
-          <div class="fw-bold text-dark" id="header-ten-tp" style="font-size: 13px;">Đang nạp...</div>
-          <div class="text-muted" id="header-ten-toa" style="font-size: 11px;">Tòa án nhân dân</div>
+          <div class="fw-semibold text-dark" id="header-ten-tp" style="font-size: 12px; line-height: 1.25;">Đang tải...</div>
+          <div id="header-ten-toa" style="font-size: 11px; color: var(--ink-muted); line-height: 1.2;">Tòa án nhân dân</div>
         </div>
-        <div class="rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 36px; height: 36px; background-color: #f1f5f9; border: 1px solid var(--border-subtle);">
-          <i class="fas fa-user-tie text-secondary" style="font-size: 14px;"></i>
-        </div>
+        <div class="judge-monogram" id="header-judge-initials">TP</div>
       </div>
     </header>
 
-    <!-- Các View SPA con -->
-    <main class="flex-grow-1 p-2 p-md-3">
-      <div id="view-hub" class="spa-view active"><?!= include('UI_Hub'); ?></div>
-      <div id="view-list" class="spa-view"><?!= include('UI_DanhSach'); ?></div>
+    <main class="flex-grow-1 p-0">
+      <div id="view-list" class="spa-view active"><?!= include('UI_DanhSach'); ?></div>
       <div id="view-detail" class="spa-view"><?!= include('UI_ChiTiet'); ?></div>
       <div id="view-danh-sach-don" class="spa-view"><?!= include('UI_DanhSach_Don'); ?></div>
       <div id="view-chi-tiet-don" class="spa-view"><?!= include('UI_ChiTiet_Don'); ?></div>
@@ -362,60 +320,11 @@
       <div id="view-stats" class="spa-view"><?!= include('UI_ThongKe'); ?></div>
       <div id="view-settings" class="spa-view"><?!= include('UI_CaiDat'); ?></div>
     </main>
-
-    <!-- Footer bản quyền -->
-    <footer class="app-footer-brand">
-      © 2026 <span class="text-dark fw-bold">TRỢ LÝ THẨM PHÁN V8.5</span> — Hệ thống hỗ trợ giải quyết án Tòa án nhân dân.
-    </footer>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- SMARTCASE HUB PEEK DRAWER (NGĂN KÉO LIẾC NHANH TỪ MÉP PHẢI)                -->
-  <!-- ========================================================================= -->
-  <div class="peek-overlay" id="peek-overlay" onclick="window.togglePeekDrawer()"></div>
-  <div class="peek-trigger-zone" title="Chạm để liếc nhanh Hub (Ctrl + Space)" onclick="window.togglePeekDrawer()"></div>
-  <div id="hub-peek-drawer">
-    <div class="d-flex justify-content-between align-items-center p-3 bg-light border-bottom">
-      <div class="d-flex align-items-center gap-2">
-        <i class="fas fa-layer-group text-danger"></i>
-        <h6 class="m-0 fw-bold text-dark" style="font-size: 13px; letter-spacing: 0.3px;">LIẾC NHANH HUB <span id="peek-splat" class="hub-splat" style="font-size: 13px; display: none;">✻</span></h6>
-      </div>
-      <div class="d-flex align-items-center gap-1">
-        <button class="btn btn-sm btn-outline-primary py-0 px-2 fw-bold" style="font-size: 11px; height: 26px;" onclick="window.appNavigate('view-hub'); window.togglePeekDrawer();">
-          <i class="fas fa-expand me-1"></i> Mở Hub
-        </button>
-        <button class="btn btn-sm btn-link text-muted p-0 shadow-none ms-2" onclick="window.togglePeekDrawer()" title="Đóng (Esc)">
-          <i class="fas fa-times fa-lg"></i>
-        </button>
-      </div>
-    </div>
-    
-    <!-- Thanh đếm nhanh 4 dòng chảy -->
-    <div class="d-flex gap-1 p-2 bg-white border-bottom justify-content-between" style="font-size: 11px;">
-      <span class="badge bg-light text-primary border" id="peek-badge-print"><i class="fas fa-print me-1"></i> In: <b id="peek-count-print">0</b></span>
-      <span class="badge bg-light text-danger border" id="peek-badge-urgent"><i class="fas fa-bell me-1"></i> Khẩn: <b id="peek-count-urgent">0</b></span>
-      <span class="badge bg-light text-success border" id="peek-badge-schedule"><i class="fas fa-calendar-day me-1"></i> Lịch: <b id="peek-count-schedule">0</b></span>
-      <span class="badge bg-light text-warning-emphasis border" id="peek-badge-new"><i class="fas fa-inbox me-1"></i> Đơn: <b id="peek-count-new">0</b></span>
-    </div>
-
-    <!-- Danh sách sự kiện mini của Hub -->
-    <div class="flex-grow-1 p-2 hub-scroll" id="hub-peek-content" style="overflow-y: auto; background: #f8fafc;">
-      <div class="text-center p-5 text-muted small mt-4">
-        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Đang nạp dữ liệu...
-      </div>
-    </div>
-  </div>
-
-  <!-- NÚT TRỢ LÝ THẨM PHÁN CHAT NỔI (FAB) -->
-  <div id="ai-floating-btn" onclick="window.toggleCopilotChat ? window.toggleCopilotChat() : null" title="Trợ lý Thẩm phán">
-    <i class="fas fa-robot"></i>
-  </div>
-
-  <!-- Nạp Modals -->
   <?!= include('UI_HopThoai'); ?>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Nạp Javascript Nghiệp vụ -->
   <?!= include('JS_HeThong'); ?>
   <?!= include('JS_NghiepVu'); ?>
   <?!= include('JS_NghiepVu_Don'); ?>
@@ -427,14 +336,9 @@
       var overlay = document.getElementById('mobile-overlay');
       if (sidebar && overlay) {
         sidebar.classList.toggle('show');
-        if (sidebar.classList.contains('show')) {
-          overlay.style.display = 'block';
-        } else {
-          overlay.style.display = 'none';
-        }
+        overlay.style.display = sidebar.classList.contains('show') ? 'block' : 'none';
       }
     }
-
     function toggleSidebarCollapse() {
       var sidebar = document.getElementById('main-sidebar');
       var wrapper = document.getElementById('main-content-wrapper');
@@ -443,118 +347,20 @@
         wrapper.classList.toggle('sidebar-collapsed');
       }
     }
-
-    window.renderPeekDrawerContent = function() {
-      var contentEl = document.getElementById('hub-peek-content');
-      if (!contentEl) return;
-
-      var hubData = window.HubData || { PRINT: [], URGENT: [], SCHEDULE: [], NEW: [], ALL: [] };
-      
-      var cPrint = hubData.PRINT ? hubData.PRINT.length : 0;
-      var cUrgent = hubData.URGENT ? hubData.URGENT.length : 0;
-      var cSchedule = hubData.SCHEDULE ? hubData.SCHEDULE.length : 0;
-      var cNew = hubData.NEW ? hubData.NEW.length : 0;
-
-      var elCp = document.getElementById('peek-count-print'); if (elCp) elCp.innerText = cPrint;
-      var elCu = document.getElementById('peek-count-urgent'); if (elCu) elCu.innerText = cUrgent;
-      var elCs = document.getElementById('peek-count-schedule'); if (elCs) elCs.innerText = cSchedule;
-      var elCn = document.getElementById('peek-count-new'); if (elCn) elCn.innerText = cNew;
-
-      var peekSplat = document.getElementById('peek-splat');
-      var menuHubSplat = document.querySelector('#menu-view-hub .hub-splat');
-      
-      if (cPrint > 0 || cUrgent > 0) {
-        if (peekSplat) peekSplat.style.display = 'inline-block';
-        if (menuHubSplat) menuHubSplat.style.display = 'inline-block';
-      } else {
-        if (peekSplat) peekSplat.style.display = 'none';
-        if (menuHubSplat) menuHubSplat.style.display = 'none';
-      }
-
-      var allItems = [].concat(hubData.URGENT || [], hubData.PRINT || [], hubData.SCHEDULE || [], hubData.NEW || []);
-      
-      if (allItems.length === 0) {
-        contentEl.innerHTML = `
-          <div class="text-center p-5 text-muted small mt-4">
-            <i class="fas fa-circle-check fa-3x text-success opacity-50 mb-3 d-block"></i>
-            Hệ thống an toàn! Không có văn bản chờ in hoặc mốc khẩn cấp nào.
-          </div>
-        `;
-        return;
-      }
-
-      var html = allItems.slice(0, 25).map(function(item) {
-        var badgeColor = 'bg-primary text-white';
-        var iconClass = 'fa-file-lines';
-        if (item.type === 'PRINT') { badgeColor = 'bg-info-subtle text-primary border border-primary'; iconClass = 'fa-print'; }
-        else if (item.type === 'URGENT') { badgeColor = 'bg-danger-subtle text-danger border border-danger'; iconClass = 'fa-bell'; }
-        else if (item.type === 'SCHEDULE') { badgeColor = 'bg-success-subtle text-success border border-success'; iconClass = 'fa-calendar-day'; }
-        else if (item.type === 'NEW') { badgeColor = 'bg-warning-subtle text-dark border border-warning'; iconClass = 'fa-inbox'; }
-
-        var actionHtml = '';
-        if (item.type === 'PRINT') {
-          var docsUrl = item.raw ? (item.raw.linkDocs || '') : '';
-          actionHtml = `<a href="${docsUrl}" target="_blank" class="btn btn-sm btn-action-primary py-0 px-2 fw-bold" style="font-size: 11px; height: 24px; line-height: 22px;"><i class="fas fa-print me-1"></i>In ngay</a>`;
-        } else if (item.type === 'URGENT') {
-          // BẢO VỆ CHỐNG LỖI MỞ CHI TIẾT "GENERAL"
-          if (item.idVuAn && item.idVuAn !== 'GENERAL') {
-            actionHtml = `<button type="button" class="btn btn-sm btn-action-danger py-0 px-2 fw-bold" style="font-size: 11px; height: 24px;" onclick="window.togglePeekDrawer(); window.appNavigate('view-detail'); window.moChiTiet('${item.idVuAn}');"><i class="fas fa-bolt me-1"></i>Xử lý</button>`;
-          } else {
-            actionHtml = `<button type="button" class="btn btn-sm btn-action-tonal py-0 px-2 fw-bold" style="font-size: 11px; height: 24px;" onclick="window.togglePeekDrawer(); window.appNavigate('view-schedule');"><i class="fas fa-eye me-1"></i>Mở Lịch</button>`;
-          }
-        } else if (item.type === 'SCHEDULE') {
-          actionHtml = `<button type="button" class="btn btn-sm btn-action-tonal py-0 px-2 fw-bold" style="font-size: 11px; height: 24px;" onclick="window.togglePeekDrawer(); window.appNavigate('view-schedule');"><i class="fas fa-eye me-1"></i>Xem</button>`;
-        } else if (item.type === 'NEW') {
-          actionHtml = `<button type="button" class="btn btn-sm btn-action-outline py-0 px-2 fw-bold text-primary" style="font-size: 11px; height: 24px;" onclick="window.togglePeekDrawer(); window.moChiTietDon('${item.idVuAn}');"><i class="fas fa-arrow-right me-1"></i>Mở đơn</button>`;
-        }
-
-        return `
-          <div class="p-2 mb-2 bg-white rounded-3 border shadow-sm" style="font-size: 12px; border-color: #cbd5e1 !important;">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="badge ${badgeColor}" style="font-size: 9.5px;"><i class="fas ${iconClass} me-1"></i>${item.caseNo}</span>
-              <span class="text-muted fw-bold" style="font-size: 10px;">${item.time}</span>
-            </div>
-            <div class="fw-bold text-dark text-truncate mb-1" title="${item.title}">${item.title}</div>
-            <div class="text-muted text-truncate mb-2" style="font-size: 11px;">${item.desc}</div>
-            <div class="d-flex justify-content-end gap-1">
-              ${actionHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      contentEl.innerHTML = html;
-    };
-
-    window.togglePeekDrawer = function() {
-      var drawer = document.getElementById('hub-peek-drawer');
-      var overlay = document.getElementById('peek-overlay');
-      if (!drawer || !overlay) return;
-
-      if (drawer.classList.contains('active')) {
-        drawer.classList.remove('active');
-        overlay.classList.remove('active');
-      } else {
-        drawer.classList.add('active');
-        overlay.classList.add('active');
-        if (typeof window.renderPeekDrawerContent === 'function') {
-          window.renderPeekDrawerContent();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', function(e) {
-      if (e.ctrlKey && e.code === 'Space') {
-        e.preventDefault();
-        window.togglePeekDrawer();
-      }
-      if (e.code === 'Escape') {
-        var drawer = document.getElementById('hub-peek-drawer');
-        if (drawer && drawer.classList.contains('active')) {
-          window.togglePeekDrawer();
-        }
-      }
-    });
+    (function() {
+      var nameEl = document.getElementById('header-ten-tp');
+      var monoEl = document.getElementById('header-judge-initials');
+      if (!nameEl || !monoEl) return;
+      var syncInitials = function() {
+        var raw = (nameEl.innerText || '').trim();
+        if (!raw || raw.includes('Đang tải') || raw.includes('Đang nạp')) return;
+        var clean = raw.replace(/^(ông|bà|anh|chị)\s+/i, '').trim().split(/\s+/);
+        if (clean.length >= 2) monoEl.innerText = (clean[clean.length - 2][0] + clean[clean.length - 1][0]).toUpperCase();
+        else if (clean.length === 1) monoEl.innerText = clean[0].slice(0, 2).toUpperCase();
+      };
+      new MutationObserver(syncInitials).observe(nameEl, { childList: true, characterData: true, subtree: true });
+      syncInitials();
+    })();
   </script>
 </body>
 </html>

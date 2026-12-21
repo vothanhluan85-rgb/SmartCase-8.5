@@ -2,14 +2,10 @@
 /**
  * =========================================================================
  * HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - MODULE XỬ LÝ ĐƠN (FRONTEND BUSINESS)
- * TỆP: JS_NghiepVu_Don.html - ĐIỀU HÀNH NGHIỆP VỤ SỔ NHẬN ĐƠN, FAST SMS & TRỘN VĂN BẢN
- * -------------------------------------------------------------------------
- * - ĐÃ CẬP NHẬT THEO CÁC CHUYÊN ĐỀ (CHUẨN HÓA 28/10/2026):
- *   + Tích hợp OCR bóc tách Đơn khởi kiện từ ảnh chụp / PDF / Word: handleScanPetitionOCR.
- *   + Chuẩn hóa tiêu đề lịch hẹn đơn rút gọn: "Báo đơn 2354 – Nhân – Hùng".
- *   + Tách bạch 2 phần Đánh giá hiện trạng vs Chỉ thị Tòa án trong Sửa đổi bổ sung đơn.
- *   + Hỗ trợ thực thể mở {Người nhận}, {Địa chỉ người nhận} cho Công văn ngoại tố.
- *   + Bảo toàn 100% logic nghiệp vụ hiện hữu.
+ * TỆP: JS_NghiepVu_Don.html - PHIÊN BẢN NÂNG CẤP MENU NGỮ CẢNH & DỰ ĐOÁN HÀNH VI
+ * - renderDonTable: 1 Nút chính ngữ cảnh + Menu 3 chấm dọc (⋮)
+ * - Tối ưu chiều cao dòng bảng, badge pastel mềm mại, địa chỉ gọn gàng
+ * - Tích hợp xác nhận xóa đơn lẻ confirmDeleteSingleDon trực tiếp từ dòng
  * =========================================================================
  */
 
@@ -102,6 +98,10 @@ window.setValueSafe = function(id, val) {
   if (el) el.value = val !== undefined && val !== null ? val : "";
 };
 
+function escAttr(str) {
+  return String(str || "").replace(/"/g, '&quot;');
+}
+
 window.validateDonData = function(parties) {
   let warnings = [];
   let quanHeEl = document.getElementById('don_quanHe');
@@ -144,7 +144,7 @@ window.handleDonPartyNameBlur = function(inputEl) {
 };
 
 /**
- * OCR BÓC TÁCH ĐƠN KHỞI KIỆN TỰ ĐỘNG TỪ ẢNH / TỆP (MỤC 2 YÊU CẦU 28/10/2026)
+ * OCR BÓC TÁCH ĐƠN KHỞI KIỆN TỰ ĐỘNG TỪ ẢNH / TỆP
  */
 window.handleScanPetitionOCR = function(input) {
   if (!input.files || input.files.length === 0) return;
@@ -171,7 +171,6 @@ window.handleScanPetitionOCR = function(input) {
             if (typeof window.calculateDonFee === 'function') window.calculateDonFee();
           }
 
-          // Xóa các dòng đương sự cũ và nạp mới
           ['nkk', 'nbk', 'nlq'].forEach(function(t) { 
             var el = document.getElementById('don-party-list-' + t); 
             if (el) el.innerHTML = ""; 
@@ -679,11 +678,37 @@ window.runFilterDonEngine = function(isFromLoad) {
   if (typeof window.renderDonTable === 'function') window.renderDonTable(displayList);
 };
 
+/* =========================================================================
+   4. RENDER BẢNG ĐƠN: 1 NÚT CHÍNH NGỮ CẢNH + MENU 3 CHẤM DỌC (⋮)
+   ========================================================================= */
+
+window.confirmDeleteSingleDon = function(idDon, soDon) {
+  if (!idDon) return;
+  if (typeof AppUI !== 'undefined') {
+    AppUI.confirm("Xác nhận Xóa đơn", "⚠️ Xóa vĩnh viễn hồ sơ đơn: <b>" + (soDon || idDon) + "</b>?\nDữ liệu không thể khôi phục.", "danger", function() {
+      AppUI.showToast("Đang xóa đơn...", "");
+      if (window.G_Don) {
+        window.G_Don = window.G_Don.filter(function(d) { return d.id !== idDon; });
+        if (typeof window.runFilterDonEngine === 'function') window.runFilterDonEngine();
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) AppUI.showToast("Đã xóa đơn thành công!", "success");
+          else AppUI.showToast("Lỗi: " + (res ? res.error : ""), "error");
+        })
+        .withFailureHandler(function(err) {
+          AppUI.showToast("Lỗi mạng: " + err.message, "error");
+        })
+        .api_XoaDon(idDon);
+    });
+  }
+};
+
 window.renderDonTable = function(data) {
   var tbody = document.getElementById('don-list-data');
   if (!tbody) return;
   if (!data || data.length === 0) {
-    tbody.innerHTML = "<tr><td colspan='7' class='text-center p-5 text-muted small'><i class='fas fa-box-open fa-2x mb-2 d-block opacity-50'></i>Không có dữ liệu đơn phù hợp với bộ lọc.</td></tr>";
+    tbody.innerHTML = "<tr><td colspan='7' class='text-center p-5 text-muted small'><i class='fas fa-box-open fa-2x mb-2 d-block opacity-50 text-secondary'></i>Không có dữ liệu đơn phù hợp với bộ lọc.</td></tr>";
     return;
   }
 
@@ -692,94 +717,138 @@ window.renderDonTable = function(data) {
 
   data.slice(0, 100).forEach(function(don) {
     try {
-      var badgeClass = "text-secondary border-secondary";
       var tt = String(don.trangThai || "").toLowerCase();
 
-      if (tt.includes("đã thụ lý")) badgeClass = "text-success border-success bg-success-subtle";
-      else if (tt.includes("đang xem xét") || tt.includes("chờ ra") || tt.includes("báo xử lý")) badgeClass = "text-primary border-primary bg-primary-subtle";
-      else if (tt.includes("hẹn làm việc") || tt.includes("sms") || tt.includes("hướng dẫn")) badgeClass = "text-info border-info bg-info-subtle";
-      else if (tt.includes("chuyển hòa giải đối thoại") || tt.includes("lựa chọn hòa giải")) badgeClass = "text-info border-info bg-info-subtle";
-      else if (tt.includes("trả lại") || tt.includes("chuyển đơn")) badgeClass = "text-dark border-dark bg-dark-subtle";
-      else if (tt.includes("bổ sung") || tt.includes("làm rõ")) badgeClass = "text-warning-emphasis border-warning bg-warning-subtle";
-      else if (tt.includes("đã xử lý xong")) badgeClass = "text-success border-success bg-success-subtle";
-
-      var warningStyle = "border-left: 4px solid #0dcaf0;";
-      if (!tt.includes("thụ lý") && !tt.includes("trả") && !tt.includes("chuyển") && !tt.includes("xử lý xong") && !tt.includes("hòa giải")) {
-        if (((new Date().getTime() - don.rawDate) / 86400000) >= 8) warningStyle = "border-left: 4px solid #ef4444;";
+      // Badge trạng thái pastel mềm mại, chuẩn UX
+      var badgeStyle = "background-color: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;";
+      if (tt.includes("đã thụ lý")) {
+        badgeStyle = "background-color: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;";
+      } else if (tt.includes("bổ sung") || tt.includes("làm rõ")) {
+        badgeStyle = "background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a;";
+      } else if (tt.includes("hẹn làm việc") || tt.includes("sms")) {
+        badgeStyle = "background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;";
+      } else if (tt.includes("hòa giải") || tt.includes("đối thoại")) {
+        badgeStyle = "background-color: #faf5ff; color: #7c3aed; border: 1px solid #e9d5ff;";
+      } else if (tt.includes("trả lại") || tt.includes("chuyển đơn")) {
+        badgeStyle = "background-color: #f8fafc; color: #334155; border: 1px solid #cbd5e1;";
+      } else if (tt.includes("đã xử lý xong")) {
+        badgeStyle = "background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;";
+      } else if (tt === "chưa xử lý" || tt === "" || tt.includes("đang xem xét")) {
+        badgeStyle = "background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;";
       }
 
-      let nkkHtml = "---", nbkHtml = "---";
+      var warningStyle = "";
+      if (!tt.includes("thụ lý") && !tt.includes("trả") && !tt.includes("chuyển") && !tt.includes("xử lý xong") && !tt.includes("hòa giải")) {
+        if (don.rawDate && ((new Date().getTime() - don.rawDate) / 86400000) >= 8) {
+          warningStyle = "box-shadow: inset 3.5px 0 0 #dc2626;";
+        }
+      }
+
+      // Đương sự: Nén gọn dòng, text-truncate địa chỉ chống đội chiều cao
+      var nkkHtml = "---", nbkHtml = "---";
       if (don.chiTietDuongSu && don.chiTietDuongSu.length > 0) {
-        let nkks = don.chiTietDuongSu.filter(function(d) {
-          let tc = String(d.tuCach || "").toLowerCase();
+        var nkks = don.chiTietDuongSu.filter(function(d) {
+          var tc = String(d.tuCach || "").toLowerCase();
           return tc.includes('khởi kiện') || tc.includes('yêu cầu') || tc.includes('bị hại') || tc.includes('nguyên đơn');
         });
-        let nbks = don.chiTietDuongSu.filter(function(d) {
-          let tc = String(d.tuCach || "").toLowerCase();
-          return tc.includes('bị kiện') || tc.includes('bị cáo') || tc.includes('bị đơn');
+        var nbks = don.chiTietDuongSu.filter(function(d) {
+          var tc = String(d.tuCach || "").toLowerCase();
+          return tc.includes('bị kiện') || tc.includes('bị cáo') || tc.includes('bị đơn') || tc.includes('bị yêu cầu');
         });
 
-        nkkHtml = nkks.map(function(d) {
-          let cleanNkk = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(d.hoTen) : d.hoTen) : (d.hoTen || 'Chưa rõ');
-          let phoneText = d.sdt ? '<br><i class="fas fa-phone-alt me-1"></i>' + (typeof window.formatPhoneNumber === 'function' ? window.formatPhoneNumber(d.sdt) : d.sdt) : '';
-          var sArr = [
-            '<div class="fw-bold text-danger" style="font-size:12px;">', cleanNkk, '</div>',
-            '<div class="text-muted mt-1" style="font-size:10px; line-height:1.4;">',
-            (d.namSinh ? 'SN: '+d.namSinh+'<br>' : ''), (d.diaChi || ''), phoneText,
-            '</div>'
-          ];
-          return sArr.join('');
-        }).join('<hr class="my-2 border-secondary" style="opacity: 0.2">');
+        if (nkks.length > 0) {
+          nkkHtml = nkks.map(function(d) {
+            var cleanNkk = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(d.hoTen) : d.hoTen) : (d.hoTen || 'Chưa rõ');
+            var metaParts = [];
+            if (d.namSinh) metaParts.push("SN " + d.namSinh);
+            if (d.diaChi) metaParts.push(d.diaChi);
+            var metaStr = metaParts.join(" · ");
+            var phoneStr = d.sdt ? ' <span class="text-secondary ms-1 fw-normal" style="font-size:10px;"><i class="fas fa-phone me-0.5"></i>' + (typeof window.formatPhoneNumber === 'function' ? window.formatPhoneNumber(d.sdt) : d.sdt) + '</span>' : '';
+            return '<div class="fw-bold text-danger text-truncate" style="font-size:12px; max-width:230px;" title="' + escAttr(cleanNkk) + '">' + cleanNkk + phoneStr + '</div>' +
+                   (metaStr ? '<div class="text-muted text-truncate" style="font-size:10.5px; max-width:230px;" title="' + escAttr(d.diaChi || '') + '">' + metaStr + '</div>' : '');
+          }).join('<div class="my-1 border-top" style="opacity: 0.15"></div>');
+        }
 
-        nbkHtml = nbks.map(function(d) {
-          let cleanNbk = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(d.hoTen) : d.hoTen) : (d.hoTen || 'Chưa rõ');
-          let phoneText = d.sdt ? '<br><i class="fas fa-phone-alt me-1"></i>' + (typeof window.formatPhoneNumber === 'function' ? window.formatPhoneNumber(d.sdt) : d.sdt) : '';
-          var sArr = [
-            '<div class="fw-bold text-dark" style="font-size:12px;">', cleanNbk, '</div>',
-            '<div class="text-muted mt-1" style="font-size:10px; line-height:1.4;">',
-            (d.namSinh ? 'SN: '+d.namSinh+'<br>' : ''), (d.diaChi || ''), phoneText,
-            '</div>'
-          ];
-          return sArr.join('');
-        }).join('<hr class="my-2 border-secondary" style="opacity: 0.2">');
+        if (nbks.length > 0) {
+          nbkHtml = nbks.map(function(d) {
+            var cleanNbk = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(d.hoTen) : d.hoTen) : (d.hoTen || 'Chưa rõ');
+            var metaParts = [];
+            if (d.namSinh) metaParts.push("SN " + d.namSinh);
+            if (d.diaChi) metaParts.push(d.diaChi);
+            var metaStr = metaParts.join(" · ");
+            var phoneStr = d.sdt ? ' <span class="text-secondary ms-1 fw-normal" style="font-size:10px;"><i class="fas fa-phone me-0.5"></i>' + (typeof window.formatPhoneNumber === 'function' ? window.formatPhoneNumber(d.sdt) : d.sdt) + '</span>' : '';
+            return '<div class="fw-semibold text-dark text-truncate" style="font-size:12px; max-width:230px;" title="' + escAttr(cleanNbk) + '">' + cleanNbk + phoneStr + '</div>' +
+                   (metaStr ? '<div class="text-muted text-truncate" style="font-size:10.5px; max-width:230px;" title="' + escAttr(d.diaChi || '') + '">' + metaStr + '</div>' : '');
+          }).join('<div class="my-1 border-top" style="opacity: 0.15"></div>');
+        }
       } else {
-        let cleanNkkStr = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(don.nguoiKhoiKien) : don.nguoiKhoiKien) : (don.nguoiKhoiKien || '---');
-        let cleanNbkStr = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(don.nguoiBiKien) : don.nguoiBiKien) : (don.nguoiBiKien || '---');
-        nkkHtml = '<div class="fw-bold text-danger" style="font-size: 12px;">' + cleanNkkStr + '</div>';
-        nbkHtml = '<div class="fw-bold text-dark" style="font-size: 12px;">' + cleanNbkStr + '</div>';
+        var cleanNkkStr = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(don.nguoiKhoiKien) : don.nguoiKhoiKien) : (don.nguoiKhoiKien || '---');
+        var cleanNbkStr = typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(don.nguoiBiKien) : don.nguoiBiKien) : (don.nguoiBiKien || '---');
+        nkkHtml = '<div class="fw-bold text-danger text-truncate" style="font-size: 12px; max-width:230px;" title="' + escAttr(cleanNkkStr) + '">' + cleanNkkStr + '</div>';
+        nbkHtml = '<div class="fw-semibold text-dark text-truncate" style="font-size: 12px; max-width:230px;" title="' + escAttr(cleanNbkStr) + '">' + cleanNbkStr + '</div>';
       }
 
-      let ghiChuIcon = "";
-      let ghiChuVal = String(don.ghiChu || "").trim();
+      var ghiChuIcon = "";
+      var ghiChuVal = String(don.ghiChu || "").trim();
       if (ghiChuVal !== "" && ghiChuVal !== "Đồng bộ từ Sổ gốc") {
-        ghiChuIcon = '<i class="fas fa-sticky-note text-warning ms-2 shadow-sm" style="cursor:pointer; font-size:13px;" title="Xem/Sửa Ghi chú" onclick="event.stopPropagation(); window.openNoteModal(\'' + don.id + '\');"></i>';
+        ghiChuIcon = '<i class="fas fa-sticky-note text-warning ms-1.5 shadow-sm" style="cursor:pointer; font-size:11px;" title="Xem/Sửa Ghi chú" onclick="event.stopPropagation(); window.openNoteModal(\'' + don.id + '\');"></i>';
       }
+
+      // 🎯 NÚT CHÍNH NGỮ CẢNH DỰ ĐOÁN
+      var smartActionBtn = "";
+      if (tt.includes("đã thụ lý")) {
+        smartActionBtn = '<button class="btn btn-sm btn-action-outline py-0 px-2 fw-bold" style="height: 25px; font-size: 11px;" onclick="event.stopPropagation(); window.moChiTietDon(\'' + don.id + '\')" title="Xem chi tiết đơn"><i class="fas fa-eye text-primary me-1"></i>Xem</button>';
+      } else if (tt.includes("bổ sung") || tt.includes("báo xử lý") || tt.includes("xem xét")) {
+        smartActionBtn = '<button class="btn btn-sm btn-action-tonal py-0 px-2 fw-bold" style="height: 25px; font-size: 11px;" onclick="event.stopPropagation(); window.openQuickDraftDon(\'' + don.id + '\')" title="Soạn văn bản xử lý đơn"><i class="fas fa-file-word text-primary me-1"></i>Soạn</button>';
+      } else {
+        smartActionBtn = '<button class="btn btn-sm btn-action-success py-0 px-2 fw-bold" style="height: 25px; font-size: 11px;" onclick="event.stopPropagation(); window.chuyenDonSangThuLy(\'' + don.id + '\')" title="Chuyển sang Thụ lý vụ án"><i class="fas fa-folder-plus me-1"></i>Thụ lý</button>';
+      }
+
+      var safeSoDon = escAttr(don.soDon);
+
+      // Kebab menu ⋮
+      var kebabMenu =
+        '<div class="dropdown d-inline-block">' +
+          '<button class="btn-kebab-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác khác với đơn">' +
+            '<i class="fas fa-ellipsis-vertical"></i>' +
+          '</button>' +
+          '<ul class="dropdown-menu dropdown-menu-end dropdown-menu-judiciary">' +
+            '<li><a class="dropdown-item" href="javascript:void(0)" onclick="window.moChiTietDon(\'' + don.id + '\')"><i class="fas fa-eye text-primary"></i> Xem chi tiết hồ sơ đơn</a></li>' +
+            '<li><a class="dropdown-item" href="javascript:void(0)" onclick="window.chuyenDonSangThuLy(\'' + don.id + '\')"><i class="fas fa-folder-plus text-success"></i> Chuyển thụ lý thành Vụ án</a></li>' +
+            '<li><a class="dropdown-item" href="javascript:void(0)" onclick="window.openQuickDraftDon(\'' + don.id + '\')"><i class="fas fa-file-word text-primary"></i> Soạn văn bản đơn (Mẫu 01, 02...)</a></li>' +
+            '<li><a class="dropdown-item" href="javascript:void(0)" onclick="window.sendQuickSMS(\'' + don.id + '\')"><i class="fas fa-sms text-info"></i> Hẹn lịch & Gửi tin nhắn SMS</a></li>' +
+            '<li><a class="dropdown-item" href="javascript:void(0)" onclick="window.openDonFolderFromList(\'' + don.id + '\')"><i class="fab fa-google-drive text-warning"></i> Mở thư mục Drive đơn</a></li>' +
+            '<li><a class="dropdown-item" href="javascript:void(0)" onclick="window.openQuickEditDon(\'' + don.id + '\')"><i class="fas fa-pen-to-square text-secondary"></i> Sửa nhanh thông tin</a></li>' +
+            '<div class="dropdown-divider-subtle"></div>' +
+            '<li><a class="dropdown-item item-danger" href="javascript:void(0)" onclick="window.confirmDeleteSingleDon(\'' + don.id + '\', \'' + safeSoDon + '\')"><i class="fas fa-trash-alt"></i> Xóa đơn này</a></li>' +
+          '</ul>' +
+        '</div>';
 
       var trArr = [
-        '<tr style="cursor: pointer; transition: background 0.2s; ', warningStyle, '" onclick="window.moChiTietDon(\'', don.id, '\')" class="hover-row-elegant">',
+        '<tr style="cursor: pointer; ' + warningStyle + '" onclick="window.moChiTietDon(\'' + don.id + '\')">',
         '  <td class="ps-3 text-center" onclick="event.stopPropagation();">',
-        '    <input type="checkbox" class="form-check-input don-select-checkbox shadow-sm" value="', don.id, '" onclick="window.toggleBulkDonButton()" style="cursor: pointer; width: 1.1rem; height: 1.1rem;">',
+        '    <input type="checkbox" class="form-check-input don-select-checkbox shadow-sm m-0" value="' + don.id + '" onclick="window.toggleBulkDonButton()" style="cursor: pointer; width: 1.05rem; height: 1.05rem;">',
         '  </td>',
         '  <td class="ps-2">',
-        '    <div class="fw-bolder text-dark d-flex align-items-center" style="font-size:13px">', (don.soDon || '---'), ' ', ghiChuIcon, '</div>',
-        '    <div class="text-secondary fw-bold mt-1" style="font-size:11px;"><i class="far fa-calendar-alt me-1"></i>', don.ngayNhan, '</div>',
+        '    <div class="fw-bold text-dark d-flex align-items-center" style="font-size:12.5px;">' + (don.soDon || '---') + ghiChuIcon + '</div>',
+        '    <div class="text-muted fw-semibold mt-0.5" style="font-size:10.5px;">' + (don.ngayNhan || '---') + '</div>',
         '  </td>',
-        '  <td>', nkkHtml, '</td>',
-        '  <td>', nbkHtml, '</td>',
+        '  <td>' + nkkHtml + '</td>',
+        '  <td>' + nbkHtml + '</td>',
         '  <td>',
-        '    <div class="text-dark fw-bold text-wrap" style="font-size: 12px; max-width: 250px;">', (don.quanHe || '---'), '</div>',
-        '    <div class="text-muted fst-italic mt-1" style="font-size:10px">', (don.loaiAn || '---'), '</div>',
+        '    <div class="fw-semibold text-dark text-truncate" style="font-size: 12px; max-width: 220px;" title="' + escAttr(don.quanHe) + '">' + (don.quanHe || '---') + '</div>',
+        '    <div class="text-muted mt-0.5" style="font-size:10.5px;">' + (don.loaiAn || '') + '</div>',
         '  </td>',
         '  <td>',
-        '    <div class="fw-bold text-primary" style="font-size: 11px;">', (don.thamPhan || 'Chưa PC'), '</div>',
+        '    <div class="fw-semibold text-secondary" style="font-size: 11px;">' + (don.thamPhan || 'Chưa PC') + '</div>',
         '  </td>',
         '  <td class="text-center" onclick="event.stopPropagation();">',
-        '    <div class="badge border ', badgeClass, ' w-100 mb-2 text-wrap" style="font-size: 10px; padding: 4px 0; border-radius: 4px; line-height:1.2;">', (don.trangThai || 'Chưa xử lý'), '</div>',
+        '    <div class="d-inline-block px-2 py-0.5 rounded-pill fw-bold text-nowrap mb-1" style="font-size: 10px; line-height: 1.25; ' + badgeStyle + '">',
+        '      ' + (don.trangThai || 'Chưa xử lý'),
+        '    </div>',
         '    <div class="d-flex align-items-center justify-content-center gap-1">',
-        '      <button class="btn btn-sm btn-light border shadow-sm p-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px; border-radius:6px;" onclick="event.stopPropagation(); window.chuyenDonSangThuLy(\'', don.id, '\')" title="Thụ lý thành Vụ án"><i class="fas fa-folder-plus text-success" style="font-size:11px;"></i></button>',
-        '      <button class="btn btn-sm btn-light border shadow-sm p-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px; border-radius:6px;" onclick="event.stopPropagation(); window.openQuickDraftDon(\'', don.id, '\')" title="Soạn văn bản"><i class="fas fa-file-word text-primary" style="font-size:11px;"></i></button>',
-        '      <button class="btn btn-sm btn-light border shadow-sm p-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px; border-radius:6px;" onclick="event.stopPropagation(); window.sendQuickSMS(\'', don.id, '\')" title="Hẹn lịch & Nhắn tin"><i class="fas fa-sms text-info" style="font-size:11px;"></i></button>',
-        '      <button class="btn btn-sm btn-light border shadow-sm p-1 d-flex align-items-center justify-content-center" style="width:26px; height:26px; border-radius:6px;" onclick="event.stopPropagation(); window.openDonFolderFromList(\'', don.id, '\')" title="Mở Drive"><i class="fas fa-folder-open text-warning" style="font-size:11px;"></i></button>',
+        '      ' + smartActionBtn,
+        '      ' + kebabMenu,
         '    </div>',
         '  </td>',
         '</tr>'
@@ -797,7 +866,7 @@ window.renderDonTable = function(data) {
 };
 
 /* =========================================================================
-   4. LƯU THÔNG TIN ĐƠN & GHI CHÚ
+   5. LƯU THÔNG TIN ĐƠN & GHI CHÚ
    ========================================================================= */
 
 window.luuThongTinDon = function(isAutoSave) {
@@ -1137,7 +1206,7 @@ window.thucHienDongBoDonNgam = function() {
           .withSuccessHandler(function(res) {
             if (btn) { 
               btn.classList.remove('is-loading'); 
-              btn.innerHTML = '<i class="fas fa-cloud-download-alt me-1"></i> ĐỒNG BỘ SỔ'; 
+              btn.innerHTML = '<i class="fas fa-cloud-arrow-down me-1"></i> ĐỒNG BỘ SỔ'; 
               btn.disabled = false; 
             }
             
@@ -1151,7 +1220,7 @@ window.thucHienDongBoDonNgam = function() {
           .withFailureHandler(function(err) {
             if (btn) { 
               btn.classList.remove('is-loading'); 
-              btn.innerHTML = '<i class="fas fa-cloud-download-alt me-1"></i> ĐỒNG BỘ SỔ'; 
+              btn.innerHTML = '<i class="fas fa-cloud-arrow-down me-1"></i> ĐỒNG BỘ SỔ'; 
               btn.disabled = false; 
             }
             AppUI.alert("Lỗi Kết Nối", "Không thể kết nối máy chủ: " + err.message);
@@ -1163,7 +1232,7 @@ window.thucHienDongBoDonNgam = function() {
 };
 
 /* =========================================================================
-   5. GỬI FAST SMS & HẸN LỊCH (CHUẨN HÓA TIÊU ĐỀ RÚT GỌN 28/10/2026)
+   6. GỬI FAST SMS & HẸN LỊCH
    ========================================================================= */
 
 window.sendSMSFromGroup = function(btn) {
@@ -1294,7 +1363,6 @@ window.executeFastSMS = function() {
     google.script.run.api_LuuThongTinDon(payloadUpdate);
   }
 
-  // TIÊU ĐỀ LỊCH ĐƠN RÚT GỌN CHUẨN: "Báo đơn [Số đơn] – [Tên NKK] – [Tên NBK]"
   var nkkShort = fullName;
   var nbkShort = targetDon ? (targetDon.nguoiBiKien || "") : "";
   var scheduleTitle = (typeof window.buildDonScheduleTitle === 'function')
@@ -1419,7 +1487,7 @@ window.executeBulkDonAction = function() {
 };
 
 /* =========================================================================
-   6. SOẠN THẢO VĂN BẢN ĐƠN KHỞI KIỆN (QUICK MODAL)
+   7. SOẠN THẢO VĂN BẢN ĐƠN KHỞI KIỆN (QUICK MODAL)
    ========================================================================= */
 
 window.openQuickEditDon = function(idDon) {
@@ -1719,7 +1787,7 @@ window.openQuickDraftDon = function(idDon) {
       "  <input class='form-check-input q-tpl-check shadow-sm' type='checkbox' value='" + t.id + "' id='q_tpl_" + t.id + "'>" +
       "  <label class='form-check-label fw-bold text-dark' for='q_tpl_" + t.id + "' style='cursor:pointer;'>" + t.name + "</label>" +
       "</div>";
-    }).join('');
+  }).join('');
   }).api_GetBieuMauDon();
 };
 
@@ -1838,7 +1906,7 @@ window.openDonTemplateFolder = function() {
 };
 
 /* =========================================================================
-   7. SỬA ĐỔI BỔ SUNG ĐƠN (TÁCH BẠCH HIỆN TRẠNG VS CHỈ THỊ - MỤC 3 YÊU CẦU 28/10)
+   8. SỬA ĐỔI BỔ SUNG ĐƠN (TÁCH BẠCH HIỆN TRẠNG VS CHỈ THỊ)
    ========================================================================= */
 
 window.prepareDraftingLogicForDetail = function(templateIds, idDonFromUI) {
@@ -1948,7 +2016,7 @@ window.submitSbsForm = function() {
 };
 
 /* =========================================================================
-   8. THỰC THI TRỘN VĂN BẢN ĐƠN HỢP NHẤT (GỌI BACKEND MASTER ENGINE)
+   9. THỰC THI TRỘN VĂN BẢN ĐƠN HỢP NHẤT
    ========================================================================= */
 
 window.thucHienTronThuDon = function() {
@@ -2282,7 +2350,7 @@ window.doiChieuDuLieuDon = function() {
 };
 
 /* =========================================================================
-   9. TRÌNH TỰ ĐỘNG LƯU ĐƠN (AUTO-SAVE)
+   10. TRÌNH TỰ ĐỘNG LƯU ĐƠN (AUTO-SAVE)
    ========================================================================= */
 
 window.donAutoSaveTimer = null;

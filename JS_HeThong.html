@@ -1,14 +1,8 @@
 <script>
 /**
  * =========================================================================
- * HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - MASTER SYSTEM CORE JAVASCRIPT
- * TỆP: JS_HeThong.html - KHỞI TẠO STATE RAM, APPUI, NLP UTILS & COPILOT ROUTER
- * -------------------------------------------------------------------------
- * - ĐÃ KHẮC PHỤC LỖI REGEX COPILOT ACTION: Xử lý chính xác định dạng 
- *   [ACTION:tên_lệnh:tham_số_1:tham_số_2:Tiêu_đề] dù có chứa các tham số rỗng.
- * - Bổ sung định tuyến mở chi tiết Đơn khởi kiện từ Copilot.
- * - TÍCH HỢP TÍNH NĂNG XUẤT EXCEL 6 CỘT CHUẨN XÁC THEO HIỆN TRẠNG BỘ LỌC.
- * - KHÔNG tự đóng thẻ thông báo xuất văn bản (Chỉ đóng khi người dùng ấn x).
+ * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
+ * TỆP: JS_HeThong.html — Trạng thái RAM, tiện ích, lọc, thông báo & phân tích
  * =========================================================================
  */
 
@@ -28,13 +22,13 @@ try {
     configurable: true,
     enumerable: true
   });
-} catch(e) {}
+} catch (e) {}
 
 window.G_Filter = { keyword: "", category: "ALL", start: "", end: "", loaiAn: "ALL", ketQua: "ALL" };
 window.G_FilterDon = { keyword: "", start: "", end: "" };
 
-window.currentCaseId = null; 
-window.currentCaseData = null; 
+window.currentCaseId = null;
+window.currentCaseData = null;
 var globalToastTimeout = null;
 
 var dailyRemindersList = [];
@@ -50,17 +44,40 @@ window.CURRENT_APP_CONTEXT = {
 };
 
 // =========================================================================
-// 2. TIỆN ÍCH NLP, CHUẨN HÓA DANH XƯNG & VĂN BẢN (SINGLE SOURCE OF TRUTH)
+// 2. TIỆN ÍCH CHUỖI, DANH XƯNG, TIỀN TỆ & NÉN ẢNH
 // =========================================================================
+
+function escapeHtmlAttr(str) {
+  return String(str === undefined || str === null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeHtmlText(str) {
+  return String(str === undefined || str === null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 
 window.removeAccents = function(str) {
   if (!str) return "";
-  return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D');
 };
 
 window.cleanHonorificFromName = function(name) {
   if (!name) return "";
-  return String(name).trim().replace(/^(ông\/bà|ông\/bà\.|ông|bà|anh|chị|cô|chú|bác|cháu)\s*[:.\-]?\s+/i, '').trim();
+  return String(name)
+    .trim()
+    .replace(/^(ông\/bà|ông\/bà\.|ông|bà|anh|chị|cô|chú|bác|cháu)\s*[:.\-]?\s+/i, '')
+    .trim();
 };
 
 window.isIndividualHonorific = function(xh) {
@@ -74,9 +91,9 @@ window.isIndividualHonorific = function(xh) {
 window.toTitleCase = function(str) {
   if (!str) return "";
   var acronyms = [
-    "TMCP", "TNHH", "CP", "MTV", "UBND", "TAND", "VKSND", "VN", "JSC", "BHTG", 
-    "HTX", "NHCSXH", "NHTMCP", "NH", "BIDV", "ACB", "MB", "VPBANK", "VIETINBANK", 
-    "VIETCOMBANK", "AGRIBANK", "SHB", "TPBANK", "HDBANK", "VIB", "MSB", "OCB", 
+    "TMCP", "TNHH", "CP", "MTV", "UBND", "TAND", "VKSND", "VN", "JSC", "BHTG",
+    "HTX", "NHCSXH", "NHTMCP", "NH", "BIDV", "ACB", "MB", "VPBANK", "VIETINBANK",
+    "VIETCOMBANK", "AGRIBANK", "SHB", "TPBANK", "HDBANK", "VIB", "MSB", "OCB",
     "SEABANK", "LPBANK", "SCB", "SACOMBANK", "ABBANK", "BAB", "NCB", "QLTA"
   ];
   var words = String(str).trim().toLowerCase().split(/\s+/);
@@ -84,7 +101,9 @@ window.toTitleCase = function(str) {
     var upperW = w.toUpperCase();
     if (acronyms.includes(upperW)) return upperW;
     if (w.includes("'") || w.includes("’")) {
-      return w.split(/['’]/).map(function(p) { return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : ""; }).join("'");
+      return w.split(/['’]/).map(function(p) {
+        return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : "";
+      }).join("'");
     }
     return upperW.charAt(0) + w.slice(1).toLowerCase();
   }).join(" ");
@@ -129,6 +148,7 @@ window.standardizeResolutionAbbr = function(raw) {
   if (sLow.includes("chuyen ho so") || sLow.includes("chuyen vu an")) return "Chuyển hồ sơ";
   if (sLow.includes("nhap vu an") || sLow.includes("nhap vu viec")) return "Nhập vụ án";
   if (sLow.includes("viec dan su") || sLow.includes("giai quyet viec")) return "QĐGQ-VDS";
+
   return s;
 };
 
@@ -136,11 +156,17 @@ window.numberToWordsVi = function(so) {
   if (so === 0 || so === "0" || so === "") return "Không đồng";
   so = parseInt(String(so).replace(/[^\d]/g, ''), 10);
   if (isNaN(so) || so === 0) return "Không đồng";
+
   var chuSo = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
   var donVi = ["", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ"];
   var numStr = String(so);
   var blocks = [];
-  while (numStr.length > 0) { blocks.push(numStr.slice(-3)); numStr = numStr.slice(0, -3); }
+
+  while (numStr.length > 0) {
+    blocks.push(numStr.slice(-3));
+    numStr = numStr.slice(0, -3);
+  }
+
   var str = "";
   for (var i = 0; i < blocks.length; i++) {
     var blockStr = blocks[i];
@@ -166,14 +192,15 @@ window.numberToWordsVi = function(so) {
       str = kq.trim() + " " + donVi[i] + " " + str;
     }
   }
-  return str.replace(/\s+/g, " ").trim().charAt(0).toUpperCase() + str.replace(/\s+/g, " ").trim().slice(1) + " đồng";
+  var normalized = str.replace(/\s+/g, " ").trim();
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1) + " đồng";
 };
 window.local_numberToWordsVi = window.numberToWordsVi;
 
 window.calculateCourtFee = function(loaiAn, giaTriRaw) {
   var fee = 0; var tamUng = 0;
   var la = String(loaiAn || "").toLowerCase();
-  
+
   if (la.includes("hinhsu") || la.includes("hình sự") || la.includes("1.")) {
     fee = 200000; tamUng = 0;
   } else if (la.includes("hanhchinh") || la.includes("hành chính") || la.includes("6.")) {
@@ -221,15 +248,21 @@ window.compressImageFile = function(file, maxWidth, quality, callback) {
     reader.readAsDataURL(file);
     return;
   }
+
   var img = new Image();
   var reader = new FileReader();
   reader.onload = function(e) {
     img.onload = function() {
       var canvas = document.createElement('canvas');
-      var width = img.width, height = img.height;
+      var width = img.width;
+      var height = img.height;
       var maxW = maxWidth || 1200;
-      if (width > maxW) { height = Math.round((height * maxW) / width); width = maxW; }
-      canvas.width = width; canvas.height = height;
+      if (width > maxW) {
+        height = Math.round((height * maxW) / width);
+        width = maxW;
+      }
+      canvas.width = width;
+      canvas.height = height;
       var ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, width, height);
       var compressedDataUrl = canvas.toDataURL('image/jpeg', quality || 0.7);
@@ -246,23 +279,23 @@ window.compressImageFile = function(file, maxWidth, quality, callback) {
 };
 
 // =========================================================================
-// 3. HỆ THỐNG HỘP THOẠI, TOAST & QUEUE (APPUI)
+// 3. HỆ THỐNG THÔNG BÁO, HỘP THOẠI & HÀNG ĐỢI XUẤT VĂN BẢN (APPUI)
 // =========================================================================
 
 function ensureAppUIDOM() {
   if (!document.getElementById('global-toast-container')) {
-    var toastHtml = 
+    var toastHtml =
       '<div id="global-toast-container">' +
         '<i id="global-toast-icon" class="fas fa-spinner fa-spin me-2"></i>' +
-        '<span id="global-toast-text">Đang làm việc...</span>' +
+        '<span id="global-toast-text">Đang xử lý...</span>' +
       '</div>' +
       '<div id="app-dialog" class="app-dialog-overlay">' +
         '<div class="app-dialog-box animate-fadeIn">' +
           '<div class="app-dialog-header" id="dialog-title">Xác nhận</div>' +
-          '<div class="app-dialog-body" id="dialog-message">Bạn có chắc chắn không?</div>' +
+          '<div class="app-dialog-body" id="dialog-message">Bạn có chắc chắn thực hiện thao tác này?</div>' +
           '<div class="app-dialog-footer">' +
             '<button class="btn-dialog btn-dialog-cancel" id="dialog-btn-cancel">Hủy</button>' +
-            '<button class="btn-dialog btn-dialog-confirm" id="dialog-btn-confirm">Đồng ý</button>' +
+            '<button class="btn-dialog btn-dialog-confirm" id="dialog-btn-confirm">Xác nhận</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -281,7 +314,7 @@ const AppUI = {
 
     textEl.innerText = msg;
     toast.className = 'show ' + (type || '');
-    
+
     if (type === 'success') icon.className = 'fas fa-check-circle me-2 text-white';
     else if (type === 'error') icon.className = 'fas fa-exclamation-triangle me-2 text-white';
     else if (type === 'info') icon.className = 'fas fa-info-circle me-2 text-white';
@@ -302,15 +335,15 @@ const AppUI = {
     ensureAppUIDOM();
     const overlay = document.getElementById('app-dialog');
     if (!overlay) return;
-    
+
     document.getElementById('dialog-title').innerHTML = title;
     document.getElementById('dialog-message').innerHTML = String(message).replace(/\n/g, '<br>');
-    
+
     const btnConfirm = document.getElementById('dialog-btn-confirm');
     const btnCancel = document.getElementById('dialog-btn-cancel');
     btnConfirm.className = 'btn-dialog ' + (type === 'danger' ? 'btn-dialog-danger' : 'btn-dialog-confirm');
-    btnConfirm.innerText = type === 'danger' ? 'Đồng ý xóa' : 'Xác nhận';
-    btnCancel.style.display = 'block';
+    btnConfirm.innerText = type === 'danger' ? 'Xóa' : 'Xác nhận';
+    btnCancel.style.display = 'inline-flex';
 
     overlay.classList.add('show');
     const cleanup = function() { overlay.classList.remove('show'); };
@@ -322,31 +355,31 @@ const AppUI = {
     ensureAppUIDOM();
     const overlay = document.getElementById('app-dialog');
     if (!overlay) return;
-    
+
     document.getElementById('dialog-title').innerHTML = title;
     document.getElementById('dialog-message').innerHTML = String(message).replace(/\n/g, '<br>');
-    
+
     const btnConfirm = document.getElementById('dialog-btn-confirm');
     const btnCancel = document.getElementById('dialog-btn-cancel');
     btnConfirm.className = 'btn-dialog btn-dialog-confirm';
-    btnConfirm.innerText = 'Đã hiểu';
-    btnCancel.style.display = 'none'; 
+    btnConfirm.innerText = 'Đóng';
+    btnCancel.style.display = 'none';
 
     overlay.classList.add('show');
-    btnConfirm.onclick = function() { overlay.classList.remove('show'); btnCancel.style.display = 'block'; };
+    btnConfirm.onclick = function() { overlay.classList.remove('show'); btnCancel.style.display = 'inline-flex'; };
   },
 
   addBackgroundTask: function(taskId, message) {
     ensureAppUIDOM();
     let queue = document.getElementById('background-task-queue');
     if (!queue) return;
-    
-    let taskHtml = 
+
+    let taskHtml =
       '<div id="' + taskId + '" class="bg-task-card p-2 px-3 d-flex align-items-center gap-2 animate-fadeIn">' +
-        '<div class="spinner-border text-primary flex-shrink-0" style="width: 14px; height: 14px; border-width: 2px;" role="status"></div>' +
-        '<div class="flex-grow-1 overflow-hidden" style="min-width: 0;">' +
-          '<div class="fw-bold text-dark" style="font-size: 11.5px; line-height: 1.2;">Đang xuất văn bản...</div>' +
-          '<div class="text-muted text-truncate" style="font-size: 10.5px;">' + message + '</div>' +
+        '<div class="spinner-border text-primary flex-shrink-0" style="width:14px; height:14px; border-width:1.5px;" role="status"></div>' +
+        '<div class="flex-grow-1 overflow-hidden" style="min-width:0;">' +
+          '<div class="fw-semibold text-dark" style="font-size:12px; line-height:1.25;">Đang tạo văn bản...</div>' +
+          '<div class="text-truncate" style="font-size:11px; color:var(--ink-muted);">' + escapeHtmlText(message) + '</div>' +
         '</div>' +
       '</div>';
     queue.insertAdjacentHTML('beforeend', taskHtml);
@@ -358,21 +391,23 @@ const AppUI = {
     if (!queue) return;
 
     let task = document.getElementById(taskId);
-    if (!task) { 
+    if (!task) {
       task = document.createElement('div');
       task.id = taskId;
       task.className = 'bg-task-card animate-fadeIn';
       queue.appendChild(task);
     }
 
-    task.style.borderLeftColor = success ? "#15803d" : "#dc2626";
-    task.innerHTML = 
-      '<button class="btn btn-sm text-secondary position-absolute" style="top: 2px; right: 2px; border:none; box-shadow:none; padding: 1px 5px; z-index: 10; font-size: 11px; cursor: pointer;" onclick="this.parentElement.remove()" title="Đóng thông báo"><i class="fas fa-times"></i></button>' +
-      '<div class="d-flex align-items-start gap-2 w-100 p-2">' +
-        '<i class="fas ' + (success ? 'fa-check-circle text-success' : 'fa-times-circle text-danger') + ' mt-1 flex-shrink-0" style="font-size: 13px;"></i>' +
-        '<div class="flex-grow-1 overflow-hidden" style="min-width: 0;">' +
-          '<div class="fw-bold text-dark" style="font-size: 11px; line-height: 1.2; margin-bottom: 3px;">' + (success ? 'Hoàn tất xuất văn bản!' : 'Lỗi xử lý') + '</div>' +
-          '<div class="w-100 d-flex flex-column gap-1" style="font-size: 11px;">' + (success ? linksHtml : '<span class="text-danger fw-bold" style="font-size: 10.5px;">' + linksHtml + '</span>') + '</div>' +
+    task.style.borderLeftColor = success ? "#15803d" : "#b91c1c";
+    task.innerHTML =
+      '<button type="button" class="btn-row-act position-absolute" style="top:4px; right:4px; width:22px; height:22px; opacity:1; z-index:10;" onclick="this.parentElement.remove()" title="Đóng">' +
+        '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button>' +
+      '<div class="d-flex align-items-start gap-2 w-100 p-2 pe-4">' +
+        '<span class="status-dot ' + (success ? 'dot-success' : 'dot-danger') + '" style="margin-top:5px;"></span>' +
+        '<div class="flex-grow-1 overflow-hidden" style="min-width:0;">' +
+          '<div class="fw-semibold text-dark" style="font-size:12px; line-height:1.25; margin-bottom:4px;">' + (success ? 'Đã tạo văn bản' : 'Không thể xử lý') + '</div>' +
+          '<div class="w-100 d-flex flex-column gap-1" style="font-size:11px;">' + (success ? linksHtml : '<span style="color:var(--danger); font-size:11px;">' + linksHtml + '</span>') + '</div>' +
         '</div>' +
       '</div>';
   }
@@ -381,7 +416,7 @@ const AppUI = {
 document.addEventListener("DOMContentLoaded", ensureAppUIDOM);
 
 // =========================================================================
-// 4. BỘ DỌN DẸP BACKDROP MỒ CÔI TOÀN TRANG (CHỐNG KẸT MÀN HÌNH MỜ)
+// 4. DỌN DẸP LỚP PHỦ MODAL
 // =========================================================================
 
 document.addEventListener('hidden.bs.modal', function() {
@@ -400,21 +435,21 @@ window.forceCleanupModals = function() {
     const inst = bootstrap.Modal.getInstance(mEl);
     if (inst) inst.hide();
   });
-  
+
   setTimeout(function() {
     document.querySelectorAll('.modal-backdrop').forEach(function(b) { b.remove(); });
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
-    document.querySelectorAll('.modal').forEach(function(m) { 
-      m.classList.remove('show'); 
-      m.style.display = 'none'; 
+    document.querySelectorAll('.modal').forEach(function(m) {
+      m.classList.remove('show');
+      m.style.display = 'none';
     });
   }, 150);
 };
 
 // =========================================================================
-// 5. COPILOT TRỢ LÝ TỐ TỤNG & ROUTER LỆNH ĐIỀU KHIỂN (ĐÃ FIX REGEX ACTION)
+// 5. NGĂN PHÂN TÍCH HỒ SƠ & ĐIỀU PHỐI THAO TÁC
 // =========================================================================
 
 function ensureCopilotWindowDOM() {
@@ -422,21 +457,20 @@ function ensureCopilotWindowDOM() {
   if (!chatWin) {
     var div = document.createElement('div');
     div.id = 'copilot-chat-window';
-    div.innerHTML = 
+    div.innerHTML =
       '<div class="copilot-header">' +
-        '<div class="d-flex align-items-center gap-2">' +
-          '<i class="fas fa-robot text-warning"></i>' +
-          '<span class="fw-bold" style="font-size: 13px; letter-spacing: 0.3px;">COPILOT TRỢ LÝ TỐ TỤNG</span>' +
-          '<span class="copilot-scope-badge" id="copilot-scope-indicator">TOÀN CỤC</span>' +
+        '<div class="d-flex align-items-center gap-2 overflow-hidden">' +
+          '<span class="fw-semibold text-dark text-truncate" style="font-size:13px;">Phân tích hồ sơ</span>' +
+          '<span class="copilot-scope-badge flex-shrink-0" id="copilot-scope-indicator">Toàn danh mục</span>' +
         '</div>' +
         '<div class="d-flex align-items-center gap-1">' +
-          '<button type="button" class="btn btn-sm text-white p-1" onclick="window.clearCopilotChat()" title="Xóa lịch sử trò chuyện" style="font-size: 12px; border:none; box-shadow:none; background:transparent;"><i class="fas fa-trash-alt"></i></button>' +
-          '<button type="button" class="btn btn-sm text-white p-1" onclick="window.toggleCopilotChat()" title="Đóng" style="font-size: 14px; border:none; box-shadow:none; background:transparent;"><i class="fas fa-times"></i></button>' +
+          '<button type="button" class="btn btn-sm p-1" onclick="window.clearCopilotChat()" title="Làm mới hội thoại" style="min-height:26px; width:26px; border:none; background:transparent;"><svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>' +
+          '<button type="button" class="btn btn-sm p-1" onclick="window.toggleCopilotChat()" title="Đóng" style="min-height:26px; width:26px; border:none; background:transparent;"><svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
         '</div>' +
       '</div>' +
       '<div class="copilot-body" id="copilot-msg-body">' +
         '<div class="copilot-msg copilot-msg-ai">' +
-          'Xin chào! Tôi là trợ lý hỗ trợ công vụ Tòa án. Tôi có thể giúp bạn tra cứu điều luật, rà soát tiến độ và điều khiển hệ thống theo yêu cầu.' +
+          'Hệ thống hỗ trợ phân tích hồ sơ, đối chiếu quy định pháp luật và đề xuất bước tố tụng tiếp theo. Khi đang mở một vụ án, nội dung phân tích sẽ bám trực tiếp vào dữ kiện của vụ án đó.' +
         '</div>' +
       '</div>' +
       '<div class="copilot-footer">' +
@@ -444,11 +478,11 @@ function ensureCopilotWindowDOM() {
         '<div class="copilot-input-box">' +
           '<input type="file" id="copilot-file-upload" accept=".docx,.doc,.pdf,image/*" multiple style="display:none" onchange="window.handleCopilotFileUpload(this)">' +
           '<input type="file" id="copilot-camera-upload" accept="image/*" capture="environment" multiple style="display:none" onchange="window.handleCopilotFileUpload(this)">' +
-          '<button type="button" class="btn text-secondary p-1" style="border:none; background:transparent; box-shadow:none;" onclick="document.getElementById(\'copilot-file-upload\').click()" title="Đính kèm tệp"><i class="fas fa-paperclip fs-5"></i></button>' +
-          '<button type="button" class="btn text-primary p-1" style="border:none; background:transparent; box-shadow:none;" onclick="document.getElementById(\'copilot-camera-upload\').click()" title="Chụp ảnh tài liệu"><i class="fas fa-camera fs-5"></i></button>' +
-          '<textarea id="copilot-user-input" rows="1" placeholder="Nhập yêu cầu hoặc câu hỏi công vụ..." oninput="window.autoResizeCopilotInput(this)" onkeydown="window.handleCopilotInputKey(event)"></textarea>' +
-          '<button id="copilot-send-btn" class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; flex-shrink: 0;" onclick="window.sendCopilotMessage()"><i class="fas fa-paper-plane" style="font-size: 12px;"></i></button>' +
-          '<button id="copilot-stop-btn" class="btn btn-danger btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; flex-shrink: 0; display: none;" onclick="window.stopCopilotGeneration()"><i class="fas fa-square" style="font-size: 11px;"></i></button>' +
+          '<button type="button" class="btn p-1" style="border:none; background:transparent; color:var(--ink-secondary); min-height:28px; width:28px;" onclick="document.getElementById(\'copilot-file-upload\').click()" title="Đính kèm tệp"><svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>' +
+          '<button type="button" class="btn p-1" style="border:none; background:transparent; color:var(--ink-secondary); min-height:28px; width:28px;" onclick="document.getElementById(\'copilot-camera-upload\').click()" title="Chụp tài liệu"><svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button>' +
+          '<textarea id="copilot-user-input" rows="1" placeholder="Nhập yêu cầu hoặc bổ sung dữ kiện hồ sơ..." oninput="window.autoResizeCopilotInput(this)" onkeydown="window.handleCopilotInputKey(event)"></textarea>' +
+          '<button id="copilot-send-btn" class="btn btn-primary btn-sm" style="width:28px; height:28px; min-height:28px; padding:0; flex-shrink:0;" onclick="window.sendCopilotMessage()" title="Gửi"><svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>' +
+          '<button id="copilot-stop-btn" class="btn btn-ui-danger btn-sm" style="width:28px; height:28px; min-height:28px; padding:0; flex-shrink:0; display:none;" onclick="window.stopCopilotGeneration()" title="Dừng"><svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(div);
@@ -458,11 +492,11 @@ function ensureCopilotWindowDOM() {
 window.clearCopilotChat = function() {
   var body = document.getElementById('copilot-msg-body');
   if (body) {
-    body.innerHTML = 
+    body.innerHTML =
       '<div class="copilot-msg copilot-msg-ai">' +
-        'Xin chào! Tôi là trợ lý hỗ trợ công vụ Tòa án. Tôi có thể giúp bạn tra cứu điều luật, rà soát tiến độ và điều khiển hệ thống theo yêu cầu.' +
+        'Đã làm mới hội thoại. Nhập yêu cầu hoặc bổ sung dữ kiện để tiếp tục phân tích.' +
       '</div>';
-    AppUI.showToast("Đã làm mới cuộc trò chuyện!", "info");
+    AppUI.showToast('Đã làm mới hội thoại.', 'info');
   }
 };
 
@@ -480,7 +514,7 @@ window.handleCopilotInputKey = function(event) {
 
 window.handleCopilotFileUpload = function(input) {
   if (!input.files || input.files.length === 0) return;
-  
+
   Array.from(input.files).forEach(function(file) {
     window.compressImageFile(file, 1200, 0.7, function(res) {
       var attachId = 'att_' + Date.now() + Math.floor(Math.random() * 100);
@@ -500,7 +534,7 @@ window.handleCopilotFileUpload = function(input) {
 window.renderCopilotAttachmentZone = function() {
   var zone = document.getElementById('copilot-attachment-zone');
   if (!zone) return;
-  
+
   if (!window.copilotAttachments || window.copilotAttachments.length === 0) {
     zone.classList.remove('active');
     zone.innerHTML = '';
@@ -509,16 +543,13 @@ window.renderCopilotAttachmentZone = function() {
 
   zone.classList.add('active');
   zone.innerHTML = window.copilotAttachments.map(function(att) {
-    var contentHtml = '';
-    if (att.mimeType.startsWith('image/')) {
-      contentHtml = '<img src="' + att.dataUrl + '">';
-    } else {
-      contentHtml = '<i class="fas ' + (att.name.toLowerCase().endsWith('.pdf') ? 'fa-file-pdf text-danger' : 'fa-file-word text-primary') + '"></i>';
-    }
+    var contentHtml = att.mimeType.startsWith('image/')
+      ? '<img src="' + att.dataUrl + '">'
+      : '<svg class="svg-ico svg-ico-sm" style="color:' + (att.name.toLowerCase().endsWith('.pdf') ? '#b91c1c' : '#1d4ed8') + ';" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
     return (
-      '<div class="copilot-thumb-item" title="' + att.name + '">' +
+      '<div class="copilot-thumb-item" title="' + escapeHtmlAttr(att.name) + '">' +
         contentHtml +
-        '<button type="button" class="copilot-thumb-del" onclick="window.removeCopilotAttachment(\'' + att.id + '\')"><i class="fas fa-times"></i></button>' +
+        '<button type="button" class="copilot-thumb-del" onclick="window.removeCopilotAttachment(\'' + att.id + '\')">×</button>' +
       '</div>'
     );
   }).join('');
@@ -533,7 +564,7 @@ window.toggleCopilotChat = function() {
   ensureCopilotWindowDOM();
   var chatWin = document.getElementById('copilot-chat-window');
   if (!chatWin) return;
-  
+
   if (chatWin.classList.contains('show')) {
     chatWin.classList.remove('show');
   } else {
@@ -548,47 +579,49 @@ window.updateCopilotScopeBadge = function() {
   var badge = document.getElementById('copilot-scope-indicator');
   if (!badge) return;
 
-  if (window.CURRENT_APP_CONTEXT.scope === "CASE" && window.CURRENT_APP_CONTEXT.caseInfo) {
-    badge.innerText = "Án: " + (window.CURRENT_APP_CONTEXT.caseInfo.soTL || "Đang mở");
-    badge.style.background = "rgba(239, 68, 68, 0.35)";
-  } else if (window.CURRENT_APP_CONTEXT.scope === "DON" && window.CURRENT_APP_CONTEXT.donInfo) {
-    badge.innerText = "Đơn: " + (window.CURRENT_APP_CONTEXT.donInfo.soDon || "Đang mở");
-    badge.style.background = "rgba(16, 185, 129, 0.35)";
+  if (window.CURRENT_APP_CONTEXT.scope === 'CASE' && window.CURRENT_APP_CONTEXT.caseInfo) {
+    badge.innerText = 'Hồ sơ: ' + (window.CURRENT_APP_CONTEXT.caseInfo.soTL || 'Đang mở');
+    badge.style.background = '#effaf3';
+    badge.style.color = '#15803d';
+    badge.style.borderColor = '#bbf7d0';
+  } else if (window.CURRENT_APP_CONTEXT.scope === 'DON' && window.CURRENT_APP_CONTEXT.donInfo) {
+    badge.innerText = 'Đơn: ' + (window.CURRENT_APP_CONTEXT.donInfo.soDon || 'Đang mở');
+    badge.style.background = '#fff8eb';
+    badge.style.color = '#b45309';
+    badge.style.borderColor = '#fde68a';
   } else {
-    badge.innerText = "TOÀN CỤC";
-    badge.style.background = "rgba(255, 255, 255, 0.2)";
+    badge.innerText = 'Toàn danh mục';
+    badge.style.background = '#eef4ff';
+    badge.style.color = '#1d4ed8';
+    badge.style.borderColor = '#c7d9fd';
   }
 };
 
-// ĐÃ KHẮC PHỤC LỖI REGEX TRONG FORMAT MARKDOWN
 window.formatCopilotMarkdown = function(text) {
   if (!text) return "";
-  var html = text
+  var html = escapeHtmlText(text)
     .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
     .replace(/\*(.*?)\*/g, '<i>$1</i>')
     .replace(/\n/g, '<br>');
 
-  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" class="fw-bold text-primary text-decoration-underline">$1</a>');
+  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" class="fw-semibold text-primary text-decoration-underline">$1</a>');
 
-  // Xử lý Cú pháp [ACTION:...] bằng split thay vì Regex tĩnh để giải quyết các tham số rỗng (:::)
-  html = html.replace(/\[ACTION:([^\]]+)\]/g, function(match, innerContent) {
-    var parts = innerContent.split(':');
-    var fnName = (parts[0] || "").trim();
-    var param1 = (parts[1] || "").trim();
-    var param2 = (parts[2] || "").trim();
-    var btnTitle = parts.slice(3).join(':').trim(); // Cho phép tiêu đề chứa dấu hai chấm
-    
+  html = html.replace(/\[ACTION:([^:\]]+)(?::([^:\]]*))?(?::([^:\]]*))?(?::([^\]]+))?\]/g, function(match, fn, p1, p2, title) {
+    var fnName = (fn || "").trim();
+    var param1 = (p1 || "").trim();
+    var param2 = (p2 || "").trim();
+    var btnTitle = (title || param2 || param1 || fnName).trim();
+
     if (!btnTitle || btnTitle === fnName) {
-      btnTitle = "👉 Thực hiện thao tác";
+      btnTitle = "Thực hiện thao tác";
     }
 
-    return '<button type="button" class="copilot-action-btn" onclick="window.handleCopilotAction(\'' + fnName + '\', \'' + param1.replace(/'/g, "\\'") + '\', \'' + param2.replace(/'/g, "\\'") + '\')">' + btnTitle + '</button>';
+    return '<button type="button" class="copilot-action-btn" onclick="window.handleCopilotAction(\'' + escapeHtmlAttr(fnName) + '\', \'' + escapeHtmlAttr(param1) + '\', \'' + escapeHtmlAttr(param2) + '\')">' + btnTitle + '</button>';
   });
 
   return html;
 };
 
-// ĐÃ BỔ SUNG ĐỊNH TUYẾN moChiTietDon
 window.handleCopilotAction = function(fnName, p1, p2) {
   if (fnName === 'moChiTiet' || fnName === 'moHoSo') {
     var targetId = p1;
@@ -600,16 +633,6 @@ window.handleCopilotAction = function(fnName, p1, p2) {
       if (matched) targetId = matched.id;
     }
     if (typeof window.moChiTiet === 'function') window.moChiTiet(targetId);
-  } else if (fnName === 'moChiTietDon') {
-    var targetDonId = p1;
-    if (p1 && window.G_Don && Array.isArray(window.G_Don)) {
-      var cleanDonSearch = String(p1).trim().toLowerCase();
-      var matchedDon = window.G_Don.find(function(d) {
-        return d.id === p1 || String(d.soDon || '').toLowerCase() === cleanDonSearch || String(d.soDon || '').toLowerCase().includes(cleanDonSearch);
-      });
-      if (matchedDon) targetDonId = matchedDon.id;
-    }
-    if (typeof window.moChiTietDon === 'function') window.moChiTietDon(targetDonId);
   } else if (fnName === 'openDraftingModal') {
     var draftTargetId = (p1 === 'CURRENT_CASE' || !p1) ? (window.currentCaseId || 'CURRENT_CASE') : p1;
     if (p1 && p1 !== 'CURRENT_CASE' && window.G_An) {
@@ -646,7 +669,7 @@ window.handleCopilotAction = function(fnName, p1, p2) {
   } else if (fnName === 'appNavigate' && typeof window.appNavigate === 'function') {
     window.appNavigate(p1);
   } else {
-    AppUI.showToast("Kích hoạt thao tác: " + fnName, "info");
+    AppUI.showToast("Thực hiện: " + fnName, "info");
   }
 };
 
@@ -654,12 +677,12 @@ window.stopCopilotGeneration = function() {
   window.isCopilotThinking = false;
   var sendBtn = document.getElementById('copilot-send-btn');
   var stopBtn = document.getElementById('copilot-stop-btn');
-  if (sendBtn) sendBtn.style.display = 'flex';
+  if (sendBtn) sendBtn.style.display = 'inline-flex';
   if (stopBtn) stopBtn.style.display = 'none';
 
   var loadingEl = document.querySelector('.ai-typing-indicator');
   if (loadingEl) {
-    loadingEl.innerHTML = '<span class="text-secondary fst-italic" style="font-size:11px;">Đã dừng phản hồi.</span>';
+    loadingEl.innerHTML = '<span style="font-size:11px; color:var(--ink-muted);">Đã dừng phản hồi.</span>';
     loadingEl.classList.remove('ai-typing-indicator');
   }
 };
@@ -674,18 +697,17 @@ window.sendCopilotMessage = function() {
   var msg = input.value.trim();
   if (!msg && window.copilotAttachments.length === 0) return;
 
-  var displayMsg = msg;
+  var displayMsg = escapeHtmlText(msg).replace(/\n/g, '<br>');
   if (window.copilotAttachments.length > 0) {
     var filesBadge = window.copilotAttachments.map(function(f) {
-      var icon = f.name.toLowerCase().endsWith('.pdf') ? 'fa-file-pdf text-danger' : (f.mimeType.startsWith('image/') ? 'fa-image text-success' : 'fa-file-word text-primary');
-      return '<span class="badge bg-light text-secondary border mt-1 me-1"><i class="fas ' + icon + ' me-1"></i> ' + f.name + '</span>';
+      return '<span class="micro-flag micro-flag-info mt-1 me-1">' + escapeHtmlText(f.name) + '</span>';
     }).join('');
-    displayMsg += '<br>' + filesBadge;
+    displayMsg += (displayMsg ? '<br>' : '') + filesBadge;
   }
 
   var userMsgEl = document.createElement('div');
   userMsgEl.className = 'copilot-msg copilot-msg-user animate-fadeIn';
-  userMsgEl.innerHTML = displayMsg || "(Đã gửi " + window.copilotAttachments.length + " ảnh/tệp)";
+  userMsgEl.innerHTML = displayMsg || ('Đã đính kèm ' + window.copilotAttachments.length + ' tệp.');
   body.appendChild(userMsgEl);
 
   input.value = '';
@@ -694,7 +716,7 @@ window.sendCopilotMessage = function() {
 
   window.isCopilotThinking = true;
   if (sendBtn) sendBtn.style.display = 'none';
-  if (stopBtn) stopBtn.style.display = 'flex';
+  if (stopBtn) stopBtn.style.display = 'inline-flex';
 
   var loadingId = 'ai-loading-' + Date.now();
   var aiLoadingEl = document.createElement('div');
@@ -704,7 +726,7 @@ window.sendCopilotMessage = function() {
   body.appendChild(aiLoadingEl);
   body.scrollTop = body.scrollHeight;
 
-  var daysOfWeek = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  var daysOfWeek = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
   var now = new Date();
   var currentDateVN = daysOfWeek[now.getDay()] + ", ngày " + ("0" + now.getDate()).slice(-2) + "/" + ("0" + (now.getMonth() + 1)).slice(-2) + "/" + now.getFullYear();
 
@@ -713,7 +735,7 @@ window.sendCopilotMessage = function() {
     window.copilotAttachments.forEach(function(f) {
       attachmentsList.push({ fileName: f.name, mimeType: f.mimeType, base64Data: f.base64 });
     });
-    window.copilotAttachments = []; 
+    window.copilotAttachments = [];
     window.renderCopilotAttachmentZone();
   }
 
@@ -738,10 +760,9 @@ window.sendCopilotMessage = function() {
       aiMsgEl.className = 'copilot-msg copilot-msg-ai animate-fadeIn';
 
       if (res && res.success) {
-        var rawReply = res.reply || "";
-        aiMsgEl.innerHTML = window.formatCopilotMarkdown(rawReply);
+        aiMsgEl.innerHTML = window.formatCopilotMarkdown(res.reply || "");
       } else {
-        aiMsgEl.innerHTML = '<span class="text-danger"><i class="fas fa-triangle-exclamation me-1"></i>' + (res ? res.error : "Không thể nhận phản hồi.") + '</span>';
+        aiMsgEl.innerHTML = '<span style="color:var(--danger);">' + escapeHtmlText(res ? res.error : "Không nhận được phản hồi.") + '</span>';
       }
 
       body.appendChild(aiMsgEl);
@@ -755,8 +776,9 @@ window.sendCopilotMessage = function() {
       if (el) el.remove();
 
       var aiMsgEl = document.createElement('div');
-      aiMsgEl.className = 'copilot-msg copilot-msg-ai text-danger animate-fadeIn';
-      aiMsgEl.innerHTML = '<i class="fas fa-wifi me-1"></i> Lỗi kết nối: ' + err.message;
+      aiMsgEl.className = 'copilot-msg copilot-msg-ai animate-fadeIn';
+      aiMsgEl.style.color = 'var(--danger)';
+      aiMsgEl.innerText = 'Lỗi kết nối: ' + err.message;
       body.appendChild(aiMsgEl);
       body.scrollTop = body.scrollHeight;
     })
@@ -764,7 +786,7 @@ window.sendCopilotMessage = function() {
 };
 
 // =========================================================================
-// 6. MASTER GLOBAL BRIDGE HANDLERS & CALCULATOR
+// 6. CÔNG CỤ HỖ TRỢ & BẢNG TÍNH ÁN PHÍ
 // =========================================================================
 
 window.openAnPhiModal = function() {
@@ -778,7 +800,7 @@ window.openCalculatorModal = window.openAnPhiModal;
 window.moModalTinhAnPhi = window.openAnPhiModal;
 
 window.openTemplateFolder = function() {
-  AppUI.showToast("Đang mở Kho biểu mẫu...", "");
+  AppUI.showToast("Đang mở kho biểu mẫu...", "");
   google.script.run
     .withSuccessHandler(function(config) {
       AppUI.hideToast();
@@ -786,7 +808,7 @@ window.openTemplateFolder = function() {
         var folderId = config.ID_THUMUC_MAU.replace(/.*folders\//, '').replace(/\?.*/, '').trim();
         window.open("https://drive.google.com/drive/folders/" + folderId, '_blank');
       } else {
-        AppUI.alert("Chưa cấu hình", "Bạn chưa điền ID Thư mục 'BIỂU MẪU ÁN' trong mục Cài đặt!");
+        AppUI.alert("Chưa cấu hình", "Chưa điền ID thư mục biểu mẫu trong mục Cài đặt.");
       }
     })
     .withFailureHandler(function(err) {
@@ -802,28 +824,27 @@ window.openDictionaryModal = function() {
   var tbody = document.getElementById('dict_placeholder_body');
   if (!modalEl || !tbody) return;
 
-  tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4"><i class="fas fa-spinner fa-spin me-2 text-primary"></i>Đang tải từ điển...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4" style="color:var(--ink-muted);">Đang tải danh sách từ khóa...</td></tr>';
   bootstrap.Modal.getOrCreateInstance(modalEl).show();
 
   google.script.run
     .withSuccessHandler(function(list) {
       if (!list || list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4 text-muted">Không có dữ liệu từ điển.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4" style="color:var(--ink-muted);">Không có dữ liệu từ khóa.</td></tr>';
         return;
       }
-      var html = list.map(function(item) {
+      tbody.innerHTML = list.map(function(item) {
         return (
           '<tr>' +
-            '<td><code class="fw-bold text-primary" style="font-size: 13px;">' + item.name + '</code></td>' +
-            '<td class="fw-semibold text-dark">' + item.description + '</td>' +
-            '<td><span class="badge bg-light text-secondary border">' + (item.group || 'Chung') + '</span></td>' +
+            '<td><code class="fw-semibold text-primary" style="font-size:12px;">' + escapeHtmlText(item.name) + '</code></td>' +
+            '<td class="text-dark">' + escapeHtmlText(item.description) + '</td>' +
+            '<td><span class="micro-flag micro-flag-info">' + escapeHtmlText(item.group || 'Chung') + '</span></td>' +
           '</tr>'
         );
       }).join('');
-      tbody.innerHTML = html;
     })
     .withFailureHandler(function(err) {
-      tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4 text-danger">Lỗi tải từ điển: ' + err.message + '</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4" style="color:var(--danger);">Lỗi tải danh sách từ khóa: ' + escapeHtmlText(err.message) + '</td></tr>';
     })
     .backend_GetAllPlaceholders();
 };
@@ -839,10 +860,7 @@ window.runCalculator = function() {
   var giaTriEl = document.getElementById('calc_giaTri');
   if (!loaiAnEl || !giaTriEl) return;
 
-  var loaiAn = loaiAnEl.value;
-  var valRaw = giaTriEl.value;
-  var res = window.calculateCourtFee(loaiAn, valRaw);
-
+  var res = window.calculateCourtFee(loaiAnEl.value, giaTriEl.value);
   var elAnPhi = document.getElementById('res_anPhi');
   var elAnPhiChu = document.getElementById('res_anPhiChu');
   var elTamUng = document.getElementById('res_tamUng');
@@ -861,20 +879,20 @@ window.copyFee = function(type) {
     var chu = document.getElementById('res_anPhiChu') ? document.getElementById('res_anPhiChu').innerText : "";
     text = num + " đồng " + chu;
   } else {
-    var num = document.getElementById('res_tamUng') ? document.getElementById('res_tamUng').innerText : "0";
-    var chu = document.getElementById('res_tamUngChu') ? document.getElementById('res_tamUngChu').innerText : "";
-    text = num + " đồng " + chu;
+    var num2 = document.getElementById('res_tamUng') ? document.getElementById('res_tamUng').innerText : "0";
+    var chu2 = document.getElementById('res_tamUngChu') ? document.getElementById('res_tamUngChu').innerText : "";
+    text = num2 + " đồng " + chu2;
   }
 
   navigator.clipboard.writeText(text).then(function() {
-    AppUI.showToast("Đã chép số tiền vào bộ nhớ tạm!", "success");
+    AppUI.showToast("Đã sao chép.", "success");
   }).catch(function() {
-    AppUI.showToast("Không thể sao chép tự động", "info");
+    AppUI.showToast("Không thể sao chép.", "info");
   });
 };
 
 // =========================================================================
-// 7. BỘ LỌC ĐA TIÊU CHÍ (LOẠI ÁN & KẾT QUẢ GIẢI QUYẾT)
+// 7. BỘ LỌC ĐA TIÊU CHÍ
 // =========================================================================
 
 function normalizeCategoryCode(rawCat) {
@@ -892,10 +910,10 @@ function normalizeCategoryCode(rawCat) {
 
 window.setFilter = function(key, value, ev) {
   window.G_Filter[key] = value;
-  
+
   if (key === 'category') {
     document.querySelectorAll('.stat-box, .stat-card').forEach(function(el) { el.classList.remove('active-filter'); });
-    
+
     var currentEv = ev || (typeof window !== 'undefined' && window.event ? window.event : null);
     var targetCard = currentEv && currentEv.currentTarget ? currentEv.currentTarget : null;
 
@@ -906,7 +924,7 @@ window.setFilter = function(key, value, ev) {
       document.querySelectorAll('.stat-box, .stat-card').forEach(function(card) {
         var txt = card.innerText.toUpperCase();
         if (norm === 'ALL' && txt.includes('TỔNG')) card.classList.add('active-filter');
-        else if (norm === 'FINISHED' && (txt.includes('HOÀN THÀNH') || txt.includes('ĐÃ GIẢI QUYẾT'))) card.classList.add('active-filter');
+        else if (norm === 'FINISHED' && (txt.includes('HOÀN THÀNH') || txt.includes('ĐÃ GIẢI QUYẾT') || txt.includes('ĐÃ XONG'))) card.classList.add('active-filter');
         else if (norm === 'ACTIVE' && (txt.includes('ĐANG GIẢI QUYẾT') || txt.includes('ĐANG XỬ LÝ'))) card.classList.add('active-filter');
         else if (norm === 'URGENT' && txt.includes('SẮP HẾT HẠN')) card.classList.add('active-filter');
         else if (norm === 'OVERDUE' && txt.includes('QUÁ HẠN')) card.classList.add('active-filter');
@@ -920,7 +938,7 @@ window.setFilter = function(key, value, ev) {
 
 window.clearAllFilters = window.resetFilter = function() {
   if (document.getElementById('txtSearchMain')) document.getElementById('txtSearchMain').value = "";
-  
+
   var loaiAnSelect = document.getElementById('filter-loaiAn');
   if (loaiAnSelect) loaiAnSelect.value = "ALL";
 
@@ -930,16 +948,14 @@ window.clearAllFilters = window.resetFilter = function() {
   var startDate = getStatisticalStartDate();
   if (document.getElementById('filter-start')) document.getElementById('filter-start').value = startDate;
   if (document.getElementById('filter-end')) document.getElementById('filter-end').value = "";
-  
+
   window.G_Filter = { keyword: "", category: "ALL", start: startDate, end: "", loaiAn: "ALL", ketQua: "ALL" };
   window.setFilter('category', 'ALL');
 };
 
 // =========================================================================
-// 8. ĐIỀU HƯỚNG SPA, TIỆN ÍCH NGÀY THÁNG, XÁC THỰC GOOGLE IDENTITY & ONBOARDING
+// 8. ĐIỀU HƯỚNG SPA & TIỆN ÍCH NGÀY THÁNG
 // =========================================================================
-
-window.CURRENT_USER_AUTH = null;
 
 var dateVN = function(ts) {
   if (!ts) return "---";
@@ -961,251 +977,42 @@ function formatDateToYMD(d) {
 }
 window.formatDateToYMD = formatDateToYMD;
 
-/**
- * XÁC THỰC GOOGLE ACCOUNT & PHÂN QUYỀN VAI TRÒ (THẨM PHÁN / THƯ KÝ)
- */
 function loadJudgeIdentity() {
-  google.script.run
-    .withSuccessHandler(function(auth) {
-      if (!auth) return;
-      window.CURRENT_USER_AUTH = auth;
-
-      // TRƯỜNG HỢP 1: TÀI KHOẢN KHÔNG CÓ QUYỀN TRUY CẬP (KHÓA TOÀN BỘ ỨNG DỤNG)
-      if (!auth.success || auth.role === 'UNAUTHORIZED') {
-        var splash = document.getElementById('splash-screen');
-        if (splash) {
-          splash.style.display = 'flex';
-          splash.style.opacity = '1';
-          splash.style.pointerEvents = 'auto';
-          splash.innerHTML = `
-            <div class="p-4 p-md-5 bg-white rounded-4 shadow-lg border text-center animate-fadeIn" style="max-width: 520px; margin: 15px; border-color: #cbd5e1 !important;">
-              <div class="mb-3">
-                <i class="fas fa-user-lock fa-3x text-danger" style="filter: drop-shadow(0 4px 6px rgba(220, 38, 38, 0.2));"></i>
-              </div>
-              <h5 class="fw-bold text-dark text-uppercase mb-2" style="letter-spacing: 0.5px;">TRUY CẬP BỊ TỪ CHỐI</h5>
-              <p class="text-secondary small mb-3" style="line-height: 1.6;">
-                Tài khoản Google <b>${auth.email || 'Ẩn danh'}</b> chưa được phân quyền trong hệ thống của Thẩm phán.
-              </p>
-              <div class="alert alert-warning border-0 small text-start mb-3" style="background-color: #fffbeb; color: #b45309; line-height: 1.5; border-radius: 8px;">
-                <i class="fas fa-info-circle me-1"></i> <b>Dành cho Thư ký giúp việc:</b><br>
-                Vui lòng liên hệ Thẩm phán phụ trách để thêm địa chỉ Gmail này vào danh sách phân quyền tại mục <b>Cài đặt &gt; Quản lý Thư ký</b>.
-              </div>
-              <button type="button" class="btn btn-sm btn-outline-secondary px-4 fw-bold" onclick="location.reload()">
-                <i class="fas fa-rotate me-1"></i> Tải lại trang sau khi được cấp quyền
-              </button>
-            </div>
-          `;
-        }
-        return;
-      }
-
-      // TRƯỜNG HỢP 2: TÀI KHOẢN HỢP LỆ -> CẬP NHẬT HEADER & GIAO DIỆN
-      var headerTP = document.getElementById('header-ten-tp');
-      var headerToa = document.getElementById('header-ten-toa');
-      var aiBadge = document.getElementById('header-ai-status-badge');
-
-      if (auth.role === 'JUDGE') {
-        if (headerTP) headerTP.innerHTML = `<span class="badge bg-primary me-1" style="font-size: 9.5px; vertical-align: middle;">Thẩm phán</span> ${auth.displayName}`;
-        if (headerToa) headerToa.innerText = auth.courtName;
-      } else if (auth.role === 'CLERK') {
-        if (headerTP) headerTP.innerHTML = `<span class="badge bg-success me-1" style="font-size: 9.5px; vertical-align: middle;">Thư ký</span> ${auth.displayName}`;
-        if (headerToa) headerToa.innerText = `Giúp việc cho Thẩm phán ${auth.judgeName || ''}`;
-      }
-
-      // Cập nhật trạng thái kích hoạt Gemini AI trên Header
-      if (aiBadge) {
-        if (auth.hasAI) {
-          aiBadge.className = 'badge bg-success-subtle text-success border border-success px-2 py-1 d-none d-sm-inline-flex align-items-center';
-          aiBadge.innerHTML = '<i class="fas fa-robot me-1"></i> AI Sẵn sàng';
-          aiBadge.title = 'Google Gemini Flash Engine đang hoạt động';
-        } else {
-          aiBadge.className = 'badge bg-secondary-subtle text-muted border px-2 py-1 d-none d-sm-inline-flex align-items-center';
-          aiBadge.innerHTML = '<i class="fas fa-robot me-1"></i> AI Chưa bật';
-          aiBadge.title = 'Chưa cấu hình GEMINI_API_KEY. Vào Cài đặt để kích hoạt';
-        }
-      }
-
-      // Áp dụng giới hạn quyền trên các nút thao tác
-      applyRolePermissions(auth);
-
-      // KIỂM TRA BẢN SAO MỚI (CHƯA CẤU HÌNH) -> TỰ ĐỘNG BẬT ONBOARDING WIZARD
-      if (auth.role === 'JUDGE') {
-        google.script.run
-          .withSuccessHandler(function(setupStatus) {
-            if (setupStatus && setupStatus.needsSetup) {
-              window.openOnboardingWizard(setupStatus);
-            }
-          })
-          .api_CheckSetupStatus();
-      }
-    })
-    .withFailureHandler(function(err) {
-      console.warn("Lỗi kiểm tra phiên đăng nhập:", err);
-    })
-    .api_GetCurrentUserIdentity();
-}
-
-/**
- * GIỚI HẠN GIAO DIỆN THEO VAI TRÒ (BẢO VỆ DỮ LIỆU CỦA THẨM PHÁN)
- */
-function applyRolePermissions(auth) {
-  if (!auth) return;
-
-  // Nếu là Thư ký: Ẩn các chức năng quản trị nhạy cảm
-  if (auth.role === 'CLERK') {
-    // 1. Không cho xóa vĩnh viễn hồ sơ vụ án ngoài danh sách
-    var btnBulkDelete = document.getElementById('btn-bulk-delete-case');
-    if (btnBulkDelete) btnBulkDelete.style.display = 'none';
-
-    // 2. Ẩn khối Quản lý Thư ký trong Cài đặt (Thư ký không thêm/xóa thư ký khác)
-    var cardThuKy = document.getElementById('card_quanly_thuky');
-    if (cardThuKy) cardThuKy.style.display = 'none';
-
-    // 3. Khóa ô nhập API Key trong Cài đặt (tránh lộ hoặc sửa key của Thẩm phán)
-    var keyInput = document.getElementById('set_geminiKey');
-    if (keyInput) {
-      var cardAI = keyInput.closest('.set-card');
-      if (cardAI) cardAI.style.display = 'none';
+  try {
+    const cachedConfig = sessionStorage.getItem('judgeConfigV78');
+    if (cachedConfig) {
+      const config = JSON.parse(cachedConfig);
+      if (document.getElementById('header-ten-tp')) document.getElementById('header-ten-tp').innerText = config.TEN_THAM_PHAN || "Thẩm phán";
+      if (document.getElementById('header-ten-toa')) document.getElementById('header-ten-toa').innerText = config.TEN_TOA_AN || "Tòa án nhân dân";
+      return;
     }
-
-    // 4. Ẩn nút Reset tẩy trắng dữ liệu
-    var btnReset = document.getElementById('btn-factory-reset');
-    if (btnReset) btnReset.style.display = 'none';
-  }
-}
-
-/**
- * BẬT MODAL ONBOARDING WIZARD (THIẾT LẬP DỰ ÁN CHO THẨM PHÁN MỚI)
- */
-window.openOnboardingWizard = function(prefillData) {
-  prefillData = prefillData || {};
-
-  var elEmail = document.getElementById('wiz_user_email_badge');
-  if (elEmail) elEmail.innerText = `Google: ${prefillData.currentEmail || 'Chủ tài khoản'}`;
-
-  if (prefillData.judgeName && document.getElementById('wiz_tenTP')) {
-    document.getElementById('wiz_tenTP').value = prefillData.judgeName;
-  }
-  if (prefillData.courtName && document.getElementById('wiz_tenToa')) {
-    document.getElementById('wiz_tenToa').value = prefillData.courtName;
-  }
-  if (prefillData.courtAddress && document.getElementById('wiz_diaChiToa')) {
-    document.getElementById('wiz_diaChiToa').value = prefillData.courtAddress;
-  }
-
-  var modalEl = document.getElementById('modalOnboardingWizard');
-  if (modalEl && typeof bootstrap !== 'undefined') {
-    bootstrap.Modal.getOrCreateInstance(modalEl).show();
-  }
-};
-
-window.addWizardClerkRow = function() {
-  var tbody = document.getElementById('wiz_table_thuky_body');
-  if (!tbody) return;
-  var tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td><select class="form-select form-select-sm fw-bold wiz-tk-xh"><option value="Bà">Bà</option><option value="Ông">Ông</option></select></td>
-    <td><input type="text" class="form-control form-control-sm fw-bold wiz-tk-ten" placeholder="Họ và tên Thư ký..."></td>
-    <td><input type="email" class="form-control form-control-sm wiz-tk-email" placeholder="thuky@gmail.com..."></td>
-    <td class="text-center"><button type="button" class="btn btn-sm text-danger p-0 shadow-none" onclick="this.closest('tr').remove()"><i class="fas fa-times"></i></button></td>
-  `;
-  tbody.appendChild(tr);
-};
-
-window.submitFirstTimeOnboardingWizard = function() {
-  var tenTP = document.getElementById('wiz_tenTP') ? document.getElementById('wiz_tenTP').value.trim() : "";
-  var tenToa = document.getElementById('wiz_tenToa') ? document.getElementById('wiz_tenToa').value.trim() : "";
-  var diaChiToa = document.getElementById('wiz_diaChiToa') ? document.getElementById('wiz_diaChiToa').value.trim() : "";
-  var geminiKey = document.getElementById('wiz_gemini_key') ? document.getElementById('wiz_gemini_key').value.trim() : "";
-
-  if (!tenTP || !tenToa) {
-    if (typeof AppUI !== 'undefined') AppUI.alert("Thiếu thông tin", "Vui lòng nhập Họ tên Thẩm phán và Tên đơn vị Tòa án!");
-    else alert("Vui lòng nhập Họ tên Thẩm phán và Tên đơn vị Tòa án!");
-    return;
-  }
-
-  var dsThuKy = [];
-  var rows = document.querySelectorAll('#wiz_table_thuky_body tr');
-  rows.forEach(function(r) {
-    var xh = r.querySelector('.wiz-tk-xh') ? r.querySelector('.wiz-tk-xh').value : "Bà";
-    var ten = r.querySelector('.wiz-tk-ten') ? r.querySelector('.wiz-tk-ten').value.trim() : "";
-    var email = r.querySelector('.wiz-tk-email') ? r.querySelector('.wiz-tk-email').value.trim() : "";
-    if (ten) {
-      dsThuKy.push({
-        xh: xh,
-        ten: typeof window.toTitleCase === 'function' ? window.toTitleCase(typeof window.cleanHonorificFromName === 'function' ? window.cleanHonorificFromName(ten) : ten) : ten,
-        email: email
-      });
-    }
-  });
-
-  var payload = {
-    tenThamPhan: tenTP,
-    tenToaAn: tenToa,
-    diaChiToa: diaChiToa,
-    chucVu: "Thẩm phán",
-    dsThuKy: dsThuKy,
-    geminiApiKey: geminiKey
-  };
-
-  var modalEl = document.getElementById('modalOnboardingWizard');
-  if (modalEl && typeof bootstrap !== 'undefined') {
-    var inst = bootstrap.Modal.getInstance(modalEl);
-    if (inst) inst.hide();
-  }
-
-  if (typeof AppUI !== 'undefined') AppUI.showToast("Đang tạo cây thư mục Drive và nhân bản kho mẫu chuẩn...", "");
+  } catch (e) {}
 
   google.script.run
-    .withSuccessHandler(function(res) {
-      if (typeof AppUI !== 'undefined') AppUI.hideToast();
-      if (res && res.success) {
-        var msg = `✅ THIẾT LẬP THÀNH CÔNG DỰ ÁN CHO THẨM PHÁN: <b>${tenTP}</b>!<br><br>` +
-                  `- Đã tự động tạo 4 thư mục tác nghiệp trên Google Drive.<br>` +
-                  `- Đã sao chép <b>${res.folderInfo.copiedAn}</b> biểu mẫu Án & <b>${res.folderInfo.copiedDon}</b> biểu mẫu Đơn.<br>` +
-                  `- Đã chia sẻ quyền chỉnh sửa Drive cho <b>${dsThuKy.length}</b> Thư ký.<br><br>` +
-                  `Ứng dụng đã sẵn sàng tác nghiệp!`;
-        if (typeof AppUI !== 'undefined') AppUI.alert("HOÀN TẤT THIẾT LẬP", msg);
-        else alert("Thiết lập dự án thành công!");
-        loadJudgeIdentity();
-      } else {
-        if (typeof AppUI !== 'undefined') AppUI.alert("Lỗi thiết lập", res ? res.error : "Không thể hoàn tất cài đặt.");
-        else alert("Lỗi thiết lập: " + (res ? res.error : ""));
+    .withSuccessHandler(function(config) {
+      if (config) {
+        if (document.getElementById('header-ten-tp')) document.getElementById('header-ten-tp').innerText = config.TEN_THAM_PHAN || "Thẩm phán";
+        if (document.getElementById('header-ten-toa')) document.getElementById('header-ten-toa').innerText = config.TEN_TOA_AN || "Tòa án nhân dân";
+        try { sessionStorage.setItem('judgeConfigV78', JSON.stringify(config)); } catch (e) {}
       }
     })
-    .withFailureHandler(function(err) {
-      if (typeof AppUI !== 'undefined') {
-        AppUI.hideToast();
-        AppUI.alert("Lỗi kết nối", err.message);
-      } else {
-        alert("Lỗi kết nối: " + err.message);
-      }
-    })
-    .api_ExecuteFirstTimeSetup(payload);
-};
+    .withFailureHandler(function() {})
+    .api_GetAppIdentity();
+}
 
 function startSplashScreen() {
   const splash = document.getElementById('splash-screen');
   const msgEl = document.getElementById('splash-message');
   if (!splash || !msgEl) return;
-  setTimeout(function() { msgEl.innerText = "Chào mừng bạn đến với Trợ lý Thẩm phán V8.5"; }, 0);
-  setTimeout(function() { msgEl.innerText = "Đang kiểm tra quyền và nạp dữ liệu nghiệp vụ..."; }, 1000);
+  setTimeout(function() { msgEl.innerText = "Đang khởi tạo hệ thống..."; }, 0);
+  setTimeout(function() { msgEl.innerText = "Đang tải dữ liệu nghiệp vụ..."; }, 1000);
 }
 
 function hideSplashScreen() {
-  // KHÓA BẢO VỆ: Nếu chưa xác thực hoặc bị TỪ CHỐI thì tuyệt đối không được ẩn splash-screen
-  if (window.CURRENT_USER_AUTH && window.CURRENT_USER_AUTH.role === 'UNAUTHORIZED') {
-    return;
-  }
-
   const splash = document.getElementById('splash-screen');
   if (splash && splash.style.display !== 'none') {
     splash.style.opacity = '0';
-    setTimeout(function() { 
-      if (!window.CURRENT_USER_AUTH || window.CURRENT_USER_AUTH.role !== 'UNAUTHORIZED') {
-        splash.style.display = 'none'; 
-      }
-    }, 300);
+    setTimeout(function() { splash.style.display = 'none'; }, 280);
   }
 }
 
@@ -1252,11 +1059,6 @@ function safeParseDateTS(val) {
 }
 
 window.appNavigate = function(viewId) {
-  // Nếu bị từ chối truy cập thì chặn điều hướng
-  if (window.CURRENT_USER_AUTH && window.CURRENT_USER_AUTH.role === 'UNAUTHORIZED') {
-    return;
-  }
-
   if (window.a4AutoSaveTimer) { clearTimeout(window.a4AutoSaveTimer); window.a4AutoSaveTimer = null; }
   if (window.openCanvasAutoSaveTimer) { clearTimeout(window.openCanvasAutoSaveTimer); window.openCanvasAutoSaveTimer = null; }
   if (window.donAutoSaveTimer) { clearTimeout(window.donAutoSaveTimer); window.donAutoSaveTimer = null; }
@@ -1266,15 +1068,15 @@ window.appNavigate = function(viewId) {
   var sidebar = document.getElementById('main-sidebar');
   var overlay = document.getElementById('mobile-overlay');
   if (sidebar && sidebar.classList.contains('show')) {
-    sidebar.classList.remove('show'); 
+    sidebar.classList.remove('show');
     if (overlay) overlay.style.display = 'none';
   }
 
-  document.querySelectorAll('.spa-view').forEach(function(v) { 
-    v.style.display = 'none'; 
-    v.classList.remove('active'); 
+  document.querySelectorAll('.spa-view').forEach(function(v) {
+    v.style.display = 'none';
+    v.classList.remove('active');
   });
-  
+
   var targetView = document.getElementById(viewId);
   if (targetView) {
     targetView.style.display = 'block';
@@ -1292,17 +1094,17 @@ window.appNavigate = function(viewId) {
   var menuAnDetail = document.getElementById('menu-view-detail');
 
   if (isDonDetail) {
-    if(menuDonDetail) menuDonDetail.style.display = 'flex';
-    if(menuAnDetail) menuAnDetail.style.display = 'none';
+    if (menuDonDetail) menuDonDetail.style.display = 'flex';
+    if (menuAnDetail) menuAnDetail.style.display = 'none';
   } else if (isAnDetail) {
-    if(menuDonDetail) menuDonDetail.style.display = 'none'; 
-    if(menuAnDetail) menuAnDetail.style.display = 'flex';
+    if (menuDonDetail) menuDonDetail.style.display = 'none';
+    if (menuAnDetail) menuAnDetail.style.display = 'flex';
   } else {
-    if(menuDonDetail) menuDonDetail.style.display = 'none';
-    if(menuAnDetail) menuAnDetail.style.display = 'none';
+    if (menuDonDetail) menuDonDetail.style.display = 'none';
+    if (menuAnDetail) menuAnDetail.style.display = 'none';
   }
 
-  if (viewId === 'view-list' || viewId === 'view-schedule' || viewId === 'view-stats' || viewId === 'view-hub') {
+  if (viewId === 'view-list' || viewId === 'view-schedule' || viewId === 'view-stats') {
     window.CURRENT_APP_CONTEXT.scope = "GLOBAL";
     window.CURRENT_APP_CONTEXT.caseInfo = null;
     window.CURRENT_APP_CONTEXT.donInfo = null;
@@ -1310,39 +1112,30 @@ window.appNavigate = function(viewId) {
   if (typeof window.updateCopilotScopeBadge === 'function') window.updateCopilotScopeBadge();
 
   var titles = {
-    'view-hub': 'TRUNG TÂM HỢP NHẤT TỐ TỤNG (SMARTCASE HUB)',
-    'view-danh-sach-don': 'SỔ NHẬN ĐƠN ĐIỆN TỬ',
-    'view-chi-tiet-don': 'CHI TIẾT ĐƠN KHỞI KIỆN',
-    'view-list': 'SỔ THỤ LÝ ĐIỆN TỬ',
-    'view-detail': 'HỒ SƠ VỤ ÁN CHUYÊN SÂU',
-    'view-schedule': 'LỊCH CÔNG TÁC',
-    'view-stats': 'THỐNG KÊ DỮ LIỆU',
-    'view-settings': 'THIẾT LẬP HỆ THỐNG'
+    'view-danh-sach-don': 'Sổ nhận đơn',
+    'view-chi-tiet-don': 'Chi tiết đơn',
+    'view-list': 'Sổ thụ lý',
+    'view-detail': 'Chi tiết vụ án',
+    'view-schedule': 'Lịch công tác',
+    'view-stats': 'Thống kê',
+    'view-settings': 'Cài đặt'
   };
   var titleEl = document.getElementById('current-page-title');
-  if (titleEl) {
-    titleEl.innerText = titles[viewId] || "TRỢ LÝ 8.5";
-  }
+  if (titleEl) titleEl.innerText = titles[viewId] || "Quản lý án";
 
-  // Điều hướng kích hoạt dữ liệu tương ứng 0ms từ RAM
-  if (viewId === 'view-hub') {
-    if (typeof window.loadHubData === 'function') window.loadHubData();
-  }
-  else if (viewId === 'view-danh-sach-don') {
-    if (window.G_Don && window.G_Don.length > 0 && typeof window.runFilterDonEngine === 'function') window.runFilterDonEngine(); 
+  if (viewId === 'view-danh-sach-don') {
+    if (window.G_Don && window.G_Don.length > 0 && typeof window.runFilterDonEngine === 'function') window.runFilterDonEngine();
     else if (typeof window.loadDanhSachDon === 'function') window.loadDanhSachDon(true);
-  }
-  else if (viewId === 'view-list') { 
-    if (window.G_An && window.G_An.length > 0) window.runFilterEngine(); 
-    else window.loadCaseList(true); 
-  }
-  else if (viewId === 'view-schedule' && typeof window.loadSchedule === 'function') window.loadSchedule();
+  } else if (viewId === 'view-list') {
+    if (window.G_An && window.G_An.length > 0) window.runFilterEngine();
+    else window.loadCaseList(true);
+  } else if (viewId === 'view-schedule' && typeof window.loadSchedule === 'function') window.loadSchedule();
   else if (viewId === 'view-stats' && typeof window.loadStatsPage === 'function') window.loadStatsPage();
   else if (viewId === 'view-settings' && typeof window.loadSettingsData === 'function') window.loadSettingsData();
 };
 
 // =========================================================================
-// 9. TÍNH HẠN, BỘ LỌC VÀ HIỂN THỊ SỔ THỤ LÝ
+// 9. TÍNH HẠN, BỘ LỌC & TẢI SỔ THỤ LÝ
 // =========================================================================
 
 function checkIsHGDT(an) {
@@ -1362,13 +1155,13 @@ function calculateLiveStatus(an) {
     return;
   }
 
-  var hasFinalResult = (an.ketQuaGiaiQuyet && 
-                        String(an.ketQuaGiaiQuyet).trim() !== "" && 
-                        an.ketQuaGiaiQuyet.indexOf("---") === -1 && 
-                        an.ketQuaGiaiQuyet.indexOf("Tạm đình chỉ") === -1 && 
-                        an.ketQuaGiaiQuyet.indexOf("Gia hạn") === -1 && 
+  var hasFinalResult = (an.ketQuaGiaiQuyet &&
+                        String(an.ketQuaGiaiQuyet).trim() !== "" &&
+                        an.ketQuaGiaiQuyet.indexOf("---") === -1 &&
+                        an.ketQuaGiaiQuyet.indexOf("Tạm đình chỉ") === -1 &&
+                        an.ketQuaGiaiQuyet.indexOf("Gia hạn") === -1 &&
                         an.ketQuaGiaiQuyet.indexOf("Tiếp tục giải quyết") === -1);
-  
+
   if (an.trangThai === "Đã giải quyết" || hasFinalResult) {
     an.liveStatus = "Đã giải quyết";
     an.liveClass = "text-success";
@@ -1377,15 +1170,15 @@ function calculateLiveStatus(an) {
 
   if (an.rawHanDate > 0) {
     var diffDays = Math.ceil((an.rawHanDate - today.getTime()) / 86400000);
-    if (diffDays < 0) { 
-      an.liveStatus = "Đã quá hạn"; 
-      an.liveClass = "text-danger fw-bold"; 
-    } else if (diffDays <= 15) { 
-      an.liveStatus = "Sắp quá hạn"; 
-      an.liveClass = "text-warning fw-bold"; 
-    } else { 
-      an.liveStatus = "Đang giải quyết"; 
-      an.liveClass = "text-primary"; 
+    if (diffDays < 0) {
+      an.liveStatus = "Đã quá hạn";
+      an.liveClass = "text-danger fw-bold";
+    } else if (diffDays <= 15) {
+      an.liveStatus = "Sắp quá hạn";
+      an.liveClass = "text-warning fw-bold";
+    } else {
+      an.liveStatus = "Đang giải quyết";
+      an.liveClass = "text-primary";
     }
   } else {
     an.liveStatus = "Đang giải quyết";
@@ -1394,17 +1187,17 @@ function calculateLiveStatus(an) {
 }
 
 function getCaseTbodyElement() {
-  return document.getElementById('list-data') || 
-         document.getElementById('case-list-data') || 
-         document.getElementById('table-body') || 
+  return document.getElementById('list-data') ||
+         document.getElementById('case-list-data') ||
+         document.getElementById('table-body') ||
          document.querySelector('#view-list tbody');
 }
 
 window.loadCaseList = function(isForceRefresh) {
   if (window.G_An && window.G_An.length > 0 && !isForceRefresh) { window.runFilterEngine(); return; }
-  
+
   var tbody = getCaseTbodyElement();
-  if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5"><div class="spinner-grow text-primary me-2"></div><span class="text-muted fw-bold">Đang tải Dữ liệu Sổ thụ lý...</span></td></tr>';
+  if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5" style="color:var(--ink-muted); font-size:13px;"><div class="spinner-border spinner-border-sm me-2 text-dark" style="width:14px; height:14px; border-width:1.5px;"></div>Đang tải dữ liệu sổ thụ lý...</td></tr>';
 
   setTimeout(hideSplashScreen, 4000);
 
@@ -1412,34 +1205,30 @@ window.loadCaseList = function(isForceRefresh) {
     .withSuccessHandler(function(data) {
       hideSplashScreen();
       if (data && data.error) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-danger">' + data.error + '</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5" style="color:var(--danger);">' + escapeHtmlText(data.error) + '</td></tr>';
         return;
       }
       window.G_An = data || [];
       for (var i = 0; i < window.G_An.length; i++) calculateLiveStatus(window.G_An[i]);
-      
+
       window.requestAnimationFrame(function() {
         window.runFilterEngine();
-        // Tự động đẩy số liệu sang Hub ngay khi RAM Sổ thụ lý đã sẵn sàng
-        if (typeof window.loadHubData === 'function') {
-          window.loadHubData();
-        }
       });
     })
     .withFailureHandler(function(err) {
       hideSplashScreen();
-      if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-danger">Lỗi kết nối Server: ' + err.message + '</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5" style="color:var(--danger);">Lỗi kết nối máy chủ: ' + escapeHtmlText(err.message) + '</td></tr>';
     })
     .api_LayDanhSachAn();
 };
 
 window.runFilterEngine = function() {
-  if (!window.G_An || window.G_An.length === 0) { 
+  if (!window.G_An || window.G_An.length === 0) {
     window.G_FilteredCases = [];
-    renderCaseTable([]); 
-    return; 
+    renderCaseTable([]);
+    return;
   }
-  
+
   var startInput = document.getElementById('filter-start');
   var endInput = document.getElementById('filter-end');
   var filterStart = startInput ? startInput.value : (window.G_Filter.start || getStatisticalStartDate());
@@ -1453,7 +1242,7 @@ window.runFilterEngine = function() {
   var loaiAnSelect = document.getElementById('filter-loaiAn');
   var currentCat = normalizeCategoryCode(window.G_Filter.category);
   var filterLoaiAn = (loaiAnSelect && loaiAnSelect.value && loaiAnSelect.value !== "ALL" && loaiAnSelect.value !== "-- Tất cả loại án --") ? loaiAnSelect.value : window.G_Filter.loaiAn;
-  
+
   var ketQuaSelect = document.getElementById('filter-ketQua');
   var filterKetQua = ketQuaSelect ? ketQuaSelect.value : (window.G_Filter.ketQua || "ALL");
   window.G_Filter.ketQua = filterKetQua;
@@ -1463,8 +1252,8 @@ window.runFilterEngine = function() {
   }
 
   var sTime = safeParseDateTS(filterStart) || 0;
-  var eTime = window.G_Filter.end ? (safeParseDateTS(window.G_Filter.end) + 86399999) : Infinity;
-  var isPeriodFilter = Boolean(window.G_Filter.start || window.G_Filter.end);
+  var eTime = filterEnd ? (safeParseDateTS(filterEnd) + 86399999) : Infinity;
+  var isPeriodFilter = Boolean(filterStart || filterEnd);
 
   var cuChuyenSang = 0, thuLyMoi = 0;
   var cFinishedTotal = 0;
@@ -1474,14 +1263,14 @@ window.runFilterEngine = function() {
   var urgentCasesList = [], displayList = [];
 
   var KET_QUA_TITLES = {
-    "BAN_AN": "BẢN ÁN",
-    "THOA_THUAN": "THỎA THUẬN",
-    "THUAN_TINH": "THUẬN TÌNH LH",
-    "DINH_CHI": "ĐÌNH CHỈ",
-    "TRA_HO_SO": "TRẢ HS ĐTBS",
-    "VIEC_DAN_SU": "VIỆC DÂN SỰ",
-    "CHUYEN_DI": "CHUYỂN ĐI",
-    "NHAP_VU": "NHẬP VỤ ÁN"
+    "BAN_AN": "Bản án",
+    "THOA_THUAN": "Thỏa thuận",
+    "THUAN_TINH": "Thuận tình LH",
+    "DINH_CHI": "Đình chỉ",
+    "TRA_HO_SO": "Trả HS ĐTBS",
+    "VIEC_DAN_SU": "Việc dân sự",
+    "CHUYEN_DI": "Chuyển đi",
+    "NHAP_VU": "Nhập vụ án"
   };
 
   for (var j = 0; j < window.G_An.length; j++) {
@@ -1491,10 +1280,10 @@ window.runFilterEngine = function() {
     var kqRaw = String(an.ketQuaGiaiQuyet || "").trim();
     var kqLower = window.removeAccents(kqRaw).toLowerCase();
 
-    var hasFinalResult = (kqRaw !== "" && 
-                          kqRaw.indexOf("---") === -1 && 
-                          kqLower.indexOf("tam dinh chi") === -1 && 
-                          kqLower.indexOf("gia han") === -1 && 
+    var hasFinalResult = (kqRaw !== "" &&
+                          kqRaw.indexOf("---") === -1 &&
+                          kqLower.indexOf("tam dinh chi") === -1 &&
+                          kqLower.indexOf("gia han") === -1 &&
                           kqLower.indexOf("tiep tuc") === -1);
 
     var isDone = (an.trangThai === "Đã giải quyết" || hasFinalResult);
@@ -1503,8 +1292,8 @@ window.runFilterEngine = function() {
 
     var isInPeriod = true;
     if (isPeriodFilter) {
-      if (acceptedTime > eTime) isInPeriod = false; 
-      if (isDone && kqDateTS && kqDateTS < sTime) isInPeriod = false; 
+      if (acceptedTime > eTime) isInPeriod = false;
+      if (isDone && kqDateTS && kqDateTS < sTime) isInPeriod = false;
     }
 
     if (!isInPeriod) continue;
@@ -1513,9 +1302,9 @@ window.runFilterEngine = function() {
       cHGDT_Total++;
       if (isDone) cHGDT_Success++;
     } else {
-      if (acceptedTime < sTime) cuChuyenSang++; 
+      if (acceptedTime < sTime) cuChuyenSang++;
       else thuLyMoi++;
-      
+
       if (isDone) {
         cFinishedTotal++;
 
@@ -1540,19 +1329,17 @@ window.runFilterEngine = function() {
           isMatchFilteredResult = kqLower.includes("nhap vu an") || kqLower.includes("nhap vu viec") || kqLower.includes("nhap vu");
         }
 
-        if (isMatchFilteredResult) {
-          cFinishedFiltered++;
-        }
+        if (isMatchFilteredResult) cFinishedFiltered++;
       } else {
         cPending++;
         if (an.liveStatus === "Tạm đình chỉ" || an.trangThai === "Tạm đình chỉ") {
           cTDC++;
-        } else if (an.liveStatus === "Sắp quá hạn") { 
-          cUrgent++; 
-          urgentCasesList.push(an); 
-        } else if (an.liveStatus === "Đã quá hạn") { 
-          cOverdue++; 
-          urgentCasesList.push(an); 
+        } else if (an.liveStatus === "Sắp quá hạn") {
+          cUrgent++;
+          urgentCasesList.push(an);
+        } else if (an.liveStatus === "Đã quá hạn") {
+          cOverdue++;
+          urgentCasesList.push(an);
         }
       }
     }
@@ -1576,7 +1363,7 @@ window.runFilterEngine = function() {
       else if (filterKetQua === "VIEC_DAN_SU") matchKq = kqLower.includes("giai quyet viec") || kqLower.includes("viec dan su") || kqLower.includes("vds") || kqLower.includes("qdgq-vds");
       else if (filterKetQua === "CHUYEN_DI") matchKq = kqLower.includes("chuyen ho so") || kqLower.includes("chuyen vu an") || kqLower.includes("chuyen di");
       else if (filterKetQua === "NHAP_VU") matchKq = kqLower.includes("nhap vu an") || kqLower.includes("nhap vu viec") || kqLower.includes("nhap vu");
-      
+
       if (!matchKq) continue;
     }
 
@@ -1600,7 +1387,7 @@ window.runFilterEngine = function() {
       var sBD = window.removeAccents(String(an.biDon || "").toLowerCase());
       var sQH = window.removeAccents(String(an.quanHe || "").toLowerCase());
       var sGC = window.removeAccents(String(an.ghiChu || "").toLowerCase());
-      
+
       if (sTL.indexOf(q) === -1 && sND.indexOf(q) === -1 && sBD.indexOf(q) === -1 && sQH.indexOf(q) === -1 && sGC.indexOf(q) === -1) {
         passCat = false;
       }
@@ -1609,7 +1396,7 @@ window.runFilterEngine = function() {
     if (passCat) displayList.push(an);
   }
 
-  function safeSetText(id, text) { let el = document.getElementById(id); if (el) el.innerText = text; }
+  function safeSetText(id, text) { var el = document.getElementById(id); if (el) el.innerText = text; }
 
   var totalAn = cuChuyenSang + thuLyMoi;
   safeSetText('stat-total', totalAn);
@@ -1625,19 +1412,17 @@ window.runFilterEngine = function() {
   var rateLabelEl = document.getElementById('stat-rate-label');
 
   if (filterKetQua === "ALL") {
-    if (finishedTitleEl) finishedTitleEl.innerText = "ĐÃ HOÀN THÀNH";
+    if (finishedTitleEl) finishedTitleEl.innerText = "Đã hoàn thành";
     safeSetText('stat-finished', cFinishedTotal);
-    
     var tyLeChung = (totalAn > 0) ? Math.round((cFinishedTotal / totalAn) * 100) : 0;
     if (rateLabelEl) rateLabelEl.innerText = "Tỷ lệ:";
     safeSetText('stat-rate-text', tyLeChung + "%");
   } else {
-    var shortTitle = KET_QUA_TITLES[filterKetQua] || "KẾT QUẢ";
-    if (finishedTitleEl) finishedTitleEl.innerText = "ĐÃ XONG (" + shortTitle + ")";
+    var shortTitle = KET_QUA_TITLES[filterKetQua] || "Kết quả";
+    if (finishedTitleEl) finishedTitleEl.innerText = "Đã xong (" + shortTitle + ")";
     safeSetText('stat-finished', cFinishedFiltered);
-    
     var pctOnResolved = (cFinishedTotal > 0) ? ((cFinishedFiltered / cFinishedTotal) * 100).toFixed(1) : "0.0";
-    if (rateLabelEl) rateLabelEl.innerText = "% / Đã xong:";
+    if (rateLabelEl) rateLabelEl.innerText = "Tỷ lệ:";
     safeSetText('stat-rate-text', pctOnResolved + "%");
   }
 
@@ -1648,7 +1433,7 @@ window.runFilterEngine = function() {
 };
 
 // =========================================================================
-// 10. TRỢ LÝ NHẮC VIỆC (3 NGÀY & BACKLOG 7 NGÀY)
+// 10. LỊCH ĐẾN HẠN & CÔNG VIỆC QUÁ HẠN
 // =========================================================================
 
 function initNotificationSystem(urgentCasesList) {
@@ -1676,7 +1461,7 @@ function initNotificationSystem(urgentCasesList) {
   if (window.G_LichTrinh && Array.isArray(window.G_LichTrinh)) {
     window.G_LichTrinh.forEach(function(ev) {
       if (ev.trangThai === "Hoàn thành") return;
-      
+
       var evDateISO = "";
       if (ev.start) {
         evDateISO = ev.start.includes("T") ? ev.start.split("T")[0] : ev.start.split(" ")[0];
@@ -1701,23 +1486,23 @@ function initNotificationSystem(urgentCasesList) {
         actionType = "DRAFT_HGDT";
         suggestedTpls = ["62.", "kết quả hòa giải đối thoại"];
       } else if (tLow.includes("chứng cứ") || tLow.includes("cung cấp")) {
-        actionTitle = "Giao nhận & thu thập tài liệu chứng cứ";
+        actionTitle = "Giao nhận tài liệu chứng cứ";
         actionType = "DRAFT_BIEN_BAN_HG";
         suggestedTpls = ["04.", "09.", "giao nhận tài liệu"];
       } else if (tLow.includes("hòa giải")) {
-        actionTitle = "Mở phiên họp kiểm tra CC & Hòa giải";
+        actionTitle = "Phiên họp kiểm tra CC và hòa giải";
         actionType = "DRAFT_BIEN_BAN_HG";
         suggestedTpls = ["18.", "19.", "21."];
       } else if (tLow.includes("đối thoại")) {
-        actionTitle = "Mở phiên đối thoại (Luật HGĐT)";
+        actionTitle = "Phiên đối thoại (Luật HGĐT)";
         actionType = "DRAFT_BIEN_BAN_HG";
         suggestedTpls = ["54.", "55.", "56."];
       } else if (tLow.includes("xét xử") || tLow.includes("phiên tòa")) {
-        actionTitle = "Mở phiên tòa xét xử sơ thẩm";
+        actionTitle = "Phiên tòa xét xử sơ thẩm";
         actionType = "DRAFT_XET_XU";
         suggestedTpls = ["31.", "04."];
       } else if (tLow.includes("thẩm định") || tLow.includes("định giá") || tLow.includes("đo vẽ")) {
-        actionTitle = "Xem xét thẩm định tại chỗ / Định giá";
+        actionTitle = "Xem xét thẩm định / Định giá tài sản";
         actionType = "DRAFT_XET_XU";
         suggestedTpls = ["13.", "14.", "16."];
       }
@@ -1726,7 +1511,7 @@ function initNotificationSystem(urgentCasesList) {
         actionTitle: actionTitle,
         caseNo: ev.soTL ? "[" + ev.soTL + "]" : "",
         quanHe: ev.quanHe || "",
-        partyText: ev.duongSuText || "Lịch làm việc",
+        partyText: ev.duongSuText || "Lịch công tác",
         actionType: actionType,
         idVuAn: ev.idVuAn,
         dateISO: evDateISO,
@@ -1736,23 +1521,23 @@ function initNotificationSystem(urgentCasesList) {
 
       if (evDateISO === strToday) {
         itemObj.priority = 2;
-        itemObj.timeLabel = "H.Nay";
-        itemObj.timeBadgeClass = "bg-primary text-white";
+        itemObj.timeLabel = "Hôm nay";
+        itemObj.timeBadgeClass = "micro-flag-info";
         dailyRemindersList.push(itemObj);
       } else if (evDateISO === strYest) {
         itemObj.priority = 1;
-        itemObj.timeLabel = "H.Qua";
-        itemObj.timeBadgeClass = "bg-danger text-white";
+        itemObj.timeLabel = "Hôm qua";
+        itemObj.timeBadgeClass = "micro-flag-danger";
         dailyRemindersList.push(itemObj);
       } else if (evDateISO === strTomo) {
         itemObj.priority = 3;
-        itemObj.timeLabel = "N.Mai";
-        itemObj.timeBadgeClass = "bg-warning text-dark";
+        itemObj.timeLabel = "Ngày mai";
+        itemObj.timeBadgeClass = "micro-flag-warn";
         dailyRemindersList.push(itemObj);
       } else if (evTimeMid >= sevenDaysAgoMid && evTimeMid < todayMid) {
         itemObj.priority = 0;
-        itemObj.timeLabel = evDateISO.slice(5);
-        itemObj.timeBadgeClass = "bg-danger text-white";
+        itemObj.timeLabel = evDateISO.split('-').reverse().slice(0, 2).join('/');
+        itemObj.timeBadgeClass = "micro-flag-danger";
         backlogRemindersList.push(itemObj);
       }
     });
@@ -1769,12 +1554,12 @@ function initNotificationSystem(urgentCasesList) {
     if (diffDays >= 0 && diffDays <= 15) {
       dailyRemindersList.push({
         priority: 2,
-        timeLabel: diffDays + "N",
-        timeBadgeClass: "bg-warning text-dark",
-        actionTitle: "Soạn QĐ Gia hạn chuẩn bị xét xử",
+        timeLabel: "Còn " + diffDays + " ngày",
+        timeBadgeClass: "micro-flag-warn",
+        actionTitle: "Gia hạn chuẩn bị xét xử",
         caseNo: "[" + an.soTL + "]",
         quanHe: an.quanHe || "",
-        partyText: (an.nguyenDon || '') + " v. " + (an.biDon || ''),
+        partyText: (an.nguyenDon || '') + " - " + (an.biDon || ''),
         actionType: "DRAFT_GIA_HAN",
         idVuAn: an.id,
         rawCase: an,
@@ -1783,12 +1568,12 @@ function initNotificationSystem(urgentCasesList) {
     } else if (diffDays < 0 && Math.abs(diffDays) <= 30) {
       backlogRemindersList.push({
         priority: 0,
-        timeLabel: "Quá " + Math.abs(diffDays) + "N",
-        timeBadgeClass: "bg-danger text-white",
-        actionTitle: "Án đã quá hạn - Cần giải quyết gấp",
+        timeLabel: "Quá " + Math.abs(diffDays) + " ngày",
+        timeBadgeClass: "micro-flag-danger",
+        actionTitle: "Hồ sơ quá hạn chuẩn bị xét xử",
         caseNo: "[" + an.soTL + "]",
         quanHe: an.quanHe || "",
-        partyText: (an.nguyenDon || '') + " v. " + (an.biDon || ''),
+        partyText: (an.nguyenDon || '') + " - " + (an.biDon || ''),
         actionType: "OPEN_CASE",
         idVuAn: an.id,
         rawCase: an,
@@ -1806,27 +1591,24 @@ function renderReminderCard() {
   var hubEl = document.getElementById('notification-hub');
   if (!hubEl) return;
 
-  hubEl.className = "stat-box";
-  hubEl.style.cssText = "background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px; padding: 8px 10px; height: 100px; max-height: 100px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(15,23,42,0.06); cursor: pointer;";
-
+  hubEl.removeAttribute('style');
   var totalItems = dailyRemindersList.length;
   var backlogCount = backlogRemindersList.length;
 
-  var backlogBtnHtml = backlogCount > 0 
-    ? '<button type="button" class="btn btn-sm btn-danger p-0 d-inline-flex align-items-center justify-content-center shadow-sm" style="height: 18px; min-width: 22px; font-size: 9.5px; font-weight: 800; border-radius: 10px; padding: 0 5px;" onclick="event.stopPropagation(); window.openBacklogModal();" title="' + backlogCount + ' việc chưa làm trong 7 ngày qua">' + backlogCount + '</button>'
-    : '<span class="text-muted" style="font-size: 11px;"><i class="far fa-bell"></i></span>';
+  var backlogBtnHtml = backlogCount > 0
+    ? '<button type="button" class="micro-flag micro-flag-danger" style="border:none;" onclick="event.stopPropagation(); window.openBacklogModal();" title="' + backlogCount + ' công việc chưa xử lý trong 7 ngày qua">Chưa xử lý: ' + backlogCount + '</button>'
+    : '';
 
   if (totalItems === 0) {
+    hubEl.className = 'notice-ribbon is-calm';
     hubEl.onclick = null;
-    hubEl.innerHTML = 
-      '<div class="d-flex align-items-center justify-content-between w-100" style="height: 20px;">' +
+    hubEl.innerHTML =
+      '<div class="d-flex align-items-center gap-2">' +
+        '<span class="status-dot dot-success"></span>' +
         backlogBtnHtml +
-        '<span class="badge bg-light text-secondary border" style="font-size: 9px;">Hôm nay</span>' +
+        '<span style="font-size:12px; color:#15803d; font-weight:500;">3 ngày tới không có lịch đến hạn</span>' +
       '</div>' +
-      '<div class="text-center text-success fw-bold py-2" style="font-size: 11.5px;">' +
-        '<i class="fas fa-check-circle me-1"></i> 3 ngày tới không có lịch gấp!' +
-      '</div>' +
-      '<div class="text-muted text-end" style="font-size: 9.5px;">Hệ thống ổn định</div>';
+      '<span style="font-size:11px; color:#64748b;">Ổn định</span>';
     return;
   }
 
@@ -1834,30 +1616,31 @@ function renderReminderCard() {
   if (currentReminderIdx < 0) currentReminderIdx = totalItems - 1;
 
   var item = dailyRemindersList[currentReminderIdx];
+  var dotCls = item.priority === 1 ? 'dot-danger' : (item.priority === 2 ? 'dot-primary' : 'dot-warning');
+  var tagCls = item.priority === 1 ? 'micro-flag-danger' : (item.priority === 2 ? 'micro-flag-info' : 'micro-flag-warn');
 
-  hubEl.onclick = function() {
-    window.executeCurrentReminderAction();
-  };
+  hubEl.className = 'notice-ribbon';
+  hubEl.onclick = function() { window.executeCurrentReminderAction(); };
 
-  hubEl.innerHTML = 
-    '<div class="d-flex align-items-center justify-content-between w-100" style="height: 20px;" onclick="event.stopPropagation();">' +
-      '<div class="d-flex align-items-center gap-1">' +
-        backlogBtnHtml +
-        '<span class="badge ' + item.timeBadgeClass + '" style="font-size: 9px; font-weight: 700; padding: 2px 5px;">' + item.timeLabel + '</span>' +
-      '</div>' +
-      '<div class="d-flex align-items-center gap-1">' +
-        '<button type="button" class="btn btn-sm btn-light border p-0 d-flex align-items-center justify-content-center" style="width: 18px; height: 18px; font-size: 8px; border-radius: 3px;" onclick="window.prevReminderItem()">◀</button>' +
-        '<span class="text-muted fw-bold" style="font-size: 9px; min-width: 22px; text-align: center;">' + (currentReminderIdx + 1) + '/' + totalItems + '</span>' +
-        '<button type="button" class="btn btn-sm btn-light border p-0 d-flex align-items-center justify-content-center" style="width: 18px; height: 18px; font-size: 8px; border-radius: 3px;" onclick="window.nextReminderItem()">▶</button>' +
-      '</div>' +
+  hubEl.innerHTML =
+    '<div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1" style="min-width:0;">' +
+      '<span class="status-dot ' + dotCls + '"></span>' +
+      '<div class="flex-shrink-0" onclick="event.stopPropagation();">' + backlogBtnHtml + '</div>' +
+      '<span class="micro-flag ' + tagCls + ' flex-shrink-0">' + escapeHtmlText(item.timeLabel) + '</span>' +
+      '<span class="notice-action-title" title="' + escapeHtmlAttr(item.actionTitle) + '">' + escapeHtmlText(item.actionTitle) + '</span>' +
+      '<span class="text-truncate d-none d-md-inline" style="font-size:12px; color:#64748b;">' +
+        '· <span class="fw-medium text-dark">' + escapeHtmlText(item.caseNo) + '</span> ' + escapeHtmlText(item.quanHe) + ' (' + escapeHtmlText(item.partyText) + ')' +
+      '</span>' +
     '</div>' +
-    '<div class="w-100 text-start mt-1" style="overflow: hidden;">' +
-      '<div class="fw-bold text-primary text-truncate" style="font-size: 12px; line-height: 1.3;" title="' + item.actionTitle + '">' +
-        '<i class="fas fa-bolt text-warning me-1"></i>' + item.actionTitle +
-      '</div>' +
-    '</div>' +
-    '<div class="w-100 text-start border-top pt-1 text-truncate" style="height: 20px; font-size: 10px; line-height: 1.2;" title="' + item.caseNo + ' ' + item.quanHe + ' - ' + item.partyText + '">' +
-      '<b class="text-dark">' + item.caseNo + '</b> <span class="text-muted">' + item.quanHe + '</span> <span class="text-secondary">(' + item.partyText + ')</span>' +
+    '<div class="d-flex align-items-center gap-1 flex-shrink-0" onclick="event.stopPropagation();">' +
+      '<button type="button" class="btn-ui btn-ui-accent" style="height:24px; min-height:24px; padding:0 8px; font-size:11px;" onclick="window.executeCurrentReminderAction()">Thực hiện →</button>' +
+      '<button type="button" class="btn-row-act" style="width:22px; height:22px; opacity:1;" onclick="window.prevReminderItem()" title="Trước">' +
+        '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>' +
+      '</button>' +
+      '<span class="tabular-nums" style="font-size:11px; color:#64748b; min-width:26px; text-align:center;">' + (currentReminderIdx + 1) + '/' + totalItems + '</span>' +
+      '<button type="button" class="btn-row-act" style="width:22px; height:22px; opacity:1;" onclick="window.nextReminderItem()" title="Sau">' +
+        '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>' +
+      '</button>' +
     '</div>';
 }
 
@@ -1876,7 +1659,7 @@ window.nextReminderItem = function() {
 window.executeCurrentReminderAction = function(passedItem) {
   var item = passedItem || (dailyRemindersList.length > 0 ? dailyRemindersList[currentReminderIdx] : null);
   if (!item) {
-    AppUI.showToast("Không có công việc nào cần xử lý!", "info");
+    AppUI.showToast("Không có công việc đến hạn.", "info");
     return;
   }
 
@@ -1932,14 +1715,12 @@ window.loadBacklogItems = function() {
   var listContainer = document.getElementById('backlog_items_container');
   var countHeader = document.getElementById('backlog_modal_count');
   if (countHeader) countHeader.innerText = backlogRemindersList.length;
-
   if (!listContainer) return;
 
   if (backlogRemindersList.length === 0) {
-    listContainer.innerHTML = 
-      '<div class="text-center p-4 text-muted small">' +
-        '<i class="fas fa-check-circle fa-2x text-success mb-2 d-block"></i>' +
-        'Tuyệt vời! Không có công việc nào bị tồn đọng.' +
+    listContainer.innerHTML =
+      '<div class="text-center p-4" style="color:var(--ink-muted); font-size:13px;">' +
+        'Không có công việc quá hạn.' +
       '</div>';
   } else {
     var html = "";
@@ -1947,26 +1728,24 @@ window.loadBacklogItems = function() {
       var isEvent = item.rawEvent && (item.rawEvent.idLich || item.rawEvent.id);
       var idLichVal = isEvent ? (item.rawEvent.idLich || item.rawEvent.id) : "";
 
-      var btnDoneHtml = isEvent 
-        ? '<button type="button" class="btn btn-sm btn-outline-success fw-bold px-2 py-1 flex-shrink-0" style="font-size: 11px; border-radius: 8px;" onclick="window.markBacklogItemDone(\'' + idLichVal + '\', ' + idx + ')" title="Đánh dấu việc này đã làm xong"><i class="fas fa-check me-1"></i> Đã xong</button>'
+      var btnDoneHtml = isEvent
+        ? '<button type="button" class="btn-ui flex-shrink-0" style="height:26px; min-height:26px; font-size:11px; color:var(--success); border-color:#bbf7d0;" onclick="window.markBacklogItemDone(\'' + escapeHtmlAttr(idLichVal) + '\', ' + idx + ')">Hoàn thành</button>'
         : "";
 
-      html += 
-        '<div class="d-flex align-items-center justify-content-between p-2 mb-2 bg-white border rounded-3 animate-fadeIn shadow-sm" id="backlog-row-' + idx + '">' +
+      html +=
+        '<div class="d-flex align-items-center justify-content-between p-2 mb-2 bg-white border rounded animate-fadeIn" style="border-color:var(--line) !important;" id="backlog-row-' + idx + '">' +
           '<div class="overflow-hidden me-2">' +
-            '<div class="d-flex align-items-center gap-1 mb-1">' +
-              '<span class="badge bg-danger text-white" style="font-size: 9px;">' + item.timeLabel + '</span>' +
-              '<b class="text-primary text-truncate small">' + item.actionTitle + '</b>' +
+            '<div class="d-flex align-items-center gap-2 mb-1">' +
+              '<span class="micro-flag micro-flag-danger">' + escapeHtmlText(item.timeLabel) + '</span>' +
+              '<span class="fw-semibold text-dark text-truncate" style="font-size:12px;">' + escapeHtmlText(item.actionTitle) + '</span>' +
             '</div>' +
-            '<div class="text-dark fw-semibold text-truncate" style="font-size: 11px;">' +
-              item.caseNo + ' ' + item.quanHe + ' - <span class="text-muted">' + item.partyText + '</span>' +
+            '<div class="text-truncate" style="font-size:12px; color:var(--ink-secondary);">' +
+              escapeHtmlText(item.caseNo) + ' ' + escapeHtmlText(item.quanHe) + ' · ' + escapeHtmlText(item.partyText) +
             '</div>' +
           '</div>' +
           '<div class="d-flex align-items-center gap-1 flex-shrink-0">' +
             btnDoneHtml +
-            '<button type="button" class="btn btn-sm btn-primary fw-bold px-3 py-1" style="font-size: 11px; border-radius: 8px;" onclick="bootstrap.Modal.getInstance(document.getElementById(\'modalViecTonDong\')).hide(); window.executeCurrentReminderAction(backlogRemindersList[' + idx + ']);" title="Giải quyết việc này">' +
-              '<i class="fas fa-bolt me-1"></i> Xử lý' +
-            '</button>' +
+            '<button type="button" class="btn-ui btn-ui-primary" style="height:26px; min-height:26px; font-size:11px;" onclick="bootstrap.Modal.getInstance(document.getElementById(\'modalViecTonDong\')).hide(); window.executeCurrentReminderAction(backlogRemindersList[' + idx + ']);">Xử lý</button>' +
           '</div>' +
         '</div>';
     });
@@ -1979,9 +1758,8 @@ window.markBacklogItemDone = function(idLich, idx) {
 
   var rowEl = document.getElementById('backlog-row-' + idx);
   if (rowEl) {
-    rowEl.style.transition = 'all 0.25s ease';
+    rowEl.style.transition = 'all 0.2s ease';
     rowEl.style.opacity = '0';
-    rowEl.style.transform = 'translateX(20px)';
     setTimeout(function() {
       if (rowEl) rowEl.remove();
 
@@ -1993,12 +1771,9 @@ window.markBacklogItemDone = function(idLich, idx) {
       var countHeader = document.getElementById('backlog_modal_count');
       if (countHeader) countHeader.innerText = backlogRemindersList.length;
 
-      if (typeof renderReminderCard === 'function') renderReminderCard();
-
-      if (backlogRemindersList.length === 0) {
-        window.loadBacklogItems();
-      }
-    }, 250);
+      renderReminderCard();
+      if (backlogRemindersList.length === 0) window.loadBacklogItems();
+    }, 200);
   }
 
   if (window.G_LichTrinh && Array.isArray(window.G_LichTrinh)) {
@@ -2006,7 +1781,7 @@ window.markBacklogItemDone = function(idLich, idx) {
     if (ev) ev.trangThai = "Hoàn thành";
   }
 
-  AppUI.showToast("Đã đánh dấu hoàn thành công việc!", "success");
+  AppUI.showToast("Đã cập nhật trạng thái hoàn thành.", "success");
 
   google.script.run
     .withSuccessHandler(function() {
@@ -2030,17 +1805,22 @@ window.openBacklogModal = function() {
 window.cycleWarningCases = window.executeCurrentReminderAction;
 
 // =========================================================================
-// 11. RENDER BẢNG SỔ THỤ LÝ
+// 11. HIỂN THỊ BẢNG SỔ THỤ LÝ
 // =========================================================================
 
 function renderCaseTable(data) {
   var tbody = getCaseTbodyElement();
   if (!tbody) return;
-  
+
   if (!data || data.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-muted small"><i class="fas fa-box-open fa-2x mb-2 opacity-50 d-block"></i>Không tìm thấy hồ sơ phù hợp.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center p-5" style="color:var(--ink-muted); font-size:13px;">Không có hồ sơ phù hợp.</td></tr>';
     return;
   }
+
+  var icoEye  = '<svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var icoDoc  = '<svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+  var icoCal  = '<svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+  var icoEdit = '<svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
   var htmlRows = [];
   var limit = Math.min(data.length, 120);
@@ -2049,108 +1829,116 @@ function renderCaseTable(data) {
     try {
       var an = data[i];
       var isHGDT = checkIsHGDT(an);
-      var borderLeft = '#1a73e8';
-      if (isHGDT) borderLeft = '#6f42c1';
-      else if (an.liveStatus === "Đã giải quyết") borderLeft = '#10b981';
-      else if (an.liveStatus === "Đã quá hạn") borderLeft = '#ef4444';
-      else if (an.liveStatus === "Sắp quá hạn") borderLeft = '#f59e0b';
-      else if (an.liveStatus === "Tạm đình chỉ") borderLeft = '#64748b';
+      var accent = '#1d4ed8';
+      if (isHGDT) accent = '#6d28d9';
+      else if (an.liveStatus === 'Đã giải quyết') accent = '#16a34a';
+      else if (an.liveStatus === 'Đã quá hạn') accent = '#dc2626';
+      else if (an.liveStatus === 'Sắp quá hạn') accent = '#d97706';
+      else if (an.liveStatus === 'Tạm đình chỉ') accent = '#cbd5e1';
 
-      var statusContent = "";
-      if (an.liveStatus === "Đã giải quyết") {
-        var resLines = String(an.ketQuaGiaiQuyet || "").split('\n');
+      var statusContent = '';
+      if (an.liveStatus === 'Đã giải quyết') {
+        var resLines = String(an.ketQuaGiaiQuyet || '').split('\n');
         var loaiKqVietTat = window.standardizeResolutionAbbr(resLines[0] || 'Đã giải quyết');
+        var fullResNo = String(resLines[1] || '---').trim();
+        var shortResNo = fullResNo.includes('/') ? fullResNo.split('/')[0] : fullResNo;
+        var resDate = String(resLines[2] || '---').trim();
 
-        statusContent = 
-          '<div class="fw-bold text-success text-truncate" style="font-size:12px; max-width: 180px;">' +
-            '<i class="fas fa-check-circle me-1"></i>' + loaiKqVietTat +
-          '</div>' +
-          '<div class="text-dark mt-1" style="font-size:11px;">Số: <b>' + (resLines[1] || '---') + '</b></div>' +
-          '<div class="text-muted" style="font-size:10.5px;">Ngày: ' + (resLines[2] || '---') + '</div>';
+        statusContent =
+          '<div class="status-line" style="color:#15803d;"><span class="status-dot dot-success"></span>' + escapeHtmlText(loaiKqVietTat) + '</div>' +
+          '<div class="tabular-nums text-truncate mt-1" style="font-size:12px; color:#64748b;" title="Số ' + escapeHtmlAttr(fullResNo) + ' · ' + escapeHtmlAttr(resDate) + '">Số ' + escapeHtmlText(shortResNo) + ' · ' + escapeHtmlText(resDate) + '</div>';
       } else {
-        statusContent = 
-          '<div class="badge bg-light border ' + an.liveClass + '" style="font-size: 10px; padding: 3px 6px; border-radius: 4px;">' +
-            an.liveStatus +
-          '</div>' +
-          '<div class="text-muted mt-1" style="font-size:11px">' +
-            '<i class="' + (an.liveStatus === 'Tạm đình chỉ' ? 'fas fa-pause-circle' : 'far fa-calendar-alt') + ' me-1"></i>' +
-            'HẠN: <b>' + dateVN(an.rawHanDate) + '</b>' +
-          '</div>';
+        var dotTone = 'dot-primary';
+        var txtColor = '#0f172a';
+        if (an.liveStatus === 'Đã quá hạn') { dotTone = 'dot-danger'; txtColor = '#b91c1c'; }
+        else if (an.liveStatus === 'Sắp quá hạn') { dotTone = 'dot-warning'; txtColor = '#b45309'; }
+        else if (an.liveStatus === 'Tạm đình chỉ') { dotTone = 'dot-muted'; txtColor = '#526071'; }
+
+        statusContent =
+          '<div class="status-line" style="color:' + txtColor + ';"><span class="status-dot ' + dotTone + '"></span>' + escapeHtmlText(an.liveStatus) + '</div>' +
+          '<div class="tabular-nums text-truncate mt-1" style="font-size:12px; color:#64748b;">Hạn ' + dateVN(an.rawHanDate) + '</div>';
       }
 
-      var qltaBadge = (an.qltaStatus !== 'Xong')
-        ? '<div class="badge bg-danger-subtle text-danger-emphasis mt-1" style="cursor:pointer; font-size:9px;" onclick="event.stopPropagation(); window.updateSystemTag(\'' + an.id + '\', \'QLTA\')" title="Đánh dấu đã nhập QLTA">Chưa QLTA</div>'
-        : '<div class="badge bg-success-subtle text-success border border-success mt-1" style="font-size:9px">QLTA: Xong</div>';
-      
-      var cbBadge = (an.liveStatus === "Đã giải quyết" && an.congBoStatus !== 'Đã đăng')
-        ? '<div class="badge bg-warning-subtle text-warning-emphasis mt-1" style="cursor:pointer; font-size:9px;" onclick="event.stopPropagation(); window.updateSystemTag(\'' + an.id + '\', \'CONGBO\')" title="Đánh dấu đã Công bố">Chưa CB</div>'
-        : (an.liveStatus === "Đã giải quyết" ? '<div class="badge bg-info-subtle text-info border border-info mt-1" style="font-size:9px">CB: Đã đăng</div>' : "");
-      
-      var rawND = String(an.nguyenDon || "---");
-      var rawBD = String(an.biDon || "");
+      var qltaTag = (an.qltaStatus !== 'Xong')
+        ? '<span class="micro-flag micro-flag-danger" onclick="event.stopPropagation(); window.updateSystemTag(\'' + escapeHtmlAttr(an.id) + '\', \'QLTA\')" title="Đánh dấu đã nhập QLTA">Chưa QLTA</span>'
+        : '<span class="micro-flag micro-flag-ok">QLTA</span>';
+
+      var cbTag = (an.liveStatus === 'Đã giải quyết' && an.congBoStatus !== 'Đã đăng')
+        ? '<span class="micro-flag micro-flag-warn" onclick="event.stopPropagation(); window.updateSystemTag(\'' + escapeHtmlAttr(an.id) + '\', \'CONGBO\')" title="Đánh dấu đã công bố">Chưa CB</span>'
+        : (an.liveStatus === 'Đã giải quyết' ? '<span class="micro-flag micro-flag-info">Đã CB</span>' : '');
+
+      var rawND = String(an.nguyenDon || '---');
+      var rawBD = String(an.biDon || '');
       var isVhn = String(an.quanHe || '').toLowerCase().includes('thuận tình') || String(an.loaiAn || '').toLowerCase().includes('việc');
 
       var ndDisplay = rawND;
-      var bdDisplay = rawBD || "---";
-
-      if (isVhn && (!rawBD || rawBD === "---") && rawND.includes(",")) {
-        var pList = rawND.split(",");
+      var bdDisplay = rawBD || '---';
+      if (isVhn && (!rawBD || rawBD === '---') && rawND.includes(',')) {
+        var pList = rawND.split(',');
         ndDisplay = pList[0].trim();
-        bdDisplay = pList.slice(1).join(", ").trim();
+        bdDisplay = pList.slice(1).join(', ').trim();
       }
 
-      var ndName = ndDisplay.toUpperCase();
-      var bdName = bdDisplay.toUpperCase();
+      var ndClean = window.toTitleCase ? window.toTitleCase(ndDisplay) : ndDisplay;
+      var bdClean = (bdDisplay === '---') ? '---' : (window.toTitleCase ? window.toTitleCase(bdDisplay) : bdDisplay);
+      var safeId = escapeHtmlAttr(an.id);
+      var safeSoTL = escapeHtmlAttr(an.soTL || '');
 
       htmlRows.push(
-        '<tr style="border-left: 4px solid ' + borderLeft + '; transition: background 0.15s; cursor: pointer;" onclick="if(typeof window.moChiTiet === \'function\') window.moChiTiet(\'' + an.id + '\')">' +
-          '<td class="text-center" onclick="event.stopPropagation();">' +
-             '<input type="checkbox" class="form-check-input case-select-checkbox shadow-sm" data-id="' + an.id + '" style="cursor: pointer; width: 1.05rem; height: 1.05rem;">' +
+        '<tr style="--row-accent:' + accent + ';" onclick="if(typeof window.moChiTiet === \'function\') window.moChiTiet(\'' + safeId + '\')">' +
+          '<td class="text-center" style="padding-left:12px; padding-right:4px;" onclick="event.stopPropagation();">' +
+            '<input type="checkbox" class="form-check-input case-select-checkbox" data-id="' + safeId + '">' +
           '</td>' +
           '<td>' +
-            '<div class="fw-bold text-primary" style="font-size:13px">' + an.soTL + '</div>' +
-            '<div class="text-muted small mt-1"><i class="fas fa-calendar-day me-1"></i>' + dateVN(an.rawDate) + '</div>' +
-            '<div class="d-flex gap-1 mt-1">' + qltaBadge + ' ' + cbBadge + '</div>' +
-          '</td>' +
-          '<td>' +
-            '<div class="fw-bold text-danger text-truncate" style="font-size: 12px; max-width: 230px;" title="' + ndName + '">' +
-              '<i class="fas fa-user text-danger me-1" style="font-size: 9.5px;"></i>' + ndName +
-            '</div>' +
-            '<div class="fw-bold text-dark text-truncate mt-1" style="font-size: 12px; max-width: 230px;" title="' + bdName + '">' +
-              '<i class="fas fa-user ' + (bdName === '---' ? 'text-muted' : 'text-secondary') + ' me-1" style="font-size: 9.5px;"></i>' + bdName +
+            '<div class="fw-semibold tabular-nums text-truncate" style="font-size:13px; color:#1e3a8a;" title="' + safeSoTL + '">' + escapeHtmlText(an.soTL) + '</div>' +
+            '<div class="d-flex align-items-center gap-1 mt-1 flex-wrap">' +
+              '<span class="tabular-nums" style="font-size:12px; color:#64748b;">' + dateVN(an.rawDate) + '</span>' +
+              qltaTag + cbTag +
             '</div>' +
           '</td>' +
           '<td>' +
-            '<div class="fw-bold text-dark text-truncate" style="font-size: 12px; max-width: 230px;" title="' + an.quanHe + '">' + an.quanHe + '</div>' +
-            '<div class="text-muted fst-italic mt-1" style="font-size:10.5px">' + an.loaiAn + '</div>' +
+            '<div class="d-flex align-items-center overflow-hidden" title="' + escapeHtmlAttr(ndClean) + '">' +
+              '<span class="party-prefix is-lead">' + (isVhn ? 'YC1' : 'NĐ') + '</span>' +
+              '<span class="fw-semibold text-truncate" style="font-size:13px; color:#0f172a;">' + escapeHtmlText(ndClean) + '</span>' +
+            '</div>' +
+            '<div class="d-flex align-items-center overflow-hidden mt-1" title="' + escapeHtmlAttr(bdClean) + '">' +
+              '<span class="party-prefix">' + (isVhn ? 'YC2' : 'BĐ') + '</span>' +
+              '<span class="text-truncate" style="font-size:12px; color:#526071;">' + escapeHtmlText(bdClean) + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="fw-medium text-truncate" style="font-size:13px; color:#0f172a;" title="' + escapeHtmlAttr(an.quanHe) + '">' + escapeHtmlText(an.quanHe) + '</div>' +
+            '<div class="text-truncate mt-1" style="font-size:12px; color:#64748b;">' + escapeHtmlText(an.loaiAn) + '</div>' +
           '</td>' +
           '<td>' + statusContent + '</td>' +
-          '<td class="text-center">' +
-            '<div class="d-flex justify-content-center gap-1">' +
-              '<button class="btn btn-sm btn-light border shadow-sm text-info" onclick="event.stopPropagation(); if(typeof window.moChiTiet === \'function\') window.moChiTiet(\'' + an.id + '\')" title="Mở chi tiết" style="width: 28px; height: 28px; border-radius: 6px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-eye" style="font-size:11px;"></i></button>' +
-              '<button class="btn btn-sm btn-light border shadow-sm text-primary" onclick="event.stopPropagation(); if(typeof window.openDraftingModal === \'function\') window.openDraftingModal(\'' + an.id + '\')" title="Soạn văn bản" style="width: 28px; height: 28px; border-radius: 6px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-file-word" style="font-size:11px;"></i></button>' +
-              '<button class="btn btn-sm btn-light border shadow-sm text-warning" onclick="event.stopPropagation(); if(typeof window.openTaskModal === \'function\') window.openTaskModal(\'' + an.id + '\', \'' + String(an.soTL || '').replace(/'/g, "\\'") + '\')" title="Lên lịch" style="width: 28px; height: 28px; border-radius: 6px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-calendar-plus" style="font-size:11px;"></i></button>' +
-              '<button class="btn btn-sm btn-light border shadow-sm text-secondary" onclick="event.stopPropagation(); if(typeof window.openEditCaseModal === \'function\') window.openEditCaseModal(\'' + an.id + '\')" title="Sửa" style="width: 28px; height: 28px; border-radius: 6px; display:flex; align-items:center; justify-content:center;"><i class="fas fa-edit" style="font-size:11px;"></i></button>' +
+          '<td style="text-align:right; padding-right:14px;" onclick="event.stopPropagation();">' +
+            '<div class="row-actions">' +
+              '<button type="button" class="btn-row-act" onclick="if(typeof window.moChiTiet === \'function\') window.moChiTiet(\'' + safeId + '\')" title="Mở chi tiết">' + icoEye + '</button>' +
+              '<button type="button" class="btn-row-act" onclick="if(typeof window.openDraftingModal === \'function\') window.openDraftingModal(\'' + safeId + '\')" title="Soạn văn bản">' + icoDoc + '</button>' +
+              '<button type="button" class="btn-row-act" onclick="if(typeof window.openTaskModal === \'function\') window.openTaskModal(\'' + safeId + '\', \'' + safeSoTL + '\')" title="Lên lịch">' + icoCal + '</button>' +
+              '<button type="button" class="btn-row-act" onclick="if(typeof window.openEditCaseModal === \'function\') window.openEditCaseModal(\'' + safeId + '\')" title="Sửa thông tin">' + icoEdit + '</button>' +
             '</div>' +
           '</td>' +
         '</tr>'
       );
     } catch (eRow) {}
   }
-  
+
   tbody.innerHTML = htmlRows.join('');
-  const selectAllCb = document.getElementById('select-all-checkbox');
+  var selectAllCb = document.getElementById('select-all-checkbox');
   if (selectAllCb) selectAllCb.checked = false;
 }
 
 window.updateSystemTag = function(idVuAn, type) {
-  var title = type === 'QLTA' ? "Xác nhận phần mềm QLTA" : "Xác nhận Công bố Bản án";
-  var msg = type === 'QLTA' ? "Đánh dấu hồ sơ này đã được nhập lên phần mềm QLTA?" : "Đánh dấu hồ sơ này đã được Công bố lên Cổng TTĐT?";
-  
+  var title = type === 'QLTA' ? "Xác nhận QLTA" : "Xác nhận công bố";
+  var msg = type === 'QLTA'
+    ? "Đánh dấu hồ sơ này đã nhập trên phần mềm QLTA?"
+    : "Đánh dấu hồ sơ này đã công bố trên Cổng thông tin điện tử?";
+
   AppUI.confirm(title, msg, 'primary', function() {
     AppUI.showToast("Đang cập nhật...", "");
     google.script.run
-      .withSuccessHandler(function(res){
+      .withSuccessHandler(function(res) {
         if (res.success) {
           var an = window.G_An.find(function(x) { return x.id === idVuAn; });
           if (an) {
@@ -2158,16 +1946,18 @@ window.updateSystemTag = function(idVuAn, type) {
             if (type === 'CONGBO') an.congBoStatus = 'Đã đăng';
             window.runFilterEngine();
           }
-          AppUI.showToast("Đã cập nhật trạng thái thành công!", "success");
-        } else { AppUI.showToast("Lỗi: " + res.error, "error"); }
+          AppUI.showToast("Đã cập nhật trạng thái.", "success");
+        } else {
+          AppUI.showToast("Lỗi: " + res.error, "error");
+        }
       })
-      .withFailureHandler(function(err) { AppUI.showToast("Lỗi mạng: " + err.message, "error"); })
+      .withFailureHandler(function(err) { AppUI.showToast("Lỗi kết nối: " + err.message, "error"); })
       .api_UpdateSystemStatus(idVuAn, type);
   });
 };
 
 // =========================================================================
-// 12. XUẤT EXCEL THEO HIỆN TRẠNG BỘ LỌC DANH SÁCH ÁN
+// 12. XUẤT EXCEL THEO BỘ LỌC HIỆN TẠI
 // =========================================================================
 
 function buildExcelExportFileName() {
@@ -2220,7 +2010,7 @@ function buildExcelExportFileName() {
 window.xuatExcelDanhSachAn = function() {
   var dataList = window.G_FilteredCases || [];
   if (!dataList || dataList.length === 0) {
-    AppUI.alert("Thông báo", "Hiện tại không có hồ sơ nào trong danh sách đang lọc để xuất Excel.");
+    AppUI.alert("Thông báo", "Hiện không có hồ sơ nào trong danh sách đang lọc để xuất Excel.");
     return;
   }
 
@@ -2253,40 +2043,27 @@ window.xuatExcelDanhSachAn = function() {
     var col5 = "";
     if (an.liveStatus === "Đã giải quyết") {
       var resLines = String(an.ketQuaGiaiQuyet || "").split('\n');
-      var loaiKq = resLines[0] || "Đã giải quyết";
-      var soKq = resLines[1] || "---";
-      var ngayKq = resLines[2] || "---";
-      col5 = loaiKq + "\nSố: " + soKq + "\nNgày: " + ngayKq;
+      col5 = (resLines[0] || "Đã giải quyết") + "\nSố: " + (resLines[1] || "---") + "\nNgày: " + (resLines[2] || "---");
     } else {
       var dateHanStr = typeof dateVN === 'function' ? dateVN(an.rawHanDate) : (an.hanGQ || "---");
       col5 = (an.liveStatus || "Đang giải quyết") + "\nHạn: " + dateHanStr;
     }
 
-    var col6 = an.ghiChu || "";
-    rows.push([stt, col2, col3, col4, col5, col6]);
+    rows.push([stt, col2, col3, col4, col5, an.ghiChu || ""]);
   }
 
   var wb = XLSX.utils.book_new();
   var ws = XLSX.utils.aoa_to_sheet(rows);
-
-  ws['!cols'] = [
-    { wch: 8 },   
-    { wch: 25 },  
-    { wch: 38 },  
-    { wch: 30 },  
-    { wch: 28 },  
-    { wch: 22 }   
-  ];
+  ws['!cols'] = [{ wch: 8 }, { wch: 25 }, { wch: 38 }, { wch: 30 }, { wch: 28 }, { wch: 22 }];
 
   XLSX.utils.book_append_sheet(wb, ws, "So_Thu_Ly");
-  var fileName = buildExcelExportFileName();
-  XLSX.writeFile(wb, fileName);
+  XLSX.writeFile(wb, buildExcelExportFileName());
 
-  AppUI.showToast("Đã xuất " + dataList.length + " hồ sơ ra file Excel thành công!", "success");
+  AppUI.showToast("Đã xuất " + dataList.length + " hồ sơ ra tệp Excel.", "success");
 };
 
 // =========================================================================
-// 13. SỰ KIỆN CLICK-OUTSIDE & ONLOAD HỆ THỐNG
+// 13. ĐÓNG DROPDOWN & KHỞI TẠO KHI MỞ TRANG
 // =========================================================================
 
 document.addEventListener('click', function(e) {
@@ -2302,9 +2079,9 @@ document.addEventListener('click', function(e) {
   if (calSearch && !e.target.closest('#cal_search_case_input') && !e.target.closest('#cal_search_case_results')) {
     calSearch.style.display = 'none';
   }
-  document.querySelectorAll('.kebab-dropdown').forEach(function(m) { 
+  document.querySelectorAll('.kebab-dropdown').forEach(function(m) {
     if (!e.target.closest('.kebab-btn') && !e.target.closest('.kebab-dropdown')) {
-      m.classList.remove('show'); 
+      m.classList.remove('show');
     }
   });
 });
@@ -2317,36 +2094,26 @@ window.onload = function() {
 
     var startDate = getStatisticalStartDate();
     window.G_Filter.start = startDate;
-    
+
     if (document.getElementById('filter-start')) document.getElementById('filter-start').value = startDate;
     if (document.getElementById('filter-end')) document.getElementById('filter-end').value = "";
-    
+
     if (document.getElementById('don_filter_start')) document.getElementById('don_filter_start').value = "";
     if (document.getElementById('don_filter_end')) document.getElementById('don_filter_end').value = "";
 
-    // Mở ngay SmartCase Hub làm trung tâm điều phối tác nghiệp đầu tiên
-    window.appNavigate('view-hub'); 
-
-    // 1. Nạp Sổ thụ lý án ngầm
+    window.appNavigate('view-list');
     window.loadCaseList(true);
 
-    // 2. Nạp Lịch công tác & đồng bộ sang Hub
     google.script.run
       .withSuccessHandler(function(events) {
         window.G_LichTrinh = events || [];
-        if (window.G_An && window.G_An.length > 0) {
-          window.runFilterEngine();
-        }
-        if (typeof window.loadHubData === 'function') {
-          window.loadHubData();
-        }
+        if (window.G_An && window.G_An.length > 0) window.runFilterEngine();
       })
       .withFailureHandler(function(err) {
         console.warn("Lỗi tải lịch trình:", err);
       })
       .api_LayLichTrinhCongTac();
 
-    // 3. Nạp Sổ nhận đơn & đồng bộ sang Hub
     google.script.run
       .withSuccessHandler(function(data) {
         if (!data || data.error) return;
@@ -2355,16 +2122,13 @@ window.onload = function() {
         if (viewDon && viewDon.style.display === 'block' && typeof window.runFilterDonEngine === 'function') {
           window.runFilterDonEngine();
         }
-        if (typeof window.loadHubData === 'function') {
-          window.loadHubData();
-        }
       })
       .withFailureHandler(function(err) {
         console.warn("Lỗi tải sổ đơn:", err);
       })
       .api_LayDanhSachDon();
 
-  } catch(e) {
+  } catch (e) {
     AppUI.alert("Lỗi khởi tạo", e.message);
     hideSplashScreen();
   }

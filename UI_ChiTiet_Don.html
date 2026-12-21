@@ -1,257 +1,476 @@
 <!--
   =========================================================================
-  HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - CHI TIẾT ĐƠN KHỞI KIỆN (TIỀN TỐ TỤNG)
-  TỆP: UI_ChiTiet_Don.html - GIAO DIỆN PHẲNG, TÍNH ÁN PHÍ & TRẠM TRỘN VĂN BẢN
-  -------------------------------------------------------------------------
-  - ĐÃ CẬP NHẬT THEO CÁC CHUYÊN ĐỀ (CHUẨN HÓA 28/10/2026):
-    + Gắn nút "Quét đơn (OCR)" chụp ảnh/scan đơn tự động bóc tách vào hồ sơ.
-    + Bổ sung ô nhập {Người nhận}, {Địa chỉ người nhận} cho Công văn mở.
-    + Bảo toàn 100% cấu trúc và định dạng hiện hữu.
+  HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
+  TỆP: UI_ChiTiet_Don.html — Chi tiết đơn (Đơn sắc · Đối diện NKK | NBK · 1px)
   =========================================================================
 -->
 
 <style>
-  /* =========================================================================
-     1. HỆ THỐNG GIAO DIỆN CHỦ ĐẠO CHI TIẾT ĐƠN (TACTILE & ELEGANT)
-     ========================================================================= */
-  .don-det-container {
-    color: #0f172a;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  .don-det-card {
+  .dd-sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--header-height) - 16px);
     background: #ffffff;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
     overflow: hidden;
   }
 
-  /* Nút bấm thanh công cụ chuẩn Sleek Tool */
-  .btn-action-tool {
-    border-radius: 7px !important;
-    font-weight: 700 !important;
-    font-size: 11.5px !important;
-    height: 32px !important;
-    padding: 0 0.8rem !important;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: all 0.15s ease;
-    border: 1px solid transparent;
-    white-space: nowrap;
-    text-decoration: none;
-  }
-  .btn-action-primary {
-    background-color: #2563eb !important;
-    color: #ffffff !important;
-    border-color: #2563eb !important;
-    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
-  }
-  .btn-action-primary:hover { 
-    background-color: #1d4ed8 !important; 
-    transform: translateY(-1px);
-  }
-  .btn-action-tonal {
-    background-color: #eff6ff !important;
-    color: #1d4ed8 !important;
-    border-color: #bfdbfe !important;
-  }
-  .btn-action-tonal:hover { 
-    background-color: #dbeafe !important; 
-    transform: translateY(-1px);
-  }
-  .btn-action-success {
-    background-color: #f0fdf4 !important;
-    color: #15803d !important;
-    border-color: #bbf7d0 !important;
-  }
-  .btn-action-success:hover {
-    background-color: #dcfce7 !important;
-    transform: translateY(-1px);
-  }
-  .btn-action-outline {
-    background-color: #ffffff !important;
-    color: #334155 !important;
-    border-color: #cbd5e1 !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-  }
-  .btn-action-outline:hover { 
-    background-color: #f8fafc !important; 
-    color: #0f172a !important; 
-    border-color: #94a3b8 !important;
-    transform: translateY(-1px);
-  }
-  .btn-action-danger {
-    background-color: #ffffff !important;
-    color: #dc2626 !important;
-    border-color: #fecaca !important;
-  }
-  .btn-action-danger:hover { 
-    background-color: #fef2f2 !important; 
-    border-color: #f87171 !important;
-    transform: translateY(-1px);
-  }
-
-  /* Thanh Pill Search Tra cứu nhanh số đơn */
-  .don-quick-search-pill {
-    height: 32px;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px !important;
-    transition: all 0.15s ease;
-    overflow: hidden;
-    width: 220px;
-  }
-  .don-quick-search-pill:focus-within {
-    background: #ffffff;
-    border-color: #2563eb !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-  }
-  .don-quick-search-pill input {
-    background: transparent !important;
-    font-size: 12px;
-    font-weight: 600;
-    color: #0f172a;
-  }
-  .don-quick-search-pill input::placeholder {
-    color: #94a3b8;
-    font-weight: 400;
-  }
-
-  /* Nhãn và Ô nhập liệu xúc giác */
-  .don-field-label {
-    font-size: 10px;
-    font-weight: 800;
-    color: #475569;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    display: block;
-    margin-bottom: 3px;
-  }
-
-  .don-field-control {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #0f172a;
-    background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 0.35rem 0.65rem;
-    height: 32px;
-    transition: all 0.15s ease;
-  }
-  .don-field-control:focus {
-    background-color: #ffffff;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    outline: none;
-  }
-
-  /* Tiêu đề Phân vùng Đương sự */
-  .don-party-header-bar {
-    padding: 8px 12px;
-    background-color: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+  /* 1. THANH ĐẦU TRANG CỐ ĐỊNH */
+  .dd-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #ffffff;
+    flex-wrap: wrap;
   }
-  .don-party-title-text {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
+  .dd-top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .dd-top-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--line);
+  }
+  .dd-summary-so {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .dd-summary-meta {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    line-height: 1.25;
+  }
+  .dd-top-right {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
-  /* Ghi chú phẳng ấm áp */
-  .keep-note-card-don {
+  /* 2. DẢI 1: THÔNG TIN CHUNG & PHÂN LOẠI */
+  .dd-band {
+    border-bottom: 1px solid var(--line);
+  }
+  .dd-band-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: var(--surface-subtle);
+  }
+  .dd-band-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dd-band-body {
+    padding: 12px 16px;
+  }
+
+  /* Nhãn phân biệt ĐẶC / RỖNG đơn sắc (NKK vs NBK vs NLQ) */
+  .dd-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+  .dd-tag-solid {
+    background: var(--cta-dark);
+    color: #ffffff;
+    border: 1px solid var(--cta-dark);
+  }
+  .dd-tag-outline {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-top: 3px solid #f59e0b;
-    border-radius: 8px;
-    padding: 10px 12px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    color: var(--ink-primary);
+    border: 1px solid var(--line-strong);
+  }
+  .dd-tag-subtle {
+    background: var(--surface-hover);
+    color: var(--ink-secondary);
+    border: 1px solid transparent;
+  }
+
+  /* 3. DẢI 2: HAI BÊN ĐỐI DIỆN NHAU (50% | 50%) */
+  .dd-parties-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+  }
+  .dd-party-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dd-party-col:first-child {
+    border-right: 1px solid var(--line);
+  }
+  .dd-party-body {
+    padding: 12px 16px;
+    flex: 1;
+    background: #ffffff;
+  }
+
+  /* Khối đương sự do JS_NghiepVu_Don.html tạo ra -> phẳng & đơn sắc */
+  .dd-sheet .don-party-group {
+    border: none !important;
+    border-bottom: 1px solid var(--line-subtle) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 0 12px 0 !important;
+    margin-bottom: 12px !important;
+  }
+  .dd-sheet .don-party-group:last-child {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .dd-sheet .don-party-group .small-label {
+    color: var(--ink-secondary) !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    text-transform: none !important;
+  }
+  .dd-sheet .don-party-group .form-control,
+  .dd-sheet .don-party-group .form-select {
+    background: #ffffff !important;
+    border-color: var(--line) !important;
+  }
+  /* Đổi nút SMS xanh lá chói sang nút trung tính mảnh */
+  .dd-sheet .don-party-group .input-group > button {
+    background: var(--surface-subtle) !important;
+    border-color: var(--line) !important;
+    color: var(--ink-body) !important;
+  }
+  .dd-sheet .don-party-group .input-group > button:hover {
+    background: var(--surface-hover) !important;
+    color: var(--ink-primary) !important;
+  }
+
+  /* Thanh gập/mở Người liên quan toàn chiều ngang */
+  .dd-nlq-bar {
+    width: 100%;
+    padding: 8px 16px;
+    border: none !important;
+    border-radius: 0 !important;
+    height: auto !important;
+    min-height: 36px !important;
+    background: var(--surface-subtle) !important;
+    color: var(--ink-body) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dd-nlq-bar:hover {
+    background: var(--surface-hover) !important;
+    color: var(--ink-primary) !important;
+  }
+  #nlq-section {
+    border-top: 1px solid var(--line-subtle);
+    padding: 12px 16px;
+    background: #ffffff;
+  }
+
+  /* 4. DẢI 3: ÁN PHÍ & GHI CHÚ (TRÁI) | VĂN BẢN XỬ LÝ ĐƠN (PHẢI) */
+  .dd-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(290px, 0.95fr) minmax(0, 1.55fr);
+    flex: 1;
+    min-height: 0;
+  }
+  .dd-bottom-left {
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dd-bottom-left > .dd-sub-pane {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dd-bottom-left > .dd-sub-pane:last-child {
+    border-bottom: none;
+    flex: 1;
+  }
+  .dd-sub-pane.note-filled {
+    background: #fafbfc;
+  }
+
+  .dd-fee-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .dd-fee-cell {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+    background: var(--surface-subtle);
+  }
+  .dd-fee-cell.is-main {
+    background: #ffffff;
+    border-color: var(--line-strong);
+  }
+  .dd-fee-num {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--ink-primary) !important;
+    font-variant-numeric: tabular-nums;
+    width: 100%;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .dd-fee-words {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+
+  .dd-bottom-right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dd-docs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    flex: 1;
+    padding: 12px 16px 16px;
+    gap: 16px;
+  }
+
+  #don_template_list {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: #ffffff;
+    overflow-y: auto;
+    padding: 2px 10px;
+    height: 185px;
+  }
+  #don_template_list .form-check {
+    padding: 6px 0 !important;
+    border-bottom: 1px solid var(--line-subtle) !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 0 !important;
+    margin-bottom: 0;
+  }
+  #don_template_list .form-check:last-child { border-bottom: none !important; }
+  #don_template_list .form-check-input {
+    float: none !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+  }
+  #don_template_list .form-check-label {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--ink-primary) !important;
+    line-height: 1.35;
+  }
+
+  /* Nút Xuất văn bản: xanh pháp lý duy nhất ở vùng xuất hồ sơ */
+  #dd_btn_export {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+  }
+  #dd_btn_export:hover {
+    background-color: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+  }
+
+  /* Ô ngày chuẩn Việt Nam dd/MM/yyyy */
+  .dd-vn-date {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--h-control);
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: #ffffff;
+    cursor: pointer;
+  }
+  .dd-vn-date:hover { border-color: var(--line-strong); }
+  .dd-vn-date.is-readonly { background: #f3f5f8; cursor: default; }
+  .dd-vn-date-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dd-vn-date-label.is-empty { color: var(--ink-muted); font-weight: 400; }
+  .dd-vn-date-native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Responsive: giữ 2 cột trên mọi màn hình >= 992px */
+  @media (max-width: 991.98px) {
+    .dd-parties-split,
+    .dd-bottom-grid,
+    .dd-docs-grid {
+      grid-template-columns: 1fr;
+    }
+    .dd-party-col:first-child,
+    .dd-bottom-left {
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 575.98px) {
+    .dd-fee-grid { grid-template-columns: 1fr; }
   }
 </style>
 
-<div class="animate-fadeIn p-2 p-md-3 don-det-container">
-  
-  <!-- 1. THANH ĐIỀU HƯỚNG & CÔNG CỤ TÁC NGHIỆP TRÊN CÙNG -->
-  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-    <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-action-outline btn-action-tool" onclick="appNavigate('view-danh-sach-don')">
-        <i class="fas fa-arrow-left text-primary"></i> Sổ Đơn
+<div class="dd-sheet animate-fadeIn">
+
+  <!-- THANH ĐẦU TRANG -->
+  <div class="dd-topbar">
+    <div class="dd-top-left">
+      <button type="button" class="btn-ui" onclick="appNavigate('view-danh-sach-don')">
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        Sổ nhận đơn
       </button>
-      
-      <div class="fw-bold text-dark border-start ps-3 text-uppercase d-none d-sm-block" id="don_header_title" style="font-size: 13px; letter-spacing: 0.3px;">
-        CHI TIẾT HỒ SƠ ĐƠN
+
+      <div class="dd-top-divider"></div>
+
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="dd-summary-so tabular-nums" id="dd_summary_so">Tiếp nhận đơn</span>
+          <span id="don_header_title" class="d-none">Chi tiết đơn</span>
+          <input type="hidden" id="don_id">
+          <span class="micro-flag micro-flag-info d-none" id="dd_deadline_badge"></span>
+          <span id="don_autosave_indicator" style="font-size: 12px; font-weight: 500; color: var(--ink-secondary);"></span>
+        </div>
+        <div class="dd-summary-meta tabular-nums">
+          Ngày nhận: <b class="text-dark" id="dd_summary_date">--/--/----</b>
+        </div>
       </div>
-      <input type="hidden" id="don_id">
     </div>
-    
-    <div class="d-flex gap-1 align-items-center flex-wrap">
-      <!-- Chỉ báo lưu ngầm -->
-      <span id="don_autosave_indicator" class="small fw-bold text-success me-1" style="font-size: 11px;"></span>
-      
-      <!-- Ô TRA CỨU NHANH BẰNG SỐ ĐƠN (PILL SEARCH) -->
-      <div class="input-group don-quick-search-pill d-none d-md-inline-flex">
-        <span class="input-group-text bg-transparent border-0 ps-2.5 pe-1 text-muted" style="font-size: 11px;">
-          <i class="fas fa-search text-slate-400"></i>
-        </span>
-        <input type="text" id="don_quick_search_no" class="form-control border-0 ps-1" placeholder="Tìm số đơn..." onkeyup="window.debounceQuickLoadDon(event)" autocomplete="off">
-        <button class="btn btn-transparent border-0 pe-2 text-muted" type="button" onclick="window.quickLoadDonByNo()" title="Tìm kiếm">
-          <i class="fas fa-arrow-right text-primary" style="font-size: 11px;"></i>
+
+    <div class="dd-top-right">
+      <button type="button" class="btn-ui" onclick="window.chuyenDonSangThuLy(document.getElementById('don_id').value)" title="Chuyển toàn bộ thông tin sang biểu mẫu thụ lý vụ việc">
+        Chuyển thụ lý
+      </button>
+
+      <button type="button" class="btn-ui btn-ui-primary" onclick="window.luuThongTinDon(false)">
+        Lưu đơn
+      </button>
+
+      <div class="dropdown">
+        <button type="button" class="btn-ui btn-ui-icon" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác khác">
+          <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
         </button>
+        <div class="dropdown-menu dropdown-menu-end" style="min-width: 230px; padding: 6px;">
+          <div class="px-1 pb-2 mb-1 border-bottom" style="border-color: var(--line-subtle) !important;">
+            <label class="small-label mb-1">Mở số đơn khác</label>
+            <div class="input-group">
+              <input type="text" id="don_quick_search_no" class="form-control" placeholder="Nhập số đơn..." onkeyup="window.debounceQuickLoadDon(event)" autocomplete="off">
+              <button type="button" class="btn btn-ui" onclick="window.quickLoadDonByNo()">Mở</button>
+            </div>
+          </div>
+          <button type="button" class="dropdown-item" onclick="window.toggleCopilotChat ? window.toggleCopilotChat() : null">Phân tích hồ sơ</button>
+          <button type="button" class="dropdown-item" onclick="window.openDonFolder()">Thư mục hồ sơ</button>
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-item text-danger" onclick="window.xoaDonHienTai()">Xóa đơn</button>
+        </div>
       </div>
-
-      <!-- NÚT QUÉT ĐƠN BẰNG OCR (MỤC 2 YÊU CẦU 28/10/2026) -->
-      <button class="btn btn-action-tonal btn-action-tool" onclick="document.getElementById('input_ocr_don').click()" title="Chụp ảnh đơn khởi kiện hoặc nạp file PDF/Word để tự động bóc tách thông tin">
-        <i class="fas fa-wand-magic-sparkles text-primary"></i> Quét đơn (OCR)
-      </button>
-      <input type="file" id="input_ocr_don" class="d-none" accept=".pdf,.doc,.docx,image/*" onchange="window.handleScanPetitionOCR(this)">
-      
-      <!-- Nút Chuyển thụ lý thành Án -->
-      <button class="btn btn-action-tonal btn-action-tool" onclick="window.chuyenDonSangThuLy(document.getElementById('don_id').value)" title="Chuyển đơn này sang Thụ lý vụ án chính thức">
-        <i class="fas fa-arrow-right-to-bracket text-primary"></i> Chuyển thụ lý
-      </button>
-
-      <!-- Nút Xóa đơn -->
-      <button class="btn btn-action-danger btn-action-tool" onclick="window.xoaDonHienTai()" title="Xóa hồ sơ đơn này">
-        <i class="fas fa-trash-alt"></i> Xóa
-      </button>
-      
-      <!-- Nút Lưu đơn -->
-      <button class="btn btn-action-primary btn-action-tool shadow-sm px-3" onclick="window.luuThongTinDon(false)" title="Lưu thông tin đơn">
-        <i class="fas fa-save"></i> Lưu đơn
-      </button>
     </div>
   </div>
 
-  <!-- 2. KHỐI THÔNG TIN HÀNH CHÍNH CỦA ĐƠN -->
-  <div class="don-det-card mb-2">
-    <div class="p-2.5 p-md-3">
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-2 align-items-end">
-        <div class="col">
-          <label class="don-field-label">Số đơn tiếp nhận *</label>
-          <input type="text" id="don_soDon" class="form-control don-field-control fw-bold text-primary" style="font-size: 13px;" autocomplete="off">
+  <!-- 1. THÔNG TIN CHUNG & PHÂN LOẠI -->
+  <div class="dd-band">
+    <div class="dd-band-head">
+      <h6 class="dd-band-title">1. Thông tin chung và phân loại</h6>
+    </div>
+    <div class="dd-band-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+          <label class="small-label" for="don_soDon">Số đơn *</label>
+          <input type="text" id="don_soDon" class="form-control fw-semibold tabular-nums" autocomplete="off">
         </div>
-        <div class="col">
-          <label class="don-field-label">Ngày nhận đơn *</label>
-          <input type="date" id="don_ngayNhan" class="form-control don-field-control fw-bold text-dark">
+
+        <div class="col-6 col-md-2">
+          <label class="small-label" for="don_ngayNhan">Ngày nhận đơn *</label>
+          <div class="dd-vn-date" id="don_ngayNhan_wrap" onclick="window.openDonDetailDatePicker('don_ngayNhan')">
+            <span class="dd-vn-date-label is-empty" id="don_ngayNhan_vn">dd/mm/yyyy</span>
+            <svg class="svg-ico svg-ico-xs" style="color: var(--ink-muted); pointer-events: none;" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <input type="date" id="don_ngayNhan" class="dd-vn-date-native">
+          </div>
         </div>
-        <div class="col">
-          <label class="don-field-label">Thẩm phán phân công</label>
-          <input type="text" id="don_thamPhan" class="form-control don-field-control fw-bold text-dark" placeholder="Chưa phân công" autocomplete="off">
+
+        <div class="col-12 col-md-3">
+          <label class="small-label" for="don_loaiAn">Phân loại vụ việc *</label>
+          <select id="don_loaiAn" class="form-select" onchange="window.calculateDonFee()">
+            <option value="2. Dân sự">2. Dân sự</option>
+            <option value="3. Hôn nhân">3. Hôn nhân và gia đình</option>
+            <option value="4. Kinh doanh">4. Kinh doanh thương mại</option>
+            <option value="5. Lao động">5. Lao động</option>
+            <option value="6. Hành chính">6. Hành chính</option>
+            <option value="1. Hình sự">1. Hình sự (Tố giác)</option>
+            <option value="7. Việc dân sự">7. Việc dân sự</option>
+            <option value="8. Hòa giải đối thoại">8. Hòa giải, đối thoại</option>
+          </select>
         </div>
-        <div class="col">
-          <label class="don-field-label">Trạng thái xử lý</label>
-          <select id="don_trangThai_display" class="form-select don-field-control fw-bold text-primary">
+
+        <div class="col-12 col-md-5">
+          <label class="small-label" for="don_quanHe">Quan hệ tranh chấp / Nội dung yêu cầu *</label>
+          <input type="text" id="don_quanHe" class="form-control fw-medium" placeholder="Nhập quan hệ tranh chấp hoặc nội dung yêu cầu..." autocomplete="off">
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="small-label" for="don_thamPhan">Thẩm phán được phân công</label>
+          <input type="text" id="don_thamPhan" class="form-control" placeholder="Chưa phân công" autocomplete="off">
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label class="small-label" for="don_trangThai_display">Trạng thái xử lý</label>
+          <select id="don_trangThai_display" class="form-select fw-medium">
             <option value="Chưa xử lý">Chưa xử lý</option>
             <option value="Đang xem xét">Đang xem xét</option>
             <option value="Báo xử lý đơn">Báo xử lý đơn</option>
@@ -259,206 +478,173 @@
             <option value="Chuyển hòa giải đối thoại">Chuyển hòa giải đối thoại</option>
             <option value="Yêu cầu sửa đổi, bổ sung">Yêu cầu sửa đổi, bổ sung</option>
             <option value="Đã hẹn làm việc">Đã hẹn làm việc</option>
-            <option value="SMS - Hướng dẫn">SMS - Hướng dẫn</option>
+            <option value="SMS - Hướng dẫn">Đã gửi tin nhắn hướng dẫn</option>
             <option value="Trả lại đơn">Trả lại đơn</option>
             <option value="Chuyển đơn">Chuyển đơn</option>
-            <option value="Đã thụ lý">Đã thụ lý thành án</option>
+            <option value="Đã thụ lý">Đã thụ lý</option>
             <option value="Đã xử lý xong">Đã xử lý xong</option>
-            <option value="Đã xử lý xong + SMS">Đã xử lý xong + SMS</option>
+            <option value="Đã xử lý xong + SMS">Đã xử lý xong và đã nhắn tin</option>
           </select>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. KHỐI ĐƯƠNG SỰ THEO ĐƠN (TIỀN TỐ TỤNG) -->
-  <div class="row g-2 mb-2">
-    <!-- BÊN KHỞI KIỆN / YÊU CẦU -->
-    <div class="col-md-6">
-      <div class="don-det-card h-100 mb-0">
-        <div class="don-party-header-bar">
-          <span class="don-party-title-text text-primary">
-            <i class="fas fa-user-plus"></i> BÊN KHỞI KIỆN / YÊU CẦU
-          </span>
-        </div>
-        <div class="p-2 p-md-3" id="don-party-list-nkk"></div>
+  <!-- 2. HAI BÊN ĐỐI DIỆN NHAU (TRÁI: ĐẶC | PHẢI: RỖNG) -->
+  <div class="dd-parties-split">
+    <div class="dd-party-col">
+      <div class="dd-band-head">
+        <h6 class="dd-band-title">
+          <span class="dd-tag dd-tag-solid">NKK</span>
+          Người khởi kiện / người yêu cầu
+        </h6>
+        <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addPartyGroupV76('NKK')">
+          + Thêm
+        </button>
       </div>
+      <div class="dd-party-body" id="don-party-list-nkk"></div>
     </div>
-    
-    <!-- BÊN BỊ KIỆN / BỊ YÊU CẦU -->
-    <div class="col-md-6">
-      <div class="don-det-card h-100 mb-0">
-        <div class="don-party-header-bar">
-          <span class="don-party-title-text text-danger">
-            <i class="fas fa-user-minus"></i> BÊN BỊ KIỆN / BỊ YÊU CẦU
-          </span>
-        </div>
-        <div class="p-2 p-md-3" id="don-party-list-nbk"></div>
+
+    <div class="dd-party-col">
+      <div class="dd-band-head">
+        <h6 class="dd-band-title">
+          <span class="dd-tag dd-tag-outline">NBK</span>
+          Người bị kiện / người bị yêu cầu
+        </h6>
+        <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addPartyGroupV76('NBK')">
+          + Thêm
+        </button>
       </div>
+      <div class="dd-party-body" id="don-party-list-nbk"></div>
     </div>
   </div>
-  
-  <!-- NÚT MỞ RỘNG NGƯỜI CÓ QUYỀN LỢI NGHĨA VỤ LIÊN QUAN -->
-  <div class="text-center mb-2">
-    <button class="btn btn-action-outline btn-action-tool shadow-sm text-secondary" onclick="window.toggleNLQSection()" id="btn-toggle-nlq" style="border-radius: 20px !important;">
-      <i class="fas fa-users text-warning me-1"></i> Hiển thị Người có quyền lợi, nghĩa vụ liên quan
+
+  <!-- NGƯỜI CÓ QUYỀN LỢI, NGHĨA VỤ LIÊN QUAN -->
+  <div class="dd-band">
+    <button type="button" class="dd-nlq-bar" onclick="window.toggleNLQSection()" id="btn-toggle-nlq">
+      <span class="d-inline-flex align-items-center gap-2">
+        <span class="dd-tag dd-tag-subtle">NLQ</span>
+        <span>Người có quyền lợi, nghĩa vụ liên quan (<span id="dd_nlq_count">0</span>)</span>
+      </span>
+      <span style="font-size: 11px; color: var(--ink-muted); font-weight: 500;">Mở rộng / Thu gọn</span>
     </button>
-  </div>
-  
-  <div id="nlq-section" style="display: none;" class="mb-2">
-    <div class="don-det-card">
-      <div class="don-party-header-bar">
-        <span class="don-party-title-text text-warning-emphasis">
-          <i class="fas fa-users"></i> NGƯỜI CÓ QUYỀN LỢI, NGHĨA VỤ LIÊN QUAN
-        </span>
+
+    <div id="nlq-section" style="display: none;">
+      <div class="d-flex justify-content-end mb-2">
+        <button type="button" class="btn-ui" style="height: 26px !important; min-height: 26px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addPartyGroupV76('NLQ')">
+          + Thêm người liên quan
+        </button>
       </div>
-      <div class="p-3 row g-2" id="don-party-list-nlq"></div>
+      <div class="row g-3" id="don-party-list-nlq"></div>
     </div>
   </div>
 
-  <!-- 4. KHỐI QUAN HỆ TRANH CHẤP & PHÂN LOẠI -->
-  <div class="don-det-card mb-2">
-    <div class="p-2.5 p-md-3">
-      <div class="row g-2">
-        <div class="col-md-4">
-          <label class="don-field-label">Phân loại án / việc *</label>
-          <select id="don_loaiAn" class="form-select don-field-control fw-bold text-dark" onchange="window.calculateDonFee()">
-            <option value="2. Dân sự">2. Dân sự</option>
-            <option value="3. Hôn nhân">3. Hôn nhân & Gia đình</option>
-            <option value="4. Kinh doanh">4. Kinh doanh Thương mại</option>
-            <option value="5. Lao động">5. Lao động</option>
-            <option value="6. Hành chính">6. Hành chính</option>
-            <option value="1. Hình sự">1. Hình sự (Tố giác)</option>
-            <option value="7. Việc dân sự">7. Việc dân sự</option>
-            <option value="8. Hòa giải đối thoại">8. Hòa giải đối thoại</option>
-          </select>
-        </div>
-        <div class="col-md-8">
-          <label class="don-field-label">Quan hệ tranh chấp / Nội dung yêu cầu *</label>
-          <input type="text" id="don_quanHe" class="form-control don-field-control fw-bold" placeholder="Nhập quan hệ tranh chấp hoặc nội dung yêu cầu cụ thể..." autocomplete="off">
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- 3. ÁN PHÍ & GHI CHÚ | 4. VĂN BẢN XỬ LÝ ĐƠN -->
+  <div class="dd-bottom-grid">
 
-  <!-- 5. KHỐI TÍNH ÁN PHÍ, GHI CHÚ & SOẠN THẢO VĂN BẢN -->
-  <div class="row g-2">
-    
-    <!-- Cột trái: Án phí + Ghi chú -->
-    <div class="col-lg-5 d-flex flex-column gap-2">
-      
-      <!-- Bộ tính án phí theo NQ 326 -->
-      <div class="don-det-card">
-        <div class="don-party-header-bar">
-          <span class="don-party-title-text text-success">
-            <i class="fas fa-calculator"></i> TÍNH ÁN PHÍ & TẠM ỨNG (NQ 326)
-          </span>
-        </div>
-        <div class="p-2.5 p-md-3">
-          <div class="mb-2">
-            <label class="don-field-label">Giá trị tranh chấp (VNĐ)</label>
-            <input type="text" id="don_giaTri" class="form-control don-field-control fw-bold text-success" placeholder="Để trống nếu không có giá ngạch" oninput="window.formatCurrency(this); window.calculateDonFee()" autocomplete="off">
-          </div>
-          <div class="row g-2">
-            <div class="col-6">
-              <label class="don-field-label">Án phí dự tính</label>
-              <input type="text" id="don_res_anPhi" class="form-control don-field-control bg-light fw-bold" readonly value="0">
-              <div id="don_res_anPhi_chu" class="small text-muted fst-italic mt-1" style="font-size: 10px;">(Không đồng)</div>
-            </div>
-            <div class="col-6">
-              <label class="don-field-label text-danger">Tạm ứng án phí</label>
-              <input type="text" id="don_res_tamUng" class="form-control don-field-control bg-light fw-bold text-danger" readonly value="0">
-              <div id="don_res_tamUng_chu" class="small text-muted fst-italic mt-1" style="font-size: 10px;">(Không đồng)</div>
-              <input type="hidden" id="don_tamUngValue" value="0">
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- CỘT TRÁI: ÁN PHÍ + GHI CHÚ -->
+    <div class="dd-bottom-left">
+      <div class="dd-sub-pane">
+        <h6 class="dd-band-title mb-2">3. Án phí và tạm ứng (NQ 326)</h6>
 
-      <!-- Vùng Ghi chú hồ sơ (Keep Note phẳng) -->
-      <div class="keep-note-card-don flex-grow-1 d-flex flex-column" id="don_ghiChu_card">
-        <div class="fw-bold border-bottom pb-1 text-dark mb-1 d-flex align-items-center justify-content-between" style="font-size: 11px; border-color: #f1f5f9 !important;">
-          <span><i class="far fa-note-sticky text-warning me-1"></i> LƯU Ý / GHI CHÚ NHANH</span>
-          <span class="text-muted fst-italic" style="font-size: 9.5px;">Tự lưu khi rời chuột</span>
-        </div>
-        <textarea id="don_ghiChu" class="form-control border-0 bg-transparent shadow-none px-0 fw-semibold text-dark flex-grow-1" style="font-size: 12px; line-height: 1.5; resize: none; min-height: 60px;" placeholder="Gõ ghi chú quan trọng cần xử lý cho đơn..." onblur="window.saveQuickNoteDon()"></textarea>
-      </div>
+        <label class="small-label" for="don_giaTri">Giá trị tranh chấp (VNĐ)</label>
+        <input type="text" id="don_giaTri" class="form-control fw-semibold tabular-nums" placeholder="Để trống nếu không có giá ngạch" oninput="window.formatCurrency(this); window.calculateDonFee()" autocomplete="off">
 
-    </div>
-
-    <!-- Cột phải: Soạn thảo văn bản xử lý đơn -->
-    <div class="col-lg-7">
-      <div class="don-det-card h-100 d-flex flex-column">
-        <div class="don-party-header-bar">
-          <span class="don-party-title-text text-primary">
-            <i class="fas fa-file-signature"></i> TRẠM SOẠN THẢO VĂN BẢN XỬ LÝ ĐƠN
-          </span>
-        </div>
-        <div class="p-2.5 p-md-3 flex-grow-1 d-flex flex-column">
-          <div class="row g-2 flex-grow-1">
-            
-            <!-- Trạm 1: Biểu mẫu đính kèm -->
-            <div class="col-md-6 border-end pe-md-2 d-flex flex-column">
-              <label class="don-field-label text-dark mb-1">1. CHỌN BIỂU MẪU ĐƠN</label>
-              <div id="don_template_list" class="border rounded bg-slate-50 overflow-auto p-1.5 mb-2 flex-grow-1" style="min-height: 160px; max-height: 220px; background: #f8fafc;">
-                <div class="p-4 text-center text-muted small">
-                  <div class="spinner-border spinner-border-sm me-2 text-primary"></div> Đang nạp danh mục biểu mẫu...
-                </div>
-              </div>
-              <button class="btn btn-action-outline w-100 justify-content-center" onclick="window.openDonTemplateFolder()" style="font-size: 11px; height: 28px;">
-                <i class="fas fa-folder-open text-warning me-1"></i> Mở kho mẫu Drive
+        <div class="dd-fee-grid">
+          <div class="dd-fee-cell">
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="small-label mb-0">Án phí dự tính</span>
+              <button type="button" class="btn-row-act" style="opacity: 1;" onclick="window.copyDonFeeValue('don_res_anPhi', 'don_res_anPhi_chu')" title="Sao chép">
+                <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               </button>
             </div>
-            
-            <!-- Trạm 2: Thông số xuất văn bản -->
-            <div class="col-md-6 ps-md-2 d-flex flex-column justify-content-between">
-              <div>
-                <label class="don-field-label text-dark mb-1">2. THÔNG SỐ XUẤT VĂN BẢN</label>
-                
-                <div class="mb-2">
-                  <label class="small text-muted mb-1 fw-bold" style="font-size: 10px;">Ngày ban hành Thông báo / Quyết định</label>
-                  <input type="date" id="don_process_ngayBanHanh" class="form-control don-field-control fw-bold">
-                </div>
-                
-                <div class="mb-2">
-                  <label class="small text-muted mb-1 fw-bold" style="font-size: 10px;">Lịch hẹn làm việc / Triệu tập</label>
-                  <div class="d-flex gap-1">
-                    <input type="time" id="don_process_time" class="form-control don-field-control fw-bold text-dark" value="08:00" style="width: 45%;">
-                    <input type="date" id="don_process_date" class="form-control don-field-control fw-bold text-dark" style="width: 55%;">
-                  </div>
-                </div>
+            <input type="text" id="don_res_anPhi" class="dd-fee-num" readonly value="0">
+            <div id="don_res_anPhi_chu" class="dd-fee-words">(Không đồng)</div>
+          </div>
 
-                <!-- BỔ SUNG CƠ QUAN / NGƯỜI NHẬN CHO CÔNG VĂN MỞ (CHUYÊN ĐỀ 1 & 2) -->
-                <div class="mb-2" id="don_process_nguoinhan_box">
-                  <label class="small text-muted mb-1 fw-bold" style="font-size: 10px;">Cơ quan / Người nhận {Người nhận} (Nếu là Công văn)</label>
-                  <input type="text" id="don_process_nguoiNhan" class="form-control don-field-control fw-bold" placeholder="VD: UBND huyện Đơn Dương..." list="dl_diadiem_lamviec" autocomplete="off">
-                </div>
+          <div class="dd-fee-cell is-main">
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="small-label mb-0" style="color: var(--ink-primary);">Tạm ứng án phí</span>
+              <button type="button" class="btn-row-act" style="opacity: 1;" onclick="window.copyDonFeeValue('don_res_tamUng', 'don_res_tamUng_chu')" title="Sao chép">
+                <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              </button>
+            </div>
+            <input type="text" id="don_res_tamUng" class="dd-fee-num" readonly value="0">
+            <div id="don_res_tamUng_chu" class="dd-fee-words">(Không đồng)</div>
+            <input type="hidden" id="don_tamUngValue" value="0">
+          </div>
+        </div>
+      </div>
 
-                <div class="mb-2" id="don_process_diachinhan_box">
-                  <label class="small text-muted mb-1 fw-bold" style="font-size: 10px;">Địa chỉ cơ quan nhận {Địa chỉ người nhận}</label>
-                  <input type="text" id="don_process_diaChiNhan" class="form-control don-field-control" placeholder="Trụ sở cơ quan nhận..." autocomplete="off">
-                </div>
+      <div class="dd-sub-pane" id="don_ghiChu_card">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <h6 class="dd-band-title">Ghi chú xem xét đơn</h6>
+          <span style="font-size: 11px; color: var(--ink-muted);">Tự động lưu</span>
+        </div>
+        <textarea id="don_ghiChu" class="form-control border-0 bg-transparent shadow-none px-0 py-1" style="min-height: 76px; resize: vertical;" placeholder="Ghi nội dung cần lưu ý..." onblur="window.saveQuickNoteDon()"></textarea>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: VĂN BẢN XỬ LÝ ĐƠN -->
+    <div class="dd-bottom-right">
+      <div class="dd-band-head">
+        <h6 class="dd-band-title">4. Văn bản xử lý đơn</h6>
+        <button type="button" class="btn-link" style="font-size: 12px; color: var(--accent); font-weight: 500;" onclick="window.openDonTemplateFolder()">
+          Kho biểu mẫu
+        </button>
+      </div>
+
+      <div class="dd-docs-grid">
+        <!-- Cột chọn mẫu -->
+        <div class="d-flex flex-column">
+          <input type="text" id="dd_tpl_filter" class="form-control mb-2" placeholder="Tìm nhanh biểu mẫu..." oninput="window.filterDonTemplateList(this.value)" autocomplete="off">
+          <div id="don_template_list" class="flex-grow-1">
+            <div class="p-3 text-center" style="color: var(--ink-muted); font-size: 12px;">
+              <div class="spinner-border spinner-border-sm me-2 text-dark" style="width: 14px; height: 14px; border-width: 1.5px;"></div>
+              Đang tải biểu mẫu...
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột thông số & nút xuất -->
+        <div class="d-flex flex-column justify-content-between gap-3">
+          <div class="d-flex flex-column gap-2">
+            <div>
+              <label class="small-label" for="don_process_ngayBanHanh">Ngày ban hành</label>
+              <div class="dd-vn-date" onclick="window.openDonDetailDatePicker('don_process_ngayBanHanh')">
+                <span class="dd-vn-date-label is-empty" id="don_process_ngayBanHanh_vn">dd/mm/yyyy</span>
+                <svg class="svg-ico svg-ico-xs" style="color: var(--ink-muted); pointer-events: none;" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <input type="date" id="don_process_ngayBanHanh" class="dd-vn-date-native">
               </div>
-              
-              <!-- Nút hành động xuất file -->
-              <div class="d-flex flex-column gap-1 pt-2 border-top mt-2">
-                <button class="btn btn-action-primary btn-action-tool w-100 justify-content-center shadow-sm" onclick="window.thucHienTronThuDon()">
-                  <i class="fas fa-file-word"></i> Xuất văn bản đơn
-                </button>
-                
-                <div class="d-flex gap-1">
-                  <button class="btn btn-action-success btn-action-tool w-100 justify-content-center" onclick="window.openBulkActionModal(document.getElementById('don_id').value)">
-                    <i class="fas fa-calendar-check"></i> Lịch hẹn & SMS
-                  </button>
-                  
-                  <button class="btn btn-action-outline btn-action-tool w-100 justify-content-center" onclick="window.openDonFolder()">
-                    <i class="fab fa-google-drive text-warning"></i> Mở Drive
-                  </button>
-                </div>
-              </div>
-
             </div>
 
+            <div class="row g-2">
+              <div class="col-5">
+                <label class="small-label" for="don_process_time">Giờ hẹn</label>
+                <input type="time" id="don_process_time" class="form-control tabular-nums" value="08:00">
+              </div>
+              <div class="col-7">
+                <label class="small-label" for="don_process_date">Ngày hẹn làm việc</label>
+                <div class="dd-vn-date" onclick="window.openDonDetailDatePicker('don_process_date')">
+                  <span class="dd-vn-date-label is-empty" id="don_process_date_vn">Chọn ngày</span>
+                  <input type="date" id="don_process_date" class="dd-vn-date-native">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-2 pt-2 border-top" style="border-color: var(--line-subtle) !important;">
+            <button type="button" id="dd_btn_export" class="btn btn-primary w-100" onclick="window.thucHienTronThuDon()">
+              Xuất văn bản đơn
+            </button>
+            <div class="d-flex gap-1">
+              <button type="button" class="btn-ui flex-grow-1" onclick="window.openBulkActionModal(document.getElementById('don_id').value)">
+                Lịch hẹn và tin nhắn
+              </button>
+              <button type="button" class="btn-ui flex-grow-1" onclick="window.openDonFolder()">
+                Thư mục hồ sơ
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -466,3 +652,175 @@
 
   </div>
 </div>
+
+<script>
+  window.openDonDetailDatePicker = function(inputId) {
+    var el = document.getElementById(inputId);
+    if (!el || el.readOnly) return;
+    if (typeof el.showPicker === 'function') {
+      try { el.showPicker(); } catch (e) { el.focus(); }
+    } else {
+      el.focus();
+    }
+  };
+
+  window.copyDonFeeValue = function(numId, wordsId) {
+    var num = document.getElementById(numId) ? document.getElementById(numId).value : '0';
+    var words = document.getElementById(wordsId) ? document.getElementById(wordsId).innerText : '';
+    navigator.clipboard.writeText(num + ' đồng ' + words).then(function() {
+      AppUI.showToast('Đã sao chép.', 'success');
+    }).catch(function() {
+      AppUI.showToast('Không thể sao chép.', 'info');
+    });
+  };
+
+  window.filterDonTemplateList = function(query) {
+    var q = window.removeAccents ? window.removeAccents(String(query || '').toLowerCase().trim()) : String(query || '').toLowerCase().trim();
+    document.querySelectorAll('#don_template_list .form-check').forEach(function(row) {
+      var text = window.removeAccents ? window.removeAccents((row.innerText || '').toLowerCase()) : (row.innerText || '').toLowerCase();
+      row.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+    });
+  };
+
+  (function() {
+    function calcWorkingDaysLeft(ymdStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ymdStr)) return null;
+      var p = ymdStr.split('-');
+      var start = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      var deadline = new Date(start.getTime());
+      var added = 0;
+      while (added < 8) {
+        deadline.setDate(deadline.getDate() + 1);
+        var dow = deadline.getDay();
+        if (dow !== 0 && dow !== 6) added++;
+      }
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      deadline.setHours(0, 0, 0, 0);
+      return Math.ceil((deadline.getTime() - today.getTime()) / 86400000);
+    }
+
+    function syncDonHeaderSummary() {
+      var soEl = document.getElementById('don_soDon');
+      var dateEl = document.getElementById('don_ngayNhan');
+      var stEl = document.getElementById('don_trangThai_display');
+      var sumSo = document.getElementById('dd_summary_so');
+      var sumDate = document.getElementById('dd_summary_date');
+      var badge = document.getElementById('dd_deadline_badge');
+
+      var soVal = soEl ? soEl.value.trim() : '';
+      if (sumSo) sumSo.textContent = soVal ? ('Đơn số ' + soVal) : 'Tiếp nhận đơn';
+
+      var dVal = dateEl ? String(dateEl.value || '').trim() : '';
+      if (sumDate) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dVal)) {
+          var p = dVal.split('-');
+          sumDate.textContent = p[2] + '/' + p[1] + '/' + p[0];
+        } else {
+          sumDate.textContent = '--/--/----';
+        }
+      }
+
+      if (badge) {
+        var stLow = stEl ? String(stEl.value || '').toLowerCase() : '';
+        var isDone = stLow.includes('đã thụ lý') || stLow.includes('trả lại') || stLow.includes('chuyển đơn') || stLow.includes('chuyển hòa giải') || stLow.includes('đã xử lý xong');
+        if (!dVal || !soVal) {
+          badge.classList.add('d-none');
+        } else if (isDone) {
+          badge.className = 'micro-flag micro-flag-ok';
+          badge.textContent = 'Đã có hướng xử lý';
+        } else {
+          var left = calcWorkingDaysLeft(dVal);
+          if (left === null) {
+            badge.classList.add('d-none');
+          } else if (left < 0) {
+            badge.className = 'micro-flag micro-flag-danger';
+            badge.textContent = 'Quá hạn xem xét ' + Math.abs(left) + ' ngày';
+          } else {
+            badge.className = 'micro-flag micro-flag-info';
+            badge.textContent = 'Còn ' + left + ' ngày xem xét';
+          }
+        }
+      }
+    }
+
+    function bindDetailVnDate(inputId, labelId, placeholder, wrapId) {
+      var input = document.getElementById(inputId);
+      var label = document.getElementById(labelId);
+      var wrap = wrapId ? document.getElementById(wrapId) : null;
+      if (!input || !label) return;
+
+      var valDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      function render(val) {
+        var v = String(val || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+          var p = v.split('-');
+          label.textContent = p[2] + '/' + p[1] + '/' + p[0];
+          label.classList.remove('is-empty');
+        } else {
+          label.textContent = placeholder;
+          label.classList.add('is-empty');
+        }
+        syncDonHeaderSummary();
+      }
+      try {
+        Object.defineProperty(input, 'value', {
+          get: function() { return valDesc.get.call(this); },
+          set: function(val) { valDesc.set.call(this, val); render(val); }
+        });
+      } catch (e) {}
+
+      if (wrap) {
+        var roDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'readOnly');
+        try {
+          Object.defineProperty(input, 'readOnly', {
+            get: function() { return roDesc.get.call(this); },
+            set: function(flag) {
+              roDesc.set.call(this, flag);
+              wrap.classList.toggle('is-readonly', !!flag);
+            }
+          });
+        } catch (e) {}
+      }
+
+      input.addEventListener('change', function() { render(input.value); });
+      input.addEventListener('input', function() { render(input.value); });
+      render(valDesc.get.call(input));
+    }
+
+    function bindValueHook(inputId) {
+      var el = document.getElementById(inputId);
+      if (!el) return;
+      var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+      if (desc) {
+        try {
+          Object.defineProperty(el, 'value', {
+            get: function() { return desc.get.call(this); },
+            set: function(v) { desc.set.call(this, v); syncDonHeaderSummary(); }
+          });
+        } catch (e) {}
+      }
+      el.addEventListener('input', syncDonHeaderSummary);
+      el.addEventListener('change', syncDonHeaderSummary);
+    }
+
+    bindDetailVnDate('don_ngayNhan', 'don_ngayNhan_vn', 'dd/mm/yyyy', 'don_ngayNhan_wrap');
+    bindDetailVnDate('don_process_ngayBanHanh', 'don_process_ngayBanHanh_vn', 'dd/mm/yyyy');
+    bindDetailVnDate('don_process_date', 'don_process_date_vn', 'Chọn ngày');
+    bindValueHook('don_soDon');
+    bindValueHook('don_trangThai_display');
+
+    var nlqBox = document.getElementById('don-party-list-nlq');
+    var nlqCount = document.getElementById('dd_nlq_count');
+    if (nlqBox && nlqCount) {
+      var updateNlqCount = function() {
+        nlqCount.textContent = nlqBox.querySelectorAll('.don-party-group').length;
+      };
+      new MutationObserver(updateNlqCount).observe(nlqBox, { childList: true });
+      updateNlqCount();
+    }
+
+    syncDonHeaderSummary();
+  })();
+</script>
