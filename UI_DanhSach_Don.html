@@ -1,29 +1,33 @@
 <!--
   =========================================================================
   HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
-  TỆP: UI_DanhSach_Don.html — Sổ nhận đơn (Bố cục phẳng · 1px · IBM Plex Sans)
+  TỆP: UI_DanhSach_Don.html — Sổ nhận đơn (IBM Plex Sans · Số nguyên · Nút phẳng)
   =========================================================================
 -->
 
 <style>
+  #view-danh-sach-don {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
   .don-workspace {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - var(--header-height) - 16px);
+    height: calc(100vh - var(--header-height) - (var(--shell-gap, 8px) * 2) - 2px);
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
     overflow: hidden;
+    position: relative;
   }
 
-  /* 1. THANH CÔNG CỤ 1 HÀNG ĐỒNG TRỤC 30PX */
+  /* 1. THANH CÔNG CỤ ĐỒNG TRỤC */
   .don-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line-solid);
     background: #ffffff;
     flex-shrink: 0;
     flex-wrap: nowrap;
@@ -34,89 +38,88 @@
     gap: 6px;
     min-width: 0;
   }
-  .don-tb-left { flex: 1; }
+  .don-tb-left { flex: 1; gap: 8px; }
   .don-tb-right { flex-shrink: 0; }
 
   .don-search-inline {
     position: relative;
-    flex: 1 1 200px;
-    max-width: 290px;
-    min-width: 160px;
+    flex: 1 1 220px;
+    max-width: 310px;
+    min-width: 170px;
   }
-  .don-search-inline .svg-ico {
+  .don-search-inline .svg-ico-search {
     position: absolute;
-    left: 9px;
+    left: 10px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--ink-muted);
     pointer-events: none;
   }
   .don-search-inline input {
-    padding-left: 29px !important;
-    padding-right: 26px !important;
-    height: 30px;
-    min-height: 30px;
+    padding-left: 33px !important;
+    padding-right: 30px !important;
+    height: var(--h-control);
+    min-height: var(--h-control);
+    font-size: 13px;
     background: var(--surface-subtle);
   }
   .don-search-inline input:focus { background: #ffffff; }
   .don-search-clear {
     position: absolute;
-    right: 4px;
+    right: 5px;
     top: 50%;
     transform: translateY(-50%);
     width: 22px;
     height: 22px;
-    padding: 0;
-    border: none;
-    background: transparent;
+    min-height: 22px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
     color: var(--ink-muted);
-    display: inline-flex;
+    display: none;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: 5px !important;
     cursor: pointer;
+    box-shadow: none !important;
   }
-  .don-search-clear:hover { color: var(--ink-primary); background: var(--surface-hover); }
+  .don-search-clear.is-visible { display: inline-flex; }
+  .don-search-clear:hover { color: var(--ink-primary); background: var(--surface-hover) !important; }
 
-  /* Ô NGÀY CHUẨN VIỆT NAM dd/MM/yyyy */
   .don-date-pair {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     background: #ffffff;
-    height: 30px;
-    padding: 0 6px;
+    height: var(--h-control);
+    padding: 0 7px;
     gap: 4px;
     flex-shrink: 0;
   }
-  .don-date-pair:hover, .don-date-pair:focus-within {
-    border-color: var(--line-strong);
-  }
+  .don-date-pair:hover,
+  .don-date-pair:focus-within { border-color: #c5cdd9; }
   .don-vn-date {
     position: relative;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     height: 26px;
-    padding: 0 5px;
-    border-radius: 4px;
+    padding: 0 6px;
+    border-radius: 5px;
     cursor: pointer;
-    transition: background-color 0.1s ease;
   }
   .don-vn-date:hover { background: var(--surface-hover); }
   .don-vn-date-label {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 400;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    min-width: 68px;
+    min-width: 76px;
     text-align: center;
   }
-  .don-vn-date-label.is-empty {
-    color: var(--ink-muted);
-    font-weight: 400;
-  }
+  .don-vn-date-label.is-empty { color: var(--ink-placeholder); }
   .don-vn-date-native {
     position: absolute;
     inset: 0;
@@ -129,16 +132,16 @@
     margin: 0;
   }
 
-  /* 2. THANH TAB TRẠNG THÁI GẠCH CHÂN MẢNH */
+  /* 2. THANH TAB TRẠNG THÁI */
   .don-tabs-bar {
     display: flex;
     align-items: center;
     gap: 2px;
     padding: 0 10px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-solid);
     background: var(--surface-subtle);
     flex-shrink: 0;
-    min-height: 38px;
+    min-height: 42px;
   }
   .don-tabs-scroll {
     display: flex;
@@ -153,58 +156,64 @@
 
   .don-capsule-tab {
     position: relative;
-    height: 38px;
-    padding: 0 12px;
+    height: 42px;
+    padding: 0 13px;
     border: none;
     background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: color 0.12s ease;
     user-select: none;
   }
   .don-capsule-tab:hover { color: var(--ink-primary); }
-  .don-capsule-tab.active {
-    color: var(--ink-primary);
-    font-weight: 600;
-  }
+  .don-capsule-tab.active { color: var(--ink-primary); font-weight: 600; }
   .don-capsule-tab.active::after {
     content: "";
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 0;
+    left: 10px; right: 10px; bottom: 0;
     height: 2px;
     background: var(--accent);
   }
+  .don-tab-count {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+  .don-capsule-tab.active .don-tab-count { background: var(--accent-soft); color: var(--accent); }
+  .don-tab-count.is-warn { background: var(--danger-soft); color: var(--danger); }
 
   .don-tab-arrow {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     border: none;
     background: transparent;
     color: var(--ink-muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     flex-shrink: 0;
   }
   .don-tab-arrow:hover { background: var(--surface-hover); color: var(--ink-primary); }
 
-  /* 3. BẢNG ĐƠN PHẲNG */
+  /* 3. BẢNG DANH SÁCH ĐƠN 8 CỘT (CHỮ THƯỜNG, SỐ NGUYÊN) */
   .don-table-scroll {
     flex: 1;
     overflow: auto;
     background: #ffffff;
-    padding-bottom: 16px;
+    padding-bottom: 72px;
   }
   .table-elegant-don {
     margin: 0;
@@ -216,11 +225,13 @@
   .table-elegant-don thead th {
     background: var(--surface-subtle);
     color: var(--ink-secondary);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    height: 34px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--line);
+    letter-spacing: 0;
+    text-transform: none;
+    height: var(--h-thead);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-solid);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -228,32 +239,109 @@
     text-align: left;
   }
   .table-elegant-don tbody td {
-    font-size: 12px;
-    color: var(--ink-primary);
-    padding: 9px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-body);
+    padding: 12px;
     vertical-align: middle;
     border-bottom: 1px solid var(--line-subtle);
     background: #ffffff;
-    transition: background-color 0.08s ease;
+    transition: background-color 0.1s ease;
     word-break: break-word;
   }
-  .table-elegant-don tbody tr:hover td {
-    background-color: #f8fafc !important;
+  .table-elegant-don tbody tr { cursor: pointer; }
+  .table-elegant-don tbody tr:hover td { background-color: #f7f9fc !important; }
+  .table-elegant-don tbody tr td:first-child { box-shadow: inset 3px 0 0 var(--row-accent, transparent); }
+
+  #don-list-data .don-no-mono {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  #don-list-data .status-line {
+    font-size: 13px !important;
+    font-weight: 500 !important;
   }
 
-  @media (max-width: 1120px) {
+  /* Nút phẳng "Xử lý đơn ▾" đồng nền */
+  .btn-don-process {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--ink-secondary) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .table-elegant-don tbody tr:hover .btn-don-process,
+  .btn-don-process:hover,
+  .btn-don-process[aria-expanded="true"] {
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+  }
+
+  /* 4. THANH TÁC VỤ HÀNG LOẠT NỔI (NỀN TRẮNG ĐỒNG BỘ) */
+  .don-bulk-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translate(-50%, 16px);
+    z-index: 1030;
+    background: #ffffff;
+    color: var(--ink-primary);
+    padding: 7px 10px 7px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line-solid);
+    box-shadow: var(--shadow-float);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    animation: donBulkPop 0.18s var(--ease-ui) forwards;
+  }
+  .don-bulk-bar.is-visible { display: flex; }
+  @keyframes donBulkPop {
+    from { opacity: 0; transform: translate(-50%, 14px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .don-bulk-cancel {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--ink-secondary) !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+  }
+  .don-bulk-cancel:hover { background: var(--surface-hover) !important; color: var(--ink-primary) !important; }
+
+  @media (max-width: 1180px) {
     .don-toolbar { flex-wrap: wrap; }
     .don-tb-left { flex-wrap: wrap; }
   }
   @media (max-width: 991.98px) {
-    .table-elegant-don { table-layout: auto; min-width: 880px; }
+    .table-elegant-don { table-layout: auto; min-width: 940px; }
   }
   @media (max-width: 767.98px) {
     .don-workspace { height: auto; min-height: calc(100vh - var(--header-height) - 16px); overflow: visible; }
     .don-search-inline { max-width: 100%; flex: 1 1 100%; }
     .don-date-pair { width: 100%; justify-content: space-between; }
-    .don-vn-date { flex: 1; justify-content: center; }
+    .don-vn-date { flex: 1; }
     .don-tb-right { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+    .don-bulk-bar { width: calc(100vw - 24px); justify-content: space-between; flex-wrap: wrap; }
   }
 </style>
 
@@ -263,9 +351,9 @@
   <div class="don-toolbar">
     <div class="don-tb-left">
       <div class="don-search-inline">
-        <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" id="don_txtSearch" class="form-control" placeholder="Tìm số đơn, đương sự, thẩm phán..." oninput="window.triggerDonSearch()" autocomplete="off">
-        <button type="button" class="don-search-clear" onclick="document.getElementById('don_txtSearch').value=''; window.triggerDonSearch();" title="Xóa từ khóa">
+        <svg class="svg-ico svg-ico-sm svg-ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="don_txtSearch" class="form-control" placeholder="Tìm số đơn, đương sự, thẩm phán..." oninput="window.handleDonSearchInput(this)" autocomplete="off">
+        <button type="button" id="don_btn_clear_search" class="don-search-clear" onclick="window.clearDonSearchInput()" title="Xóa từ khóa">
           <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -275,7 +363,7 @@
           <span class="don-vn-date-label is-empty" id="don-start-vn">Từ ngày</span>
           <input type="date" id="don_filter_start" class="don-vn-date-native" onchange="window.runFilterDonEngine()">
         </div>
-        <span style="color: #cbd5e1; font-size: 12px;">→</span>
+        <span style="color: var(--ink-muted); font-size: 12px;">→</span>
         <div class="don-vn-date" onclick="window.openDonDatePicker('don_filter_end')">
           <span class="don-vn-date-label is-empty" id="don-end-vn">Đến ngày</span>
           <input type="date" id="don_filter_end" class="don-vn-date-native" onchange="window.runFilterDonEngine()">
@@ -285,90 +373,121 @@
     </div>
 
     <div class="don-tb-right">
-      <button id="btn-bulk-don" class="btn-ui btn-ui-accent d-none" onclick="window.openBulkActionModal()">
-        Xử lý hàng loạt (<span id="bulk-don-count">0</span>)
-      </button>
-
-      <button id="btn-bulk-delete-don" class="btn-ui btn-ui-danger d-none" onclick="window.deleteSelectedDons()">
-        Xóa đã chọn
-      </button>
-
-      <button id="btn-sync-don-ngam" class="btn-ui" onclick="window.thucHienDongBoDonNgam()" title="Đồng bộ từ tệp Excel sổ nhận đơn gốc">
-        <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span class="d-none d-xl-inline">Đồng bộ sổ gốc</span>
-      </button>
-
-      <button type="button" class="btn-ui" onclick="window.doiChieuDuLieuDon()" title="Đối chiếu số liệu với sổ nhận đơn gốc">
-        Đối chiếu số liệu
-      </button>
+      <div class="dropdown">
+        <button type="button" class="btn-ui" data-bs-toggle="dropdown" aria-expanded="false" title="Đồng bộ và đối chiếu sổ gốc">
+          Tác vụ
+          <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" style="min-width: 210px;">
+          <li>
+            <button type="button" id="btn-sync-don-ngam" class="dropdown-item" onclick="window.thucHienDongBoDonNgam()">
+              Đồng bộ từ sổ gốc
+            </button>
+          </li>
+          <li>
+            <button type="button" class="dropdown-item" onclick="window.doiChieuDuLieuDon()">
+              Đối chiếu số liệu
+            </button>
+          </li>
+        </ul>
+      </div>
 
       <button type="button" class="btn-ui btn-ui-icon" onclick="window.loadDanhSachDon(true)" title="Làm mới danh sách">
         <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
       </button>
 
       <button type="button" class="btn-ui btn-ui-primary" onclick="window.moModalThemDonMoi()">
-        <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Tiếp nhận đơn
       </button>
     </div>
   </div>
 
-  <!-- 2. THANH TAB TRẠNG THÁI -->
+  <!-- 2. THANH TAB TRẠNG THÁI CÓ BỘ ĐẾM -->
   <div class="don-tabs-bar">
-    <button type="button" class="don-tab-arrow" onclick="scrollDonTabs(-150)" title="Cuộn sang trái">
+    <button type="button" class="don-tab-arrow" onclick="scrollDonTabs(-160)" title="Cuộn sang trái">
       <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
     </button>
 
     <div class="don-tabs-scroll" id="don_capsule_scroll_box">
-      <button type="button" class="don-capsule-tab active" onclick="window.filterDonByStatus('ALL', this)">Tất cả</button>
-      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('CHUA_XU_LY', this)">Chưa xử lý</button>
-      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('BO_SUNG', this)">Sửa đổi, bổ sung</button>
-      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('DA_HEN_SMS', this)">Đã hẹn làm việc</button>
-      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('HGDT', this)">Hòa giải đối thoại</button>
-      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('DA_THU_LY', this)">Đã thụ lý</button>
-      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('DA_XONG', this)">Đã xử lý</button>
+      <button type="button" class="don-capsule-tab active" onclick="window.filterDonByStatus('ALL', this)">
+        Tất cả <span class="don-tab-count" id="don-cnt-ALL">0</span>
+      </button>
+      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('CHUA_XU_LY', this)">
+        Chưa xử lý <span class="don-tab-count is-warn" id="don-cnt-CHUA_XU_LY">0</span>
+      </button>
+      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('BO_SUNG', this)">
+        Sửa đổi, bổ sung <span class="don-tab-count" id="don-cnt-BO_SUNG">0</span>
+      </button>
+      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('DA_HEN_SMS', this)">
+        Đã hẹn làm việc <span class="don-tab-count" id="don-cnt-DA_HEN_SMS">0</span>
+      </button>
+      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('HGDT', this)">
+        Hòa giải đối thoại <span class="don-tab-count" id="don-cnt-HGDT">0</span>
+      </button>
+      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('DA_THU_LY', this)">
+        Đã thụ lý <span class="don-tab-count" id="don-cnt-DA_THU_LY">0</span>
+      </button>
+      <button type="button" class="don-capsule-tab" onclick="window.filterDonByStatus('DA_XONG', this)">
+        Đã xử lý <span class="don-tab-count" id="don-cnt-DA_XONG">0</span>
+      </button>
     </div>
 
-    <button type="button" class="don-tab-arrow" onclick="scrollDonTabs(150)" title="Cuộn sang phải">
+    <button type="button" class="don-tab-arrow" onclick="scrollDonTabs(160)" title="Cuộn sang phải">
       <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
 
-  <!-- 3. BẢNG DANH SÁCH ĐƠN -->
+  <!-- 3. BẢNG DANH SÁCH ĐƠN 8 CỘT -->
   <div class="don-table-scroll">
     <table class="table-elegant-don">
       <colgroup>
-        <col style="width: 38px;">
-        <col style="width: 13%;">
-        <col style="width: 22%;">
-        <col style="width: 22%;">
+        <col style="width: 4%;">
+        <col style="width: 12%;">
         <col style="width: 19%;">
+        <col style="width: 19%;">
+        <col style="width: 16%;">
+        <col style="width: 9%;">
+        <col style="width: 10%;">
         <col style="width: 11%;">
-        <col style="width: 13%;">
       </colgroup>
       <thead>
         <tr>
-          <th class="text-center" style="padding-left: 12px; padding-right: 4px;">
+          <th class="text-center" style="padding-left: 10px; padding-right: 4px;">
             <input type="checkbox" class="form-check-input m-0" id="don-select-all-cb" onclick="window.toggleAllDonCheckboxes(this.checked)" title="Chọn tất cả">
           </th>
-          <th>Số / Ngày nhận</th>
+          <th>Số / ngày nhận</th>
           <th>Người khởi kiện / yêu cầu</th>
           <th>Người bị kiện / bị yêu cầu</th>
           <th>Quan hệ tranh chấp</th>
           <th>Thẩm phán</th>
-          <th style="text-align: center;">Trạng thái</th>
+          <th>Trạng thái</th>
+          <th style="text-align: right; padding-right: 16px;">Thao tác</th>
         </tr>
       </thead>
       <tbody id="don-list-data">
         <tr>
-          <td colspan="7" class="text-center py-5" style="color: var(--ink-muted); font-size: 13px;">
-            <div class="spinner-border spinner-border-sm me-2 text-dark" style="width: 14px; height: 14px; border-width: 1.5px;"></div>
+          <td colspan="8" class="text-center py-5" style="color: var(--ink-muted); font-size: 14px;">
+            <div class="spinner-border spinner-border-sm me-2 text-dark" style="width: 15px; height: 15px; border-width: 2px;"></div>
             Đang tải sổ nhận đơn...
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+
+  <!-- 4. THANH TÁC VỤ CHỌN HÀNG LOẠT NỔI -->
+  <div class="don-bulk-bar" id="don-bulk-floating-bar">
+    <span style="font-size: 13px; font-weight: 500;">
+      Đã chọn <b class="tabular-nums" id="bulk-don-count">0</b> đơn
+    </span>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="don-bulk-cancel" onclick="window.clearDonBulkSelection()">Bỏ chọn</button>
+      <button type="button" id="btn-bulk-don" class="btn-ui btn-ui-accent btn-ui-sm" onclick="window.openBulkActionModal()">Hẹn lịch &amp; SMS</button>
+      <button type="button" id="btn-bulk-delete-don" class="btn-ui btn-danger btn-ui-sm" onclick="window.deleteSelectedDons()">Xóa đã chọn</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -385,6 +504,20 @@
     } else {
       el.focus();
     }
+  };
+
+  window.handleDonSearchInput = function(input) {
+    var btn = document.getElementById('don_btn_clear_search');
+    if (btn) btn.classList.toggle('is-visible', Boolean(input && input.value.trim()));
+    if (typeof window.triggerDonSearch === 'function') window.triggerDonSearch();
+  };
+
+  window.clearDonSearchInput = function() {
+    var inp = document.getElementById('don_txtSearch');
+    if (inp) { inp.value = ''; inp.focus(); }
+    var btn = document.getElementById('don_btn_clear_search');
+    if (btn) btn.classList.remove('is-visible');
+    if (typeof window.triggerDonSearch === 'function') window.triggerDonSearch();
   };
 
   (function() {

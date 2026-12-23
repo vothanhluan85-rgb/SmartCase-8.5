@@ -1,19 +1,21 @@
 <!--
   =========================================================================
   HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
-  TỆP: UI_ChiTiet.html — Hồ sơ vụ án (Bố cục 2 cột · 2 Tab ngữ cảnh · 1px)
+  TỆP: UI_ChiTiet.html — Chi tiết vụ án (IBM Plex Sans · Số nguyên · Nút phẳng)
   =========================================================================
 -->
 
 <style>
+  #view-detail {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
   .case-workspace {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - var(--header-height) - 16px);
+    min-height: calc(100vh - var(--header-height) - (var(--shell-gap, 8px) * 2) - 2px);
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    overflow: hidden;
   }
 
   /* 1. THANH TÁC VỤ ĐẦU HỒ SƠ */
@@ -21,497 +23,672 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line-subtle);
     background: #ffffff;
     flex-wrap: wrap;
   }
+  .cw-autosave-pill {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-  /* 2. PHẦN TÓM TẮT ĐỊNH DANH HỒ SƠ */
+  /* 2. DẢI ĐỊNH DANH & ĐẾM NGƯỢC THỜI HẠN */
   .cw-hero {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface-subtle);
-    border-left: 3px solid var(--accent);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line-solid);
+    background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+    border-left: 4px solid var(--accent);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .cw-hero-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
   }
   .cw-hero-so {
-    font-size: 18px;
-    font-weight: 700;
+    font-family: var(--font-ui);
+    font-size: 20px;
+    font-weight: 600;
     color: var(--ink-primary);
     letter-spacing: -0.02em;
-    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
   }
   .cw-hero-meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    margin-top: 5px;
-    font-size: 12px;
+    gap: 6px 12px;
+    margin-top: 4px;
+    font-size: 13px;
     color: var(--ink-secondary);
+    line-height: 1.45;
   }
-  .cw-meta-item b {
-    color: var(--ink-primary);
-    font-weight: 600;
-  }
+  .cw-meta-item b { color: var(--ink-primary); font-weight: 600; }
+
   .cw-hero-right {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 18px;
     flex-shrink: 0;
   }
   .cw-stat-pill {
-    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
   }
   .cw-stat-pill-label {
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 400;
     color: var(--ink-muted);
-    line-height: 1.2;
+    line-height: 1.3;
   }
   .cw-stat-pill-val {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.3;
   }
 
-  /* 3. LƯỚI 2 CỘT CHÍNH */
+  /* 3. LƯỚI WORKBENCH 2 CỘT CHÍNH */
   .cw-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 31%, 440px);
     flex: 1;
     min-height: 0;
+    align-items: stretch;
   }
-
   .cw-main-col {
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--line);
+    background: #f8f9fb;
+    border-right: 1px solid var(--line-solid);
     min-width: 0;
   }
 
-  /* THANH TAB NGỮ CẢNH */
-  .cw-tabs-bar {
+  .cw-workbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line-solid);
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+  }
+  .cw-nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  #view-detail .cw-sec-pill {
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--ink-secondary) !important;
+    font-family: var(--font-ui) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  #view-detail .cw-sec-pill:hover {
+    background: var(--surface-hover) !important;
+    color: var(--ink-primary) !important;
+  }
+  #view-detail .cw-sec-pill.active {
+    background: var(--accent-soft) !important;
+    border-color: var(--accent-line) !important;
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+  }
+  .cw-sec-pill .micro-flag { padding: 1px 6px; font-size: 11px; }
+
+  .cw-workbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .cw-sections-wrap {
+    padding: 14px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  .cw-section-card {
+    display: none;
+    background: #ffffff;
+    border: 1px solid var(--line-solid);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    animation: fadeIn 0.16s var(--ease-ui);
+  }
+  .cw-section-card.is-active { display: block; }
+  .cw-sections-wrap.is-overview .cw-section-card { display: block; }
+
+  .cw-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line-subtle);
+    flex-wrap: wrap;
+  }
+  .cw-sec-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .cw-sec-body { padding: 14px 16px 16px; }
+
+  .cw-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .cw-field-full { grid-column: 1 / -1; }
+
+  /* 4. ĐƯƠNG SỰ: CỐ ĐỊNH 2 CỘT KHÔNG NHẢY, GIÃN DÒNG THOÁNG 14PX */
+  .party-flat-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    font-size: 14px;
+    color: var(--ink-body);
+  }
+  .party-flat-list > .ui-empty { grid-column: 1 / -1; }
+
+  .pf-group {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-subtle);
+    position: relative;
+    min-width: 0;
+  }
+  .pf-group:nth-last-child(-n+2) {
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+  #view-detail .party-flat-list > .pf-group:nth-child(odd) {
+    padding-right: 18px;
+    border-right: 1px solid var(--line-subtle);
+  }
+  #view-detail .party-flat-list > .pf-group:nth-child(even) {
+    padding-left: 18px;
+  }
+  #view-detail .pf-group:has(.pf-editor) {
+    grid-column: auto !important;
+    background: #f8fbff;
+    border-radius: 7px;
+    padding: 10px 12px;
+  }
+
+  .pf-group-empty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+  }
+  .pf-group-empty:hover { background: var(--surface-subtle); }
+
+  .pf-group-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--line);
-    background: #ffffff;
-    min-height: 40px;
-    flex-wrap: wrap;
+    padding: 0 6px 6px;
   }
-  .cw-tab-group {
+
+  .pf-item { padding: 4px 0; border-top: 1px solid var(--line-subtle); }
+  .pf-item:first-of-type { border-top: none; }
+  .pf-item + .pf-item { margin-top: 6px; padding-top: 8px; }
+
+  .pf-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+  }
+  .pf-row:hover { background: var(--surface-subtle); }
+
+  #view-detail .pf-row-body {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: 4px;
   }
-  .cw-tab-btn {
-    position: relative;
-    height: 40px;
-    padding: 0 12px;
-    border: none;
-    background: transparent;
-    color: var(--ink-secondary);
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 500;
+  #view-detail .pf-row-body > div {
+    font-size: 14px !important;
+    line-height: 1.68 !important;
+  }
+  #view-detail .pf-row-body > div:first-child span[style*="font-size:14px"] {
+    font-size: 14px !important;
+  }
+
+  .pf-row-actions {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 0.12s ease;
+    gap: 4px;
+    flex-shrink: 0;
+    opacity: 0.78;
   }
-  .cw-tab-btn:hover { color: var(--ink-primary); }
-  .cw-tab-btn.active {
-    color: var(--ink-primary);
-    font-weight: 600;
-  }
-  .cw-tab-btn.active::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 0;
-    height: 2px;
-    background: var(--accent);
-  }
-  .cw-tab-badge {
-    font-size: 11px;
-    font-weight: 500;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--surface-hover);
-    color: var(--ink-muted);
-  }
-  .cw-tab-badge.has-data {
-    background: var(--success-soft);
-    color: var(--success);
-  }
+  .pf-row:hover .pf-row-actions,
+  .pf-rep-row:hover .pf-row-actions { opacity: 1; }
 
-  .cw-tab-pane {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .cw-tab-pane.active {
-    display: flex;
-  }
-
-  .cw-pane-toolbar {
-    display: flex;
+  .pf-act-btn {
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--line-solid) !important;
+    background: #ffffff !important;
+    color: var(--ink-body) !important;
+    display: inline-flex;
     align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .pf-act-btn:hover {
+    background: var(--surface-hover) !important;
+    border-color: #c5cdd9 !important;
+    color: var(--ink-primary) !important;
+  }
+  .pf-act-btn.is-danger {
+    color: var(--danger) !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    padding: 0 6px !important;
+  }
+  .pf-act-btn.is-danger:hover {
+    background: var(--danger-soft) !important;
+    border-color: var(--danger-line) !important;
+  }
+
+  .pf-rep-list {
+    margin: 2px 0 6px 14px;
+    padding-left: 10px;
+    border-left: 2px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pf-rep-row {
+    display: flex;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 16px;
-    border-bottom: 1px solid var(--line-subtle);
-    background: #fcfcfd;
-    flex-wrap: wrap;
-  }
-
-  /* 4. TRÌNH SOẠN ĐƯƠNG SỰ DẠNG VĂN BẢN PHẲNG (TƯƠNG THÍCH A4 STATE) */
-  .a4-paper-sheet {
-    padding: 16px 20px 28px;
-    background: #ffffff;
-    flex: 1;
-    font-size: 13px;
-    color: var(--ink-primary);
-    overflow-y: auto;
-  }
-
-  .party-block {
-    margin-bottom: 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: #ffffff;
-    position: relative;
-  }
-
-  .role-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--line-subtle);
-  }
-  .role-title {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .role-nd { color: var(--accent); }
-  .role-bd { color: var(--ink-primary); }
-  .role-lq { color: var(--warning); }
-  .role-lc { color: var(--success); }
-
-  .kebab-btn {
-    color: var(--ink-secondary);
-    cursor: pointer;
-    font-size: 15px;
+    padding: 5px 6px;
     border-radius: 5px;
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid transparent;
-    background: transparent;
+    font-size: 13px;
+    color: var(--ink-body);
+    line-height: 1.55;
+    cursor: pointer;
   }
-  .kebab-btn:hover { background: var(--surface-hover); color: var(--ink-primary); }
+  .pf-rep-row:hover { background: var(--surface-subtle); }
+
+  .pf-editor {
+    background: #f5f8ff;
+    border: 1px solid var(--accent-line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 4px 0 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pf-editor.is-rep {
+    margin-left: 0;
+    background: var(--surface-subtle);
+    border-color: #cbd5e1;
+  }
+  .pf-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pf-edit-label { font-size: 12px; font-weight: 500; color: var(--ink-secondary); flex-shrink: 0; }
+  .pf-editor input[type="text"],
+  .pf-editor select {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-primary);
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    height: 32px;
+    min-height: 32px;
+    padding: 2px 9px;
+    outline: none;
+    box-shadow: none;
+    min-width: 0;
+  }
+  .pf-editor select {
+    padding-right: 24px;
+    appearance: none;
+    cursor: pointer;
+    font-weight: 500;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%233f4c63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    background-size: 11px;
+  }
+  .pf-editor input[type="text"]:focus,
+  .pf-editor select:focus { border-color: var(--accent); box-shadow: var(--ring-focus); }
+  .pf-w-title { width: 92px; flex: 0 0 92px; }
+  .pf-w-name  { flex: 1 1 180px; font-weight: 600 !important; }
+  .pf-w-year  { width: 82px; flex: 0 0 82px; }
+  .pf-w-phone { width: 130px; flex: 0 0 130px; }
+  .pf-w-cccd  { width: 146px; flex: 0 0 146px; }
+  .pf-w-date  { width: 116px; flex: 0 0 116px; }
+  .pf-w-pos   { flex: 1 1 170px; }
+  .pf-w-addr  { flex: 1 1 240px; }
+
+  .pf-shared-addr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 6px 2px;
+    margin-top: 6px;
+    border-top: 1px dashed var(--line-solid);
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+  .pf-shared-addr input {
+    flex: 1;
+    height: 32px;
+    min-height: 32px;
+    font-size: 13px;
+    padding: 2px 9px;
+    border: 1px solid var(--line-solid);
+    border-radius: 6px;
+    color: var(--ink-primary);
+    background: #ffffff;
+  }
 
   .kebab-dropdown {
     display: none;
     position: absolute;
-    right: 12px;
-    top: 34px;
+    right: 0;
+    top: calc(100% + 4px);
     background: #ffffff;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     box-shadow: var(--shadow-float);
     border-radius: var(--r-md);
     z-index: 1050;
-    min-width: 240px;
-    padding: 4px;
+    min-width: 235px;
+    padding: 5px;
   }
   .kebab-dropdown.show { display: block !important; }
   .kebab-item {
     padding: 7px 10px;
-    font-size: 12px;
-    border-radius: 5px;
+    font-size: 13px;
+    border-radius: 6px;
     cursor: pointer;
     color: var(--ink-body);
-    font-weight: 500;
+    font-weight: 400;
     display: flex !important;
     align-items: center;
     gap: 8px;
   }
   .kebab-item:hover { background-color: var(--surface-hover); color: var(--ink-primary); }
-  .kebab-item.text-red { color: var(--danger) !important; border-top: 1px solid var(--line-subtle); margin-top: 2px; padding-top: 8px; }
-
-  .party-member-block {
-    padding: 6px 0 10px;
-    border-bottom: 1px solid var(--line-subtle);
-  }
-  .party-member-block:last-child { border-bottom: none; padding-bottom: 0; }
-  .party-line {
-    margin-bottom: 4px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 6px;
-    line-height: 1.6;
+  .kebab-item.text-red {
+    color: var(--danger) !important;
+    border-top: 1px solid var(--line-subtle);
+    margin-top: 3px;
+    padding-top: 8px;
   }
 
-  /* Ô nhập inline có gạch chân mảnh khi rê chuột -> rõ ràng chỗ sửa được */
-  .word-input, .word-select, .select-title {
-    font-family: var(--font-ui) !important;
-    border: none !important;
-    border-bottom: 1px dashed transparent !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border-radius: 2px !important;
-    padding: 1px 4px !important;
-    font-size: 13px !important;
-    color: var(--ink-primary) !important;
-    outline: none !important;
-    display: inline-block;
-    vertical-align: baseline;
-    field-sizing: content;
-    min-width: 40px;
-    transition: border-color 0.12s, background-color 0.12s;
-  }
-  .party-member-block:hover .word-input {
-    border-bottom-color: #d4dbe4 !important;
-  }
-  .word-input:focus, .word-select:focus, .select-title:focus {
-    background-color: var(--accent-soft) !important;
-    border-bottom: 1px solid var(--accent) !important;
-  }
-  .name-highlight {
-    font-weight: 600 !important;
-    font-size: 13px !important;
-    color: var(--ink-primary) !important;
-    min-width: 120px;
-  }
-  .word-select, select.word-select, .select-title {
-    font-weight: 600 !important;
-    color: var(--ink-body) !important;
-    cursor: pointer;
-    appearance: none !important;
-    padding-right: 14px !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath fill='%2364748b' d='M0 0l4 4 4-4z'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 2px center !important;
-    background-size: 7px 4px !important;
-  }
-  .party-line input[placeholder*="địa chỉ"],
-  .party-line input[placeholder*="Địa chỉ"] {
-    flex: 1 1 210px !important;
-    width: auto !important;
-    min-width: 180px !important;
-  }
-
-  .btn-add-rep {
-    color: var(--ink-secondary) !important;
-    background: var(--surface-subtle) !important;
-    border: 1px dashed var(--line-strong) !important;
-    font-size: 11px !important;
-    font-weight: 500 !important;
-    padding: 2px 8px !important;
-    border-radius: 5px !important;
-    cursor: pointer !important;
-    display: inline-flex !important;
-    align-items: center;
-    gap: 4px;
-    text-decoration: none !important;
-  }
-  .btn-add-rep:hover {
-    color: var(--accent) !important;
-    border-color: var(--accent) !important;
-    background: var(--accent-soft) !important;
-  }
-
-  .rep-box {
-    border-left: 2px solid #94a3b8;
-    margin-left: 4px;
-    padding: 6px 10px;
-    margin-top: 6px;
-    background: var(--surface-subtle);
-    border-radius: 0 6px 6px 0;
-  }
-
-  .btn-del {
-    color: var(--ink-muted);
-    font-size: 12px;
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: auto;
-  }
-  .btn-del:hover { color: var(--danger); background: var(--danger-soft); }
-
-  .party-block.empty-block {
-    cursor: pointer;
-    border: 1px dashed var(--line-strong);
-    padding: 10px 14px;
-    border-radius: var(--r-md);
-    background: var(--surface-subtle);
-    color: var(--ink-secondary);
-    transition: border-color 0.12s, background-color 0.12s;
-  }
-  .party-block.empty-block:hover {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-
-  /* 5. VÙNG SOẠN THẢO NỘI DUNG, LỜI KHAI & CHỨNG CỨ */
-  .cw-canvas-wrap {
-    flex: 1;
-    padding: 14px 20px 24px;
-    display: flex;
-    flex-direction: column;
-    background: #ffffff;
-  }
-  .canvas-free-textarea {
+  .case-narrative-textarea {
     width: 100%;
-    flex: 1;
-    min-height: 360px;
-    background-color: transparent;
-    border: none;
+    min-height: 260px;
+    background: #ffffff;
+    border: 1px solid var(--line-solid);
+    border-radius: var(--r-sm);
     outline: none;
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
     color: var(--ink-primary);
-    line-height: 1.72;
+    line-height: 1.66;
     resize: vertical;
-    padding: 0;
+    padding: 12px 14px;
   }
-  .canvas-free-textarea::placeholder {
-    color: var(--ink-muted);
-    font-style: normal;
-  }
+  .case-narrative-textarea:focus { border-color: var(--accent); box-shadow: var(--ring-focus); }
+  .case-narrative-textarea::placeholder { color: var(--ink-placeholder); }
 
-  /* 6. CỘT PHẢI: TÀI LIỆU LƯU TRỮ & TIẾN TRÌNH TỐ TỤNG */
+  /* 5. CỘT PHẢI: STICKY CONTEXT INSPECTOR */
   .cw-side-col {
     display: flex;
     flex-direction: column;
-    background: #fcfcfd;
+    background: #ffffff;
     min-width: 0;
+    min-height: 540px;
+    position: sticky;
+    top: var(--header-height);
+    max-height: calc(100vh - var(--header-height) - (var(--shell-gap, 8px) * 2) - 2px);
   }
-  .cw-side-section {
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+  .cw-side-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--line-solid);
+    background: var(--surface-subtle);
+    flex-shrink: 0;
   }
-  .cw-side-section:last-child {
-    border-bottom: none;
-    flex: 1;
+  .cw-tab-btn {
+    position: relative;
+    height: 43px;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .cw-side-head {
+  .cw-tab-btn:hover { color: var(--ink-primary); background: var(--surface-hover); }
+  .cw-tab-btn.active { color: var(--ink-primary); font-weight: 600; background: #ffffff; }
+  .cw-tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+  .cw-side-count { font-size: 12px; font-weight: 500; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .cw-tab-btn.active .cw-side-count { color: var(--accent); }
+
+  .cw-side-pane { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+  .cw-side-pane.active { display: flex; }
+
+  .case-ai-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    gap: 8px;
+    flex-shrink: 0;
   }
-  .cw-side-title {
+  .case-ai-context {
     font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-primary);
-    margin: 0;
-    display: inline-flex;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    display: flex;
     align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .case-ai-chips {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: var(--surface-subtle);
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
+    flex-shrink: 0;
   }
+  .case-ai-chip {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-body);
+    background: #ffffff;
+    border: 1px solid var(--line-solid);
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .case-ai-chip:hover { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+  .case-ai-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    background: #f8f9fb;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 220px;
+  }
+  .case-ai-msg {
+    max-width: 94%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+  .case-ai-msg.is-ai { background: #ffffff; color: var(--ink-body); border: 1px solid var(--line-solid); align-self: flex-start; }
+  .case-ai-msg.is-user { background: var(--accent-soft); color: var(--ink-primary); border: 1px solid var(--accent-line); align-self: flex-end; }
+  .case-ai-footer { padding: 10px 12px; border-top: 1px solid var(--line-solid); background: #ffffff; flex-shrink: 0; }
+  .case-ai-attachments { display: none; gap: 6px; padding-bottom: 8px; overflow-x: auto; }
+  .case-ai-attachments.active { display: flex; }
+  .case-ai-input-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 6px 8px;
+    background: #ffffff;
+  }
+  .case-ai-input-wrap:focus-within { border-color: var(--accent); box-shadow: var(--ring-focus); }
+  #case-ai-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.48;
+    color: var(--ink-primary);
+    resize: none;
+    max-height: 112px;
+    padding: 3px 2px;
+  }
+  #case-ai-input::placeholder { color: var(--ink-placeholder); }
 
-  /* Hàng tệp Drive */
+  .cw-side-toolbar {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-subtle);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cw-side-scroll { flex: 1; overflow-y: auto; padding: 12px 14px; background: #f8f9fb; }
+  .cw-side-foot { padding: 10px 14px; border-top: 1px solid var(--line-solid); background: #ffffff; display: flex; gap: 8px; flex-shrink: 0; }
+
   .file-item-row {
-    border: 1px solid transparent !important;
-    border-bottom-color: var(--line-subtle) !important;
-    border-radius: 5px !important;
-    padding: 6px 6px !important;
-    margin-bottom: 1px !important;
-    background: transparent !important;
-    transition: background-color 0.1s ease;
-  }
-  .file-item-row:hover { background: #f1f5f9 !important; }
-  .btn-file-action-mini {
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    min-height: 24px !important;
-    padding: 0 !important;
-    border-radius: 5px !important;
-    font-size: 11px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-color: transparent !important;
-    background: transparent !important;
-  }
-  .btn-file-action-mini:hover {
+    border: 1px solid var(--line-solid) !important;
+    border-radius: 8px !important;
+    padding: 8px 10px !important;
+    margin-bottom: 7px !important;
     background: #ffffff !important;
-    border-color: var(--line) !important;
   }
+  .file-item-row:hover { border-color: #c5cdd9 !important; }
+  .btn-file-action-mini { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; padding: 0 !important; border-radius: 6px !important; }
 
-  /* CÔ LẬP CSS TIẾN TRÌNH TỐ TỤNG — CHỐNG GHI ĐÈ TỪ UI_Lich.html */
-  #det-timeline-list .timeline-container {
-    position: relative !important;
-    display: block !important;
-    height: auto !important;
-    padding: 2px 0 0 8px !important;
-  }
-  #det-timeline-list .timeline-item {
-    position: relative;
-    padding: 0 0 12px 14px;
-    border-left: 1px solid var(--line-strong);
-  }
-  #det-timeline-list .timeline-item:last-child {
-    border-left-color: transparent;
-    padding-bottom: 0;
-  }
-  #det-timeline-list .timeline-dot {
-    position: absolute;
-    left: -4px;
-    top: 6px;
-    width: 7px;
-    height: 7px;
-    border-radius: 99px;
-    background: #94a3b8;
-  }
+  #det-timeline-list .timeline-container { position: relative !important; display: block !important; height: auto !important; padding: 2px 0 0 8px !important; }
+  #det-timeline-list .timeline-item { position: relative; padding: 0 0 14px 16px; border-left: 1.5px solid #cbd5e1; }
+  #det-timeline-list .timeline-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+  #det-timeline-list .timeline-dot { position: absolute; left: -5.5px; top: 8px; width: 10px; height: 10px; border-radius: 99px; background: #64748b; border: 2px solid #f8f9fb; }
   #det-timeline-list .timeline-dot.root { background: var(--accent); }
   #det-timeline-list .timeline-dot.result { background: #16a34a; }
   #det-timeline-list .timeline-dot.tdc { background: #64748b; }
-  #det-timeline-list .timeline-card {
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    padding: 8px 10px;
-  }
-  #det-timeline-list .timeline-card.result-card {
-    border-color: #bbf7d0;
-    background: var(--success-soft);
-  }
+  #det-timeline-list .timeline-card { background: #ffffff; border: 1px solid var(--line-solid); border-radius: 8px; padding: 10px 12px; }
+  #det-timeline-list .timeline-card.result-card { border-color: var(--success-line); background: var(--success-soft); }
 
-  @media (max-width: 991.98px) {
+  #view-detail .d-none { display: none !important; }
+
+  @media (max-width: 1120px) {
     .cw-grid { grid-template-columns: 1fr; }
-    .cw-main-col { border-right: none; border-bottom: 1px solid var(--line); }
-    .cw-hero-right { width: 100%; justify-content: flex-start; border-top: 1px solid var(--line); padding-top: 8px; }
-    .cw-stat-pill { text-align: left; }
+    .cw-main-col { border-right: none; border-bottom: 1px solid var(--line-solid); }
+    .cw-side-col { position: static; max-height: none; min-height: 480px; }
+    .cw-hero-right { width: 100%; justify-content: flex-start; border-top: 1px solid var(--line-subtle); padding-top: 10px; }
+    .cw-stat-pill { align-items: flex-start; }
+  }
+  @media (max-width: 820px) {
+    .party-flat-list { grid-template-columns: 1fr; }
+    #view-detail .party-flat-list > .pf-group:nth-child(odd),
+    #view-detail .party-flat-list > .pf-group:nth-child(even) {
+      padding-left: 0;
+      padding-right: 0;
+      border-right: none;
+    }
+    .pf-group:nth-last-child(2) { border-bottom: 1px solid var(--line-subtle); padding-bottom: 10px; }
+  }
+  @media (max-width: 640px) {
+    .cw-field-grid { grid-template-columns: 1fr; }
+    .cw-sections-wrap { padding: 10px; }
+    .pf-w-title, .pf-w-year, .pf-w-phone, .pf-w-cccd, .pf-w-date { flex: 1 1 44%; width: auto; }
   }
 </style>
 
@@ -519,59 +696,75 @@
 
   <!-- 1. THANH TÁC VỤ ĐẦU HỒ SƠ -->
   <div class="cw-topbar">
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
       <button type="button" class="btn-ui" onclick="window.appNavigate('view-list')">
         <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
         Sổ thụ lý
       </button>
-      <span id="party_editor_autosave_indicator" style="font-size: 12px; font-weight: 500; color: var(--success);"></span>
+      <div class="cw-autosave-pill">
+        <span id="party_editor_autosave_indicator" style="color: var(--success);"></span>
+        <span id="open_canvas_autosave_indicator" style="color: var(--success);"></span>
+      </div>
     </div>
 
     <div class="d-flex align-items-center gap-1 flex-wrap">
-      <button type="button" class="btn-ui" onclick="window.openResolutionModal()" title="Cập nhật kết quả giải quyết vụ án">
-        Cập nhật kết quả
+      <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_upload_ondemand').click()" title="Chọn tệp để AI trích xuất thông tin vào hồ sơ">
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Nạp tài liệu
       </button>
-      <button type="button" class="btn-ui btn-ui-accent" onclick="window.toggleCopilotChat ? window.toggleCopilotChat() : null" title="Mở ngăn phân tích và đề xuất xử lý">
-        Phân tích hồ sơ
+      <input type="file" id="input_upload_ondemand" class="d-none" accept=".pdf,.doc,.docx,image/*" multiple onchange="window.handleUploadDetailFile(this)">
+
+      <button type="button" class="btn-ui" onclick="document.getElementById('input_camera_multi').click()" title="Chụp một hoặc nhiều trang tài liệu">
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span class="d-none d-sm-inline">Chụp tài liệu</span>
+      </button>
+      <input type="file" id="input_camera_multi" class="d-none" accept="image/*" capture="environment" multiple onchange="window.handleMultiPhotoSelect(this)">
+
+      <div class="header-meta-divider d-none d-md-block mx-1"></div>
+
+      <button type="button" class="btn-ui" onclick="window.openResolutionModal()" title="Cập nhật kết quả giải quyết vụ án">
+        <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Cập nhật kết quả
       </button>
       <button type="button" class="btn-ui btn-ui-primary" onclick="window.openDraftingModal('CURRENT_CASE')" title="Soạn và xuất văn bản tố tụng">
         <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         Soạn văn bản
       </button>
 
-      <!-- Menu tác vụ phụ (tránh bấm nhầm Xóa) -->
       <div class="dropdown">
         <button type="button" class="btn-ui btn-ui-icon" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác khác">
           <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 4px; min-width: 210px;">
-          <li><button type="button" class="dropdown-item rounded" onclick="window.openEditCaseModal(window.currentCaseId)">Sửa thông tin thụ lý</button></li>
-          <li><button type="button" class="dropdown-item rounded" onclick="window.openWizardCapNhatDuongSu()">Kiểm tra thông tin đương sự</button></li>
-          <li><button type="button" class="dropdown-item rounded" onclick="window.copyDataForQLTA()">Sao chép nhập QLTA</button></li>
-          <li><button type="button" class="dropdown-item rounded" onclick="window.downloadCaseZip()">Tải toàn bộ hồ sơ (.zip)</button></li>
-          <li><hr class="dropdown-divider my-1"></li>
-          <li><button type="button" class="dropdown-item rounded text-danger" onclick="window.confirmDeleteCase()">Xóa hồ sơ</button></li>
+        <ul class="dropdown-menu dropdown-menu-end" style="min-width: 220px;">
+          <li><button type="button" class="dropdown-item" onclick="window.openEditCaseModal(window.currentCaseId)">Sửa thông tin thụ lý</button></li>
+          <li><button type="button" class="dropdown-item" onclick="window.copyDataForQLTA()">Sao chép nhập QLTA</button></li>
+          <li><button type="button" class="dropdown-item" onclick="window.downloadCaseZip()">Tải toàn bộ hồ sơ (.zip)</button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button type="button" class="dropdown-item text-danger" onclick="window.confirmDeleteCase()">Xóa hồ sơ</button></li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- 2. ĐỊNH DANH & TÌNH TRẠNG HỒ SƠ -->
+  <!-- 2. KHỐI ĐỊNH DANH & ĐẾM NGƯỢC THỜI HẠN -->
   <div class="cw-hero" id="banner-status-border">
     <div style="min-width: 0; flex: 1;">
-      <div class="cw-hero-so tabular-nums" id="det-so" data-id="">---</div>
+      <div class="cw-hero-title-row">
+        <div class="cw-hero-so" id="det-so" data-id="">---</div>
+        <span class="micro-flag badge-elegant neutral d-none" id="det-countdown-pill"></span>
+      </div>
       <div class="cw-hero-meta">
         <span class="cw-meta-item">Ngày thụ lý: <b class="tabular-nums" id="det-ngay">--/--/----</b></span>
-        <span style="color: #cbd5e1;">·</span>
-        <span class="cw-meta-item text-truncate" style="max-width: 480px;">Quan hệ: <b id="det-quanhe">---</b></span>
+        <span style="color: var(--line-strong);">·</span>
+        <span class="cw-meta-item">Quan hệ: <b id="det-quanhe">---</b></span>
       </div>
     </div>
     <div class="cw-hero-right">
       <div class="cw-stat-pill">
         <div class="cw-stat-pill-label">Trạng thái</div>
-        <div class="cw-stat-pill-val text-primary text-truncate" id="det-trangthai">---</div>
+        <div class="cw-stat-pill-val text-primary" id="det-trangthai">---</div>
       </div>
-      <div style="width: 1px; height: 26px; background: var(--line);"></div>
+      <div style="width: 1px; height: 32px; background: var(--line-solid);"></div>
       <div class="cw-stat-pill">
         <div class="cw-stat-pill-label">Hạn giải quyết</div>
         <div class="cw-stat-pill-val text-danger tabular-nums" id="det-thoihan">--/--/----</div>
@@ -582,240 +775,445 @@
   <!-- 3. KHÔNG GIAN TÁC NGHIỆP 2 CỘT -->
   <div class="cw-grid">
 
-    <!-- CỘT TRÁI: 2 TAB (ĐƯƠNG SỰ / NỘI DUNG & CHỨNG CỨ) -->
+    <!-- CỘT TRÁI: WORKSPACE PHÂN KHU + XEM TOÀN BỘ -->
     <div class="cw-main-col">
-      <div class="cw-tabs-bar">
-        <div class="cw-tab-group" role="tablist">
-          <button type="button" class="cw-tab-btn active" id="cw-tab-btn-parties" onclick="window.switchCaseWorkspaceTab('parties')">
-            Thành phần đương sự
+
+      <div class="cw-workbar">
+        <div class="cw-nav-pills" role="tablist">
+          <button type="button" class="cw-sec-pill active" id="cw-nav-parties" onclick="window.switchCaseSection('parties')">
+            Đương sự
+            <span class="micro-flag badge-elegant neutral" id="cw-badge-parties">0</span>
           </button>
-          <button type="button" class="cw-tab-btn" id="cw-tab-btn-notes" onclick="window.switchCaseWorkspaceTab('notes')">
-            Nội dung &amp; lời khai
-            <span class="cw-tab-badge" id="cw-tab-canvas-status">Trống</span>
+          <button type="button" class="cw-sec-pill" id="cw-nav-docs" onclick="window.switchCaseSection('docs')">
+            Án phí &amp; Chứng cứ
+            <span class="micro-flag badge-elegant neutral" id="cw-badge-docs">Trống</span>
+          </button>
+          <button type="button" class="cw-sec-pill" id="cw-nav-statements" onclick="window.switchCaseSection('statements')">
+            Lời khai
+            <span class="micro-flag badge-elegant neutral" id="cw-badge-statements">Trống</span>
+          </button>
+          <button type="button" class="cw-sec-pill" id="cw-nav-agreement" onclick="window.switchCaseSection('agreement')">
+            Hòa giải &amp; Chuyên ngành
+            <span class="micro-flag badge-elegant neutral" id="cw-badge-agreement">Trống</span>
+          </button>
+          <button type="button" class="cw-sec-pill" id="cw-nav-narrative" onclick="window.switchCaseSection('narrative')">
+            Ghi chú
+            <span class="micro-flag badge-elegant neutral" id="cw-tab-canvas-status">Trống</span>
           </button>
         </div>
-        <span id="open_canvas_autosave_indicator" style="font-size: 12px; font-weight: 500; color: var(--success);"></span>
-      </div>
 
-      <!-- TAB 1: THÀNH PHẦN ĐƯƠNG SỰ -->
-      <div class="cw-tab-pane active" id="cw-pane-parties">
-        <div class="cw-pane-toolbar">
-          <span style="font-size: 12px; color: var(--ink-secondary);">
-            Nhấp vào từng mục để chỉnh sửa trực tiếp; thay đổi được tự động lưu.
-          </span>
-          <div class="d-flex align-items-center gap-1 flex-wrap">
-            <button type="button" class="btn-ui" onclick="window.openWizardCapNhatDuongSu()" title="Rà soát năm sinh, địa chỉ, SĐT, CCCD còn thiếu">
-              Kiểm tra thiếu sót
-            </button>
-            <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_scan_parties_pure').click()" title="Trích xuất danh sách đương sự từ tệp văn bản hoặc ảnh">
-              Quét đương sự
-            </button>
-            <input type="file" id="input_scan_parties_pure" class="d-none" accept=".pdf,.doc,.docx,image/*" onchange="window.handleUploadPartiesFile(this)">
-          </div>
-        </div>
-
-        <div class="a4-paper-sheet" id="parties-editor-root">
-          <div class="text-center p-4" style="color: var(--ink-muted); font-size: 13px;">
-            <div class="spinner-border spinner-border-sm me-2 text-dark" style="width: 14px; height: 14px; border-width: 1.5px;"></div>
-            Đang tải danh sách đương sự...
-          </div>
+        <div class="cw-workbar-right">
+          <button type="button" class="btn-ui btn-ui-sm" id="cw-btn-overview-mode" onclick="window.toggleCaseOverviewMode()" title="Hiển thị đồng thời toàn bộ các mục để rà soát">
+            <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            Xem toàn bộ
+          </button>
         </div>
       </div>
 
-      <!-- TAB 2: NỘI DUNG, LỜI KHAI & CHỨNG CỨ -->
-      <div class="cw-tab-pane" id="cw-pane-notes">
-        <div class="cw-pane-toolbar">
-          <div class="d-flex align-items-center gap-1 flex-wrap">
-            <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_upload_ondemand').click()" title="Chọn tệp để trích xuất nội dung vào hồ sơ">
-              Nạp tài liệu
-            </button>
-            <input type="file" id="input_upload_ondemand" class="d-none" accept=".pdf,.doc,.docx,image/*" multiple onchange="window.handleUploadDetailFile(this)">
+      <div class="cw-sections-wrap" id="cw-sections-wrap">
 
-            <button type="button" class="btn-ui" onclick="document.getElementById('input_camera_multi').click()" title="Chụp một hoặc nhiều trang tài liệu">
-              Chụp tài liệu
-            </button>
-            <input type="file" id="input_camera_multi" class="d-none" accept="image/*" capture="environment" multiple onchange="window.handleMultiPhotoSelect(this)">
-
-            <select id="select_insert_placeholder" class="form-select" style="width: 185px; height: 30px; min-height: 30px;" onchange="window.insertPlaceholderToCanvas(this)">
-              <option value="">Chèn mục nội dung...</option>
-              <optgroup label="Lời khai đương sự">
-                <option value="{Lời khai Nguyên đơn}">Lời khai Nguyên đơn</option>
-                <option value="{Lời khai Bị đơn}">Lời khai Bị đơn</option>
-                <option value="{Lời khai Người yêu cầu}">Lời khai Người yêu cầu</option>
-                <option value="{Lời khai Người bị yêu cầu}">Lời khai Người bị yêu cầu</option>
-                <option value="{Lời khai Người có quyền lợi, nghĩa vụ liên quan}">Lời khai Người liên quan</option>
-                <option value="{Lời khai người làm chứng}">Lời khai Người làm chứng</option>
-              </optgroup>
-              <optgroup label="Hôn nhân và gia đình">
-                <option value="{Quan hệ hôn nhân}">Quan hệ hôn nhân</option>
-                <option value="{Con chung}">Con chung</option>
-                <option value="{Thỏa thuận con chung}">Thỏa thuận con chung</option>
-                <option value="{Cấp dưỡng nuôi con}">Cấp dưỡng nuôi con</option>
-                <option value="{Tài sản chung}">Tài sản chung</option>
-                <option value="{Nợ chung}">Nợ chung</option>
-                <option value="{Thỏa thuận án phí}">Thỏa thuận án phí</option>
-              </optgroup>
-              <optgroup label="Dân sự, đất đai, tín dụng">
-                <option value="{Thỏa thuận nghĩa vụ chính}">Thỏa thuận nghĩa vụ chính</option>
-                <option value="{Thời hạn và phương thức thực hiện}">Thời hạn và phương thức</option>
-                <option value="{Thỏa thuận chi phí tố tụng}">Chi phí tố tụng</option>
-                <option value="{Tài sản tranh chấp}">Tài sản tranh chấp</option>
-                <option value="{Vị trí tài sản tranh chấp}">Vị trí tài sản tranh chấp</option>
-                <option value="{Hợp đồng tín dụng}">Hợp đồng tín dụng</option>
-                <option value="{Dư nợ tín dụng}">Dư nợ tín dụng</option>
-                <option value="{Di sản thừa kế}">Di sản thừa kế</option>
-                <option value="{Biên lai tạm ứng án phí}">Biên lai tạm ứng án phí</option>
-                <option value="{Tài liệu kèm theo đơn khởi kiện}">Danh mục chứng cứ kèm đơn</option>
-              </optgroup>
-            </select>
+        <!-- MỤC 1: THÀNH PHẦN ĐƯƠNG SỰ -->
+        <section class="cw-section-card is-active" id="acc-case-parties">
+          <div class="cw-sec-head">
+            <div class="cw-sec-title">
+              <svg class="svg-ico svg-ico-sm" style="color: var(--accent);" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Thành phần đương sự</span>
+              <span style="font-size: 12px; font-weight: 400; color: var(--ink-muted);">· Nhấp vào từng người để sửa, bấm ra ngoài tự lưu</span>
+            </div>
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+              <button type="button" class="btn-ui btn-ui-sm" onclick="window.openWizardCapNhatDuongSu()" title="Rà soát năm sinh, địa chỉ, SĐT, CCCD còn thiếu">
+                Kiểm tra thiếu sót
+              </button>
+              <button type="button" class="btn-ui btn-ui-accent btn-ui-sm" onclick="document.getElementById('input_scan_parties_pure').click()" title="Trích xuất danh sách đương sự từ tệp văn bản hoặc ảnh">
+                Quét đương sự
+              </button>
+              <input type="file" id="input_scan_parties_pure" class="d-none" accept=".pdf,.doc,.docx,image/*" onchange="window.handleUploadPartiesFile(this)">
+            </div>
           </div>
-
-          <div class="d-flex align-items-center gap-1">
-            <button type="button" class="btn-ui" onclick="copyCanvasContent()">Sao chép</button>
-            <button type="button" class="btn-ui btn-ui-danger" onclick="window.clearCanvasDataWithConfirm()">Xóa nội dung</button>
+          <div class="cw-sec-body">
+            <div class="party-flat-list" id="parties-editor-root">
+              <div class="ui-empty">
+                <div class="spinner-border spinner-border-sm me-2 text-dark" style="width: 15px; height: 15px; border-width: 2px;"></div>
+                Đang tải danh sách đương sự...
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="cw-canvas-wrap" id="case_open_canvas_wrapper">
-          <textarea id="case_free_narrative_text" class="canvas-free-textarea" placeholder="Chưa có nội dung ghi nhận. Bạn có thể nhập trực tiếp, chèn mục ở thanh trên, hoặc chọn Nạp tài liệu / Chụp tài liệu để trích xuất từ hồ sơ..." oninput="window.saveOpenCanvasText()"></textarea>
-        </div>
+        <!-- MỤC 2: TẠM ỨNG ÁN PHÍ & TÀI LIỆU KÈM ĐƠN -->
+        <section class="cw-section-card" id="acc-case-docs">
+          <div class="cw-sec-head">
+            <div class="cw-sec-title">
+              <svg class="svg-ico svg-ico-sm" style="color: var(--accent);" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>Tạm ứng án phí &amp; Tài liệu kèm đơn</span>
+            </div>
+          </div>
+          <div class="cw-sec-body">
+            <div class="cw-field-grid">
+              <div class="cw-field-full">
+                <label class="small-label" for="case_var_receipt">Biên lai tạm ứng án phí / lệ phí (NQ 326)</label>
+                <textarea id="case_var_receipt" class="form-control" rows="3" data-var-key="{Biên lai tạm ứng án phí}" placeholder="Số tiền đã nộp, số biên lai, ngày thu và cơ quan Thi hành án dân sự..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+              <div class="cw-field-full">
+                <label class="small-label" for="case_var_evidence">Danh mục tài liệu, chứng cứ kèm theo đơn (không gồm biên lai thu tiền)</label>
+                <textarea id="case_var_evidence" class="form-control" rows="6" data-var-key="{Tài liệu kèm theo đơn khởi kiện}" placeholder="- Đơn khởi kiện;&#10;- Bản sao CCCD của các đương sự;&#10;- Tài liệu, chứng cứ chứng minh..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 3: LỜI KHAI CÁC BÊN ĐƯƠNG SỰ -->
+        <section class="cw-section-card" id="acc-case-statements">
+          <div class="cw-sec-head">
+            <div class="cw-sec-title">
+              <svg class="svg-ico svg-ico-sm" style="color: var(--accent);" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Lời khai các bên đương sự</span>
+            </div>
+          </div>
+          <div class="cw-sec-body">
+            <div class="cw-field-grid">
+              <div class="cw-field-full">
+                <label class="small-label" for="case_var_stmt_nd">Lời khai Nguyên đơn / Người khởi kiện / Người yêu cầu</label>
+                <textarea id="case_var_stmt_nd" class="form-control" rows="4" data-var-key="{Lời khai Nguyên đơn}" placeholder="Trình bày yêu cầu và nội dung lời khai của bên khởi kiện..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+              <div class="cw-field-full">
+                <label class="small-label" for="case_var_stmt_bd">Lời khai Bị đơn / Người bị kiện / Người bị yêu cầu</label>
+                <textarea id="case_var_stmt_bd" class="form-control" rows="4" data-var-key="{Lời khai Bị đơn}" placeholder="Ý kiến phản hồi, yêu cầu phản tố (nếu có)..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+              <div>
+                <label class="small-label" for="case_var_stmt_lq">Lời khai Người có quyền lợi, nghĩa vụ liên quan</label>
+                <textarea id="case_var_stmt_lq" class="form-control" rows="4" data-var-key="{Lời khai Người có quyền lợi, nghĩa vụ liên quan}" placeholder="Ý kiến của người liên quan..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+              <div>
+                <label class="small-label" for="case_var_stmt_lc">Lời khai Người làm chứng</label>
+                <textarea id="case_var_stmt_lc" class="form-control" rows="4" data-var-key="{Lời khai người làm chứng}" placeholder="Nội dung xác nhận của người làm chứng..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 4: THỎA THUẬN HÒA GIẢI & THÔNG TIN CHUYÊN NGÀNH -->
+        <section class="cw-section-card" id="acc-case-agreement">
+          <div class="cw-sec-head">
+            <div class="cw-sec-title">
+              <svg class="svg-ico svg-ico-sm" style="color: var(--accent);" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/></svg>
+              <span>Thỏa thuận hòa giải &amp; Thông tin chuyên ngành</span>
+            </div>
+          </div>
+          <div class="cw-sec-body">
+            <div class="cw-field-grid">
+              <div class="cw-field-full">
+                <label class="small-label" for="case_var_agreement_full">Toàn văn nội dung thỏa thuận hòa giải thành</label>
+                <textarea id="case_var_agreement_full" class="form-control" rows="4" data-var-key="{Nội dung thỏa thuận}" placeholder="Ghi nhận đầy đủ các điều khoản hai bên đã thống nhất..." oninput="window.syncCaseVarField(this)"></textarea>
+              </div>
+              <div>
+                <label class="small-label" for="case_var_marriage">Quan hệ hôn nhân</label>
+                <input type="text" id="case_var_marriage" class="form-control" data-var-key="{Quan hệ hôn nhân}" placeholder="VD: Thuận tình ly hôn..." oninput="window.syncCaseVarField(this)">
+              </div>
+              <div>
+                <label class="small-label" for="case_var_children">Con chung &amp; nuôi dưỡng</label>
+                <input type="text" id="case_var_children" class="form-control" data-var-key="{Thỏa thuận con chung}" placeholder="Họ tên, năm sinh, người nuôi..." oninput="window.syncCaseVarField(this)">
+              </div>
+              <div>
+                <label class="small-label" for="case_var_support">Cấp dưỡng nuôi con</label>
+                <input type="text" id="case_var_support" class="form-control" data-var-key="{Cấp dưỡng nuôi con}" placeholder="Mức và phương thức cấp dưỡng..." oninput="window.syncCaseVarField(this)">
+              </div>
+              <div>
+                <label class="small-label" for="case_var_fee_agree">Thỏa thuận án phí</label>
+                <input type="text" id="case_var_fee_agree" class="form-control" data-var-key="{Thỏa thuận án phí}" placeholder="Để trống nếu tự động tính khi xuất..." oninput="window.syncCaseVarField(this)">
+              </div>
+              <div>
+                <label class="small-label" for="case_var_assets">Tài sản chung / Tài sản tranh chấp</label>
+                <input type="text" id="case_var_assets" class="form-control" data-var-key="{Tài sản tranh chấp}" placeholder="Thửa đất, tờ bản đồ, tài sản..." oninput="window.syncCaseVarField(this)">
+              </div>
+              <div>
+                <label class="small-label" for="case_var_credit">Hợp đồng tín dụng / Dư nợ</label>
+                <input type="text" id="case_var_credit" class="form-control" data-var-key="{Hợp đồng tín dụng}" placeholder="Số HĐ, ngày ký, dư nợ..." oninput="window.syncCaseVarField(this)">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MỤC 5: NỘI DUNG VỤ ÁN & GHI CHÚ TỔNG HỢP -->
+        <section class="cw-section-card" id="acc-case-narrative">
+          <div class="cw-sec-head">
+            <div class="cw-sec-title">
+              <svg class="svg-ico svg-ico-sm" style="color: var(--accent);" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Nội dung vụ án &amp; Ghi chú của Thẩm phán</span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="btn-ui btn-ui-sm" onclick="copyCanvasContent()">Sao chép</button>
+              <button type="button" class="btn-ui btn-ui-danger btn-ui-sm" onclick="window.clearCanvasDataWithConfirm()">Xóa nội dung</button>
+            </div>
+          </div>
+          <div class="cw-sec-body">
+            <textarea id="case_free_narrative_text" class="case-narrative-textarea" placeholder="Ghi tóm tắt diễn biến vụ án, các vấn đề cần lưu ý khi hòa giải, đối chất hoặc xét xử..." oninput="window.saveOpenCanvasText()"></textarea>
+          </div>
+        </section>
+
       </div>
     </div>
 
-    <!-- CỘT PHẢI: TÀI LIỆU LƯU TRỮ & TIẾN TRÌNH TỐ TỤNG -->
-    <div class="cw-side-col">
+    <!-- CỘT PHẢI: STICKY CONTEXT INSPECTOR -->
+    <aside class="cw-side-col">
+      <div class="cw-side-tabs" role="tablist">
+        <button type="button" class="cw-tab-btn active" id="cw-side-tab-ai" onclick="window.switchCaseSideTab('ai')">
+          Trợ lý AI
+        </button>
+        <button type="button" class="cw-tab-btn" id="cw-side-tab-files" onclick="window.switchCaseSideTab('files')">
+          Tài liệu <span class="cw-side-count" id="cw-count-files"></span>
+        </button>
+        <button type="button" class="cw-tab-btn" id="cw-side-tab-timeline" onclick="window.switchCaseSideTab('timeline')">
+          Tiến trình <span class="cw-side-count" id="cw-count-timeline"></span>
+        </button>
+      </div>
 
-      <!-- TÀI LIỆU LƯU TRỮ -->
-      <div class="cw-side-section">
-        <div class="cw-side-head">
-          <h6 class="cw-side-title">
-            <svg class="svg-ico svg-ico-sm" style="color: var(--ink-secondary);" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-            Tài liệu lưu trữ
-          </h6>
-          <button type="button" class="btn-row-act" style="opacity: 1;" onclick="window.refreshDetailFiles()" title="Làm mới danh sách tệp">
+      <!-- TAB 1: TRỢ LÝ AI NGỮ CẢNH HỒ SƠ -->
+      <div class="cw-side-pane active" id="cw-side-pane-ai">
+        <div class="case-ai-head">
+          <div class="case-ai-context">
+            <span class="status-dot dot-success"></span>
+            <span class="text-truncate" id="case-ai-scope-label">Đang gắn ngữ cảnh hồ sơ đang mở</span>
+          </div>
+          <button type="button" class="btn-row-act" onclick="window.clearCaseAIChat()" title="Làm mới hội thoại hồ sơ này">
+            <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+
+        <div class="case-ai-chips">
+          <button type="button" class="case-ai-chip" onclick="window.quickAskCaseAI('Tóm tắt ngắn gọn tình trạng, đương sự và vấn đề pháp lý cốt lõi của vụ án này.')">Tóm tắt hồ sơ</button>
+          <button type="button" class="case-ai-chip" onclick="window.quickAskCaseAI('Kiểm tra hồ sơ còn thiếu tài liệu, chứng cứ hoặc thông tin đương sự nào cần bổ sung ngay.')">Soát thiếu sót</button>
+          <button type="button" class="case-ai-chip" onclick="window.quickAskCaseAI('Đề xuất bước tố tụng tiếp theo, thời hạn cần lưu ý và các biểu mẫu nên ban hành.')">Bước tiếp theo</button>
+          <button type="button" class="case-ai-chip" onclick="window.quickAskCaseAI('Nêu các căn cứ pháp luật trọng tâm áp dụng cho quan hệ tranh chấp trong vụ án này.')">Căn cứ pháp lý</button>
+        </div>
+
+        <div class="case-ai-messages" id="case-ai-messages">
+          <div class="case-ai-msg is-ai">
+            Hỏi trực tiếp về hồ sơ này — hệ thống đối chiếu thông tin đương sự, thời hạn giải quyết và dữ liệu đã nạp để đề xuất hướng xử lý.
+          </div>
+        </div>
+
+        <div class="case-ai-footer">
+          <div class="case-ai-attachments" id="case-ai-attachments"></div>
+          <div class="case-ai-input-wrap">
+            <input type="file" id="case-ai-file-input" class="d-none" accept=".docx,.doc,.pdf,image/*" multiple onchange="window.handleCaseAIFileUpload(this)">
+            <button type="button" class="btn-row-act flex-shrink-0" onclick="document.getElementById('case-ai-file-input').click()" title="Đính kèm tài liệu hoặc ảnh">
+              <svg class="svg-ico svg-ico-sm" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <textarea id="case-ai-input" rows="1" placeholder="Hỏi hoặc yêu cầu phân tích hồ sơ này..." oninput="window.autoResizeCaseAIInput(this)" onkeydown="window.handleCaseAIKey(event)"></textarea>
+            <button type="button" id="case-ai-send-btn" class="btn-row-act flex-shrink-0" style="width: 30px; height: 30px; color: var(--accent);" onclick="window.sendCaseAIChat()" title="Gửi">
+              <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TÀI LIỆU DRIVE -->
+      <div class="cw-side-pane" id="cw-side-pane-files">
+        <div class="cw-side-toolbar">
+          <span style="font-size: 13px; font-weight: 600; color: var(--ink-secondary);">Tệp trong thư mục vụ án</span>
+          <button type="button" class="btn-row-act" onclick="window.refreshDetailFiles()" title="Làm mới danh sách tệp">
             <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
         </div>
 
-        <div id="det-files" class="overflow-auto mb-2" style="max-height: 230px;">
-          <div class="text-center p-2" style="color: var(--ink-muted); font-size: 12px;">Chưa mở hồ sơ.</div>
+        <div class="cw-side-scroll" id="det-files">
+          <div class="ui-empty">Chưa mở hồ sơ.</div>
         </div>
 
         <input type="file" id="local-file-uploader" class="d-none" multiple onchange="window.handleLocalFileUpload(this)">
-
-        <div class="d-flex gap-1">
+        <div class="cw-side-foot">
           <button type="button" class="btn-ui flex-grow-1" id="btn-open-drive" onclick="window.openDetailDrive()">Mở thư mục</button>
           <button type="button" class="btn-ui btn-ui-accent flex-grow-1" onclick="document.getElementById('local-file-uploader').click()">Tải tệp lên</button>
         </div>
       </div>
 
-      <!-- TIẾN TRÌNH TỐ TỤNG -->
-      <div class="cw-side-section">
-        <div class="cw-side-head">
-          <h6 class="cw-side-title">
-            <svg class="svg-ico svg-ico-sm" style="color: var(--ink-secondary);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Tiến trình tố tụng
-          </h6>
-          <button type="button" class="btn-ui" style="height: 24px; min-height: 24px; padding: 0 8px; font-size: 11px;" onclick="window.openTaskModal(window.currentCaseId, document.getElementById('det-so').innerText)">
-            + Lên lịch
-          </button>
+      <!-- TAB 3: TIẾN TRÌNH TỐ TỤNG -->
+      <div class="cw-side-pane" id="cw-side-pane-timeline">
+        <div class="cw-side-toolbar">
+          <span style="font-size: 13px; font-weight: 600; color: var(--ink-secondary);">Các mốc làm việc &amp; kết quả</span>
+          <button type="button" class="btn-ui btn-ui-sm" onclick="window.openTaskModal(window.currentCaseId, document.getElementById('det-so').innerText)">+ Lên lịch</button>
         </div>
 
-        <div id="det-timeline-list" class="overflow-auto flex-grow-1" style="min-height: 260px;">
-          <div class="text-center p-3" style="color: var(--ink-muted); font-size: 12px;">Chưa có dữ liệu tiến trình.</div>
+        <div class="cw-side-scroll" id="det-timeline-list">
+          <div class="ui-empty">Chưa có dữ liệu tiến trình.</div>
         </div>
       </div>
+    </aside>
 
-    </div>
   </div>
 </div>
 
 <script>
-  window.switchCaseWorkspaceTab = function(tabKey) {
-    var btnParties = document.getElementById('cw-tab-btn-parties');
-    var btnNotes = document.getElementById('cw-tab-btn-notes');
-    var paneParties = document.getElementById('cw-pane-parties');
-    var paneNotes = document.getElementById('cw-pane-notes');
+  window.activeCaseSectionKey = window.activeCaseSectionKey || 'parties';
+  window.isCaseOverviewMode = false;
 
-    var isNotes = (tabKey === 'notes');
-    if (btnParties) btnParties.classList.toggle('active', !isNotes);
-    if (btnNotes) btnNotes.classList.toggle('active', isNotes);
-    if (paneParties) paneParties.classList.toggle('active', !isNotes);
-    if (paneNotes) paneNotes.classList.toggle('active', isNotes);
+  window.switchCaseSection = function(secKey) {
+    window.activeCaseSectionKey = secKey || 'parties';
+    var map = {
+      parties: 'acc-case-parties',
+      docs: 'acc-case-docs',
+      statements: 'acc-case-statements',
+      agreement: 'acc-case-agreement',
+      narrative: 'acc-case-narrative'
+    };
+
+    ['parties', 'docs', 'statements', 'agreement', 'narrative'].forEach(function(k) {
+      var pill = document.getElementById('cw-nav-' + k);
+      var card = document.getElementById(map[k]);
+      var isMatch = (k === window.activeCaseSectionKey);
+      if (pill) pill.classList.toggle('active', isMatch);
+      if (card) card.classList.toggle('is-active', isMatch);
+    });
+
+    if (window.isCaseOverviewMode) {
+      var targetCard = document.getElementById(map[window.activeCaseSectionKey]);
+      if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
-  function updateCanvasStatusBadge() {
-    var ta = document.getElementById('case_free_narrative_text');
-    var badge = document.getElementById('cw-tab-canvas-status');
-    if (!ta || !badge) return;
-    var hasText = String(ta.value || '').trim().length > 0;
-    if (hasText) {
-      badge.textContent = 'Đã có dữ liệu';
-      badge.classList.add('has-data');
-    } else {
-      badge.textContent = 'Trống';
-      badge.classList.remove('has-data');
+  window.toggleCaseOverviewMode = function() {
+    window.isCaseOverviewMode = !window.isCaseOverviewMode;
+    var wrap = document.getElementById('cw-sections-wrap');
+    var btn = document.getElementById('cw-btn-overview-mode');
+    if (wrap) wrap.classList.toggle('is-overview', window.isCaseOverviewMode);
+    if (btn) {
+      btn.classList.toggle('btn-ui-accent', window.isCaseOverviewMode);
+      btn.innerHTML = window.isCaseOverviewMode
+        ? '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/></svg> Xem từng mục'
+        : '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg> Xem toàn bộ';
     }
-  }
+  };
 
-  (function() {
-    var ta = document.getElementById('case_free_narrative_text');
-    if (!ta) return;
-    var desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
-    if (desc) {
-      try {
-        Object.defineProperty(ta, 'value', {
-          get: function() { return desc.get.call(this); },
-          set: function(val) { desc.set.call(this, val); updateCanvasStatusBadge(); }
-        });
-      } catch (e) {}
+  window.toggleCaseAccordion = function(id) {
+    var reverseMap = {
+      'acc-case-parties': 'parties',
+      'acc-case-docs': 'docs',
+      'acc-case-statements': 'statements',
+      'acc-case-agreement': 'agreement',
+      'acc-case-narrative': 'narrative'
+    };
+    if (reverseMap[id]) window.switchCaseSection(reverseMap[id]);
+  };
+
+  window.switchCaseSideTab = function(tabKey) {
+    ['ai', 'files', 'timeline'].forEach(function(k) {
+      var btn = document.getElementById('cw-side-tab-' + k);
+      var pane = document.getElementById('cw-side-pane-' + k);
+      var active = (k === tabKey);
+      if (btn) btn.classList.toggle('active', active);
+      if (pane) pane.classList.toggle('active', active);
+    });
+  };
+
+  window.caseVarSaveTimer = null;
+
+  window.syncCaseVarField = function(el) {
+    if (!el) return;
+    var key = el.getAttribute('data-var-key');
+    if (!key) return;
+    window.currentCaseVariables = window.currentCaseVariables || {};
+    window.currentCaseVariables[key] = el.value;
+    if (key.includes('Lời khai')) {
+      window.currentCaseNarratives = window.currentCaseNarratives || {};
+      window.currentCaseNarratives[key] = el.value;
     }
-    ta.addEventListener('input', updateCanvasStatusBadge);
-    updateCanvasStatusBadge();
-  })();
+    window.refreshCaseAccordionBadges();
+
+    clearTimeout(window.caseVarSaveTimer);
+    var targetCaseId = window.currentCaseId;
+    var ind = document.getElementById('open_canvas_autosave_indicator');
+    if (ind) ind.innerHTML = '<span style="color:var(--warning);">Đang lưu...</span>';
+    window.caseVarSaveTimer = setTimeout(function() {
+      if (!targetCaseId) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (window.currentCaseId !== targetCaseId || !ind) return;
+          if (res && res.success) {
+            ind.innerHTML = '<span style="color:var(--success);">Đã lưu</span>';
+            setTimeout(function() { if (ind) ind.innerHTML = ''; }, 2400);
+          } else {
+            ind.innerHTML = '<span style="color:var(--danger);">Lỗi lưu dữ liệu</span>';
+          }
+        })
+        .api_LuuThongSoNghiepVuAn({
+          idVuAn: targetCaseId,
+          variables: window.currentCaseVariables,
+          narratives: window.currentCaseNarratives || {}
+        });
+    }, 1000);
+  };
+
+  window.populateCaseAccordionFields = function(vars, narratives) {
+    vars = vars || window.currentCaseVariables || {};
+    narratives = narratives || window.currentCaseNarratives || {};
+    document.querySelectorAll('#view-detail [data-var-key]').forEach(function(el) {
+      var k = el.getAttribute('data-var-key');
+      el.value = vars[k] || narratives[k] || '';
+    });
+    window.refreshCaseAccordionBadges();
+  };
+
+  window.refreshCaseAccordionBadges = function() {
+    var setBadge = function(id, hasData, textOn, textOff) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = hasData ? textOn : textOff;
+      el.className = 'micro-flag ' + (hasData ? 'micro-flag-ok' : 'badge-elegant neutral');
+    };
+
+    var hasDocs = Boolean(
+      (document.getElementById('case_var_receipt') && document.getElementById('case_var_receipt').value.trim()) ||
+      (document.getElementById('case_var_evidence') && document.getElementById('case_var_evidence').value.trim())
+    );
+    setBadge('cw-badge-docs', hasDocs, 'Có', 'Trống');
+
+    var stmtCount = ['case_var_stmt_nd', 'case_var_stmt_bd', 'case_var_stmt_lq', 'case_var_stmt_lc']
+      .filter(function(id) { var el = document.getElementById(id); return el && el.value.trim(); }).length;
+    setBadge('cw-badge-statements', stmtCount > 0, stmtCount + '/4', 'Trống');
+
+    var agreeCount = ['case_var_agreement_full', 'case_var_marriage', 'case_var_children', 'case_var_support', 'case_var_fee_agree', 'case_var_assets', 'case_var_credit']
+      .filter(function(id) { var el = document.getElementById(id); return el && el.value.trim(); }).length;
+    setBadge('cw-badge-agreement', agreeCount > 0, agreeCount + ' mục', 'Trống');
+
+    var ta = document.getElementById('case_free_narrative_text');
+    var hasNarrative = Boolean(ta && ta.value.trim());
+    setBadge('cw-tab-canvas-status', hasNarrative, 'Có', 'Trống');
+  };
+
+  window.insertPlaceholderToCanvas = function(selectEl) {
+    if (!selectEl || !selectEl.value) return;
+    var textarea = document.getElementById('case_free_narrative_text');
+    if (!textarea) return;
+    var cur = textarea.value;
+    textarea.value = cur.trim() ? (cur + '\n' + selectEl.value + ': ') : (selectEl.value + ': ');
+    selectEl.value = '';
+    if (typeof window.saveOpenCanvasText === 'function') window.saveOpenCanvasText();
+  };
 
   function copyCanvasContent() {
     var ta = document.getElementById('case_free_narrative_text');
-    if (!ta || !ta.value.trim()) {
-      AppUI.showToast('Nội dung đang trống.', 'info');
-      return;
-    }
-    navigator.clipboard.writeText(ta.value.trim()).then(function() {
-      AppUI.showToast('Đã sao chép.', 'success');
+    if (!ta || !ta.value.trim()) { AppUI.showToast('Nội dung đang trống.', 'info'); return; }
+    navigator.clipboard.writeText(ta.value).then(function() {
+      AppUI.showToast('Đã sao chép nội dung hồ sơ.', 'success');
     }).catch(function() {
       AppUI.showToast('Không thể sao chép.', 'info');
     });
   }
 
-  window.insertPlaceholderToCanvas = function(selectEl) {
-    var val = selectEl.value;
-    if (!val) return;
-    var textarea = document.getElementById('case_free_narrative_text');
-    if (!textarea) return;
-
-    var curText = textarea.value;
-    textarea.value = curText.trim() ? (curText + '\n' + val + ': ') : (val + ': ');
-    textarea.focus();
-    selectEl.value = '';
-    if (typeof window.saveOpenCanvasText === 'function') window.saveOpenCanvasText();
-  };
-
   window.downloadCaseZip = function() {
     var el = document.getElementById('btn-open-drive');
     var folderUrl = el ? el.getAttribute('data-url') : '';
     if (!folderUrl || !folderUrl.includes('http')) {
-      AppUI.alert('Thông báo', 'Hồ sơ chưa có thư mục lưu trữ.');
+      AppUI.alert('Chưa có thư mục', 'Hồ sơ chưa liên kết thư mục Drive.');
       return;
     }
     AppUI.showToast('Đang nén toàn bộ hồ sơ...', '');
     google.script.run
       .withSuccessHandler(function(res) {
         AppUI.hideToast();
-        if (res && res.success && res.zipUrl) {
-          window.open(res.zipUrl, '_blank');
-        } else {
-          AppUI.alert('Thông báo', res ? res.error : 'Không thể nén thư mục.');
-        }
+        if (res && res.success && res.zipUrl) window.open(res.zipUrl, '_blank');
+        else AppUI.alert('Thông báo', res ? res.error : 'Không thể nén thư mục.');
       })
       .withFailureHandler(function(err) {
         AppUI.hideToast();
@@ -823,4 +1221,278 @@
       })
       .api_ZipThuMucVuAn(folderUrl);
   };
+
+  window.caseChatHistoryMap = window.caseChatHistoryMap || {};
+  window.caseAIAttachments = [];
+  window.isCaseAIThinking = false;
+
+  function cAiEscape(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  window.renderCaseAIChatForCurrent = function() {
+    var box = document.getElementById('case-ai-messages');
+    var scopeLbl = document.getElementById('case-ai-scope-label');
+    if (!box) return;
+    var cid = window.currentCaseId || 'DEFAULT';
+    var soTL = (document.getElementById('det-so') && document.getElementById('det-so').innerText !== '---')
+      ? document.getElementById('det-so').innerText
+      : 'hồ sơ đang mở';
+    if (scopeLbl) scopeLbl.textContent = 'Ngữ cảnh: ' + soTL;
+
+    var history = window.caseChatHistoryMap[cid] || [];
+    if (history.length === 0) {
+      box.innerHTML = '<div class="case-ai-msg is-ai">Hỏi trực tiếp về <b>' + cAiEscape(soTL) + '</b> — hệ thống đối chiếu đương sự, thời hạn và dữ liệu hồ sơ để đề xuất hướng xử lý.</div>';
+      return;
+    }
+    box.innerHTML = history.map(function(m) {
+      return '<div class="case-ai-msg ' + (m.role === 'user' ? 'is-user' : 'is-ai') + '">' + m.html + '</div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  };
+
+  window.clearCaseAIChat = function() {
+    var cid = window.currentCaseId || 'DEFAULT';
+    window.caseChatHistoryMap[cid] = [];
+    window.renderCaseAIChatForCurrent();
+    AppUI.showToast('Đã làm mới hội thoại của hồ sơ này.', 'info');
+  };
+
+  window.autoResizeCaseAIInput = function(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+  };
+
+  window.handleCaseAIKey = function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); window.sendCaseAIChat(); }
+  };
+
+  window.handleCaseAIFileUpload = function(input) {
+    if (!input.files || input.files.length === 0) return;
+    Array.from(input.files).forEach(function(file) {
+      if (typeof window.compressImageFile === 'function') {
+        window.compressImageFile(file, 1200, 0.72, function(res) {
+          window.caseAIAttachments.push({
+            id: 'cai_' + Date.now() + Math.floor(Math.random() * 100),
+            name: res.name, mimeType: res.mimeType, base64: res.base64, dataUrl: res.dataUrl
+          });
+          window.renderCaseAIAttachments();
+        });
+      }
+    });
+    input.value = '';
+  };
+
+  window.renderCaseAIAttachments = function() {
+    var zone = document.getElementById('case-ai-attachments');
+    if (!zone) return;
+    if (!window.caseAIAttachments.length) { zone.classList.remove('active'); zone.innerHTML = ''; return; }
+    zone.classList.add('active');
+    zone.innerHTML = window.caseAIAttachments.map(function(att) {
+      var thumb = att.mimeType.startsWith('image/')
+        ? '<img src="' + att.dataUrl + '" alt="">'
+        : '<svg class="svg-ico svg-ico-sm" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+      return '<div class="copilot-thumb-item" title="' + cAiEscape(att.name) + '">' + thumb +
+        '<button type="button" class="copilot-thumb-del" onclick="window.removeCaseAIAttachment(\'' + att.id + '\')">×</button>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.removeCaseAIAttachment = function(id) {
+    window.caseAIAttachments = window.caseAIAttachments.filter(function(a) { return a.id !== id; });
+    window.renderCaseAIAttachments();
+  };
+
+  window.quickAskCaseAI = function(promptText) {
+    var input = document.getElementById('case-ai-input');
+    if (!input) return;
+    input.value = promptText;
+    window.sendCaseAIChat();
+  };
+
+  window.sendCaseAIChat = function() {
+    if (window.isCaseAIThinking) return;
+    var input = document.getElementById('case-ai-input');
+    var box = document.getElementById('case-ai-messages');
+    var sendBtn = document.getElementById('case-ai-send-btn');
+    if (!input || !box) return;
+
+    var msg = input.value.trim();
+    if (!msg && window.caseAIAttachments.length === 0) return;
+
+    var cid = window.currentCaseId || 'DEFAULT';
+    window.caseChatHistoryMap[cid] = window.caseChatHistoryMap[cid] || [];
+
+    var userHtml = cAiEscape(msg).replace(/\n/g, '<br>');
+    if (window.caseAIAttachments.length > 0) {
+      userHtml += (userHtml ? '<br>' : '') + window.caseAIAttachments.map(function(f) {
+        return '<span class="micro-flag micro-flag-info mt-1 me-1">' + cAiEscape(f.name) + '</span>';
+      }).join('');
+    }
+    window.caseChatHistoryMap[cid].push({ role: 'user', html: userHtml || 'Đã đính kèm tài liệu.' });
+    window.renderCaseAIChatForCurrent();
+
+    input.value = '';
+    input.style.height = 'auto';
+
+    var attachmentsPayload = window.caseAIAttachments.map(function(f) {
+      return { fileName: f.name, mimeType: f.mimeType, base64Data: f.base64 };
+    });
+    window.caseAIAttachments = [];
+    window.renderCaseAIAttachments();
+
+    var loadingEl = document.createElement('div');
+    loadingEl.className = 'ai-typing-indicator';
+    loadingEl.innerHTML = '<span></span><span></span><span></span>';
+    box.appendChild(loadingEl);
+    box.scrollTop = box.scrollHeight;
+
+    window.isCaseAIThinking = true;
+    if (sendBtn) sendBtn.disabled = true;
+
+    var caseObj = (window.currentCaseData && window.currentCaseData.info)
+      ? window.currentCaseData.info
+      : ((window.G_An || []).find(function(c) { return c.id === cid; }) || { soTL: (document.getElementById('det-so') ? document.getElementById('det-so').innerText : '') });
+    var parties = (window.currentCaseData && window.currentCaseData.ds) ? window.currentCaseData.ds : [];
+
+    var now = new Date();
+    var currentDateVN = ('0' + now.getDate()).slice(-2) + '/' + ('0' + (now.getMonth() + 1)).slice(-2) + '/' + now.getFullYear();
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        window.isCaseAIThinking = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (loadingEl.parentNode) loadingEl.remove();
+
+        var replyHtml = '';
+        if (res && res.success) {
+          replyHtml = typeof window.formatCopilotMarkdown === 'function'
+            ? window.formatCopilotMarkdown(res.reply || '')
+            : cAiEscape(res.reply || '').replace(/\n/g, '<br>');
+        } else {
+          replyHtml = '<span style="color:var(--danger);">' + cAiEscape(res ? res.error : 'Không nhận được phản hồi.') + '</span>';
+        }
+        window.caseChatHistoryMap[cid] = window.caseChatHistoryMap[cid] || [];
+        window.caseChatHistoryMap[cid].push({ role: 'ai', html: replyHtml });
+        if (window.currentCaseId === cid || cid === 'DEFAULT') window.renderCaseAIChatForCurrent();
+      })
+      .withFailureHandler(function(err) {
+        window.isCaseAIThinking = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (loadingEl.parentNode) loadingEl.remove();
+
+        window.caseChatHistoryMap[cid] = window.caseChatHistoryMap[cid] || [];
+        window.caseChatHistoryMap[cid].push({ role: 'ai', html: '<span style="color:var(--danger);">Lỗi kết nối: ' + cAiEscape(err.message) + '</span>' });
+        if (window.currentCaseId === cid || cid === 'DEFAULT') window.renderCaseAIChatForCurrent();
+      })
+      .api_AskGeminiCopilot(msg, {
+        scope: 'CASE', caseInfo: caseObj, caseParties: parties,
+        variables: window.currentCaseVariables || {}, currentDateVN: currentDateVN, attachments: attachmentsPayload
+      });
+  };
+
+  (function() {
+    var detSo = document.getElementById('det-so');
+    var detThoiHan = document.getElementById('det-thoihan');
+    var detTrangThai = document.getElementById('det-trangthai');
+    var countdownEl = document.getElementById('det-countdown-pill');
+
+    function updateCountdownPill() {
+      if (!countdownEl || !detThoiHan || !detTrangThai) return;
+      var statusTxt = (detTrangThai.innerText || '').trim();
+      var hanTxt = (detThoiHan.innerText || '').trim();
+
+      if (statusTxt === 'Đã giải quyết') {
+        countdownEl.textContent = 'Đã hoàn thành';
+        countdownEl.className = 'micro-flag micro-flag-ok';
+        return;
+      }
+      if (statusTxt === 'Tạm đình chỉ') {
+        countdownEl.textContent = 'Đang tạm đình chỉ';
+        countdownEl.className = 'micro-flag badge-elegant neutral';
+        return;
+      }
+
+      var m = hanTxt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) { countdownEl.className = 'micro-flag badge-elegant neutral d-none'; return; }
+
+      var hanDate = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var diffDays = Math.ceil((hanDate.getTime() - today.getTime()) / 86400000);
+
+      if (diffDays < 0) {
+        countdownEl.textContent = 'Quá hạn ' + Math.abs(diffDays) + ' ngày';
+        countdownEl.className = 'micro-flag micro-flag-danger';
+      } else if (diffDays === 0) {
+        countdownEl.textContent = 'Hết hạn hôm nay';
+        countdownEl.className = 'micro-flag micro-flag-danger';
+      } else if (diffDays <= 15) {
+        countdownEl.textContent = 'Còn ' + diffDays + ' ngày';
+        countdownEl.className = 'micro-flag micro-flag-warn';
+      } else {
+        countdownEl.textContent = 'Còn ' + diffDays + ' ngày';
+        countdownEl.className = 'micro-flag micro-flag-info';
+      }
+    }
+
+    if (detThoiHan) new MutationObserver(updateCountdownPill).observe(detThoiHan, { childList: true, characterData: true, subtree: true });
+    if (detTrangThai) new MutationObserver(updateCountdownPill).observe(detTrangThai, { childList: true, characterData: true, subtree: true });
+
+    if (detSo) {
+      new MutationObserver(function() {
+        window.renderCaseAIChatForCurrent();
+        setTimeout(function() { window.populateCaseAccordionFields(); }, 180);
+      }).observe(detSo, { childList: true, attributes: true, attributeFilter: ['data-id'] });
+    }
+
+    var partiesRoot = document.getElementById('parties-editor-root');
+    if (partiesRoot) {
+      var updatePartyCount = function() {
+        var count = partiesRoot.querySelectorAll('.pf-item').length;
+        var badge = document.getElementById('cw-badge-parties');
+        if (badge) {
+          badge.textContent = count > 0 ? String(count) : '0';
+          badge.className = 'micro-flag ' + (count > 0 ? 'micro-flag-info' : 'badge-elegant neutral');
+        }
+      };
+      new MutationObserver(updatePartyCount).observe(partiesRoot, { childList: true, subtree: true });
+      updatePartyCount();
+    }
+
+    var filesBox = document.getElementById('det-files');
+    if (filesBox) {
+      new MutationObserver(function() {
+        var n = filesBox.querySelectorAll('.file-item-row').length;
+        var el = document.getElementById('cw-count-files');
+        if (el) el.textContent = n > 0 ? ('(' + n + ')') : '';
+      }).observe(filesBox, { childList: true });
+    }
+
+    var tlBox = document.getElementById('det-timeline-list');
+    if (tlBox) {
+      new MutationObserver(function() {
+        var n = tlBox.querySelectorAll('.timeline-item').length;
+        var el = document.getElementById('cw-count-timeline');
+        if (el) el.textContent = n > 0 ? ('(' + n + ')') : '';
+      }).observe(tlBox, { childList: true, subtree: true });
+    }
+
+    var ta = document.getElementById('case_free_narrative_text');
+    if (ta) {
+      var desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+      if (desc) {
+        try {
+          Object.defineProperty(ta, 'value', {
+            get: function() { return desc.get.call(this); },
+            set: function(val) { desc.set.call(this, val); window.refreshCaseAccordionBadges(); }
+          });
+        } catch (e) {}
+      }
+      ta.addEventListener('input', window.refreshCaseAccordionBadges);
+    }
+
+    window.refreshCaseAccordionBadges();
+  })();
 </script>

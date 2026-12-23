@@ -2,7 +2,7 @@
 /**
  * =========================================================================
  * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
- * TỆP: JS_ThongSoNghiepVu.html — Bộ nhớ vụ án, nội dung & chụp tài liệu
+ * TỆP: JS_ThongSoNghiepVu.html — Quản lý nội dung vụ án & Chụp tài liệu nhiều trang
  * =========================================================================
  */
 
@@ -11,8 +11,15 @@ window.currentCaseNarratives = window.currentCaseNarratives || {};
 window.openCanvasAutoSaveTimer = null;
 window.stagedOcrPhotos = [];
 
+function tsEscapeHtml(str) {
+  return String(str === undefined || str === null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 // =========================================================================
-// 1. NẠP VÀ HIỂN THỊ DỮ LIỆU TỪ BỘ NHỚ HỒ SƠ LÊN VÙNG NỘI DUNG
+// 1. NẠP DỮ LIỆU TỪ DRIVE LÊN VÙNG NỘI DUNG VỤ ÁN
 // =========================================================================
 
 window.renderAllSavedVariableCards = function(v, loaiAn, narratives) {
@@ -51,7 +58,7 @@ window.renderAllSavedVariableCards = function(v, loaiAn, narratives) {
   ].forEach(function(key) {
     var txt = narratives[key] || v[key];
     if (txt && String(txt).trim() !== "" && !lkParts.includes(txt)) {
-      lkParts.push(txt.startsWith("-") ? txt : ("- " + key.replace(/[{}]/g, "") + ":\n" + txt));
+      lkParts.push(txt.startsWith("-") ? txt : ('- ' + key.replace(/[{}]/g, "") + ':\n' + txt));
     }
   });
   if (lkParts.length > 0) {
@@ -75,7 +82,6 @@ window.renderAllSavedVariableCards = function(v, loaiAn, narratives) {
   } else {
     var tsParts = [];
     var isHNGD = loaiAn && (loaiAn.includes("Hôn nhân") || loaiAn.includes("3."));
-
     if (isHNGD) {
       if (v["{Quan hệ hôn nhân}"] || v["{Thỏa thuận ly hôn}"]) tsParts.push("1. Về quan hệ hôn nhân: " + (v["{Quan hệ hôn nhân}"] || v["{Thỏa thuận ly hôn}"]));
       if (v["{Thỏa thuận con chung}"] || v["{Con chung}"]) tsParts.push("2. Về con chung: " + (v["{Thỏa thuận con chung}"] || v["{Con chung}"]));
@@ -88,7 +94,6 @@ window.renderAllSavedVariableCards = function(v, loaiAn, narratives) {
       if (v["{Thỏa thuận chi phí tố tụng}"]) tsParts.push("3. Về chi phí tố tụng: " + v["{Thỏa thuận chi phí tố tụng}"]);
       if (v["{Thỏa thuận án phí}"] || v["{Án phí}"]) tsParts.push("4. Về án phí: " + (v["{Thỏa thuận án phí}"] || v["{Án phí}"]));
     }
-
     if (tsParts.length > 0) {
       compiledSections.push("[NỘI DUNG THỎA THUẬN HÒA GIẢI]:\n" + tsParts.join("\n"));
     }
@@ -98,7 +103,7 @@ window.renderAllSavedVariableCards = function(v, loaiAn, narratives) {
 };
 
 // =========================================================================
-// 2. TỰ ĐỘNG LƯU NGẦM & TÁCH CÁC MỤC THÔNG SỐ
+// 2. TỰ ĐỘNG LƯU & BÓC TÁCH THÔNG SỐ TỪ NỘI DUNG VỤ ÁN
 // =========================================================================
 
 window.saveOpenCanvasText = function() {
@@ -283,7 +288,7 @@ window.saveCaseVariables = function(isAuto) {
       var ind = document.getElementById('open_canvas_autosave_indicator');
       if (res && res.success && ind) {
         ind.innerHTML = '<span style="color:var(--success);">Đã tự động lưu</span>';
-        setTimeout(function() { if (ind) ind.innerHTML = ''; }, 2500);
+        setTimeout(function() { if (ind) ind.innerHTML = ''; }, 2400);
       }
     })
     .api_LuuThongSoNghiepVuAn({
@@ -295,8 +300,8 @@ window.saveCaseVariables = function(isAuto) {
 
 window.clearCanvasDataWithConfirm = function() {
   AppUI.confirm(
-    "Xác nhận xóa nội dung",
-    "Xóa toàn bộ lời khai và thông số đã lưu của hồ sơ này để nhập lại từ đầu?",
+    "Xóa nội dung hồ sơ",
+    "Xóa toàn bộ nội dung lời khai và thông số đã ghi nhận của vụ án này?",
     "danger",
     function() {
       var textarea = document.getElementById('case_free_narrative_text');
@@ -304,13 +309,13 @@ window.clearCanvasDataWithConfirm = function() {
       window.currentCaseVariables = {};
       window.currentCaseNarratives = {};
       window.saveCaseVariables(false);
-      AppUI.showToast("Đã xóa nội dung hồ sơ.", "success");
+      AppUI.showToast("Đã xóa nội dung.", "success");
     }
   );
 };
 
 // =========================================================================
-// 3. ĐÓNG GÓI BIẾN ĐỘNG CHO TRỘN VĂN BẢN
+// 3. TỔNG HỢP BIẾN ĐỘNG CHO TRỘN VĂN BẢN
 // =========================================================================
 
 window.compileDynamicVariables = function(vars, currentA4Parties) {
@@ -388,17 +393,16 @@ window.compileDynamicVariables = function(vars, currentA4Parties) {
 };
 
 // =========================================================================
-// 4. CHỤP VÀ TRÍCH XUẤT NHIỀU TRANG TÀI LIỆU
+// 4. CHỤP VÀ TRÍCH XUẤT TÀI LIỆU NHIỀU TRANG
 // =========================================================================
 
 window.handleMultiPhotoSelect = function(input) {
   if (!input.files || input.files.length === 0) return;
   var files = Array.from(input.files);
   var idVuAn = window.currentCaseId;
-
   if (!idVuAn) return AppUI.alert("Thông báo", "Vui lòng mở một hồ sơ vụ án trước khi chụp tài liệu.");
 
-  AppUI.showToast("Đang xử lý " + files.length + " ảnh...", "");
+  AppUI.showToast('Đang xử lý ' + files.length + ' ảnh...', '');
   var processed = 0;
 
   files.forEach(function(file) {
@@ -429,12 +433,12 @@ window.renderOcrStagingModal = function() {
       '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
         '<div class="modal-content">' +
           '<div class="modal-header">' +
-            '<h6 class="modal-title">Danh sách ảnh tài liệu (<span id="ocr_staging_count">' + count + '</span> trang)</h6>' +
+            '<h6 class="modal-title">Danh sách ảnh chụp tài liệu (<span id="ocr_staging_count">' + count + '</span> trang)</h6>' +
             '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>' +
           '</div>' +
           '<div class="modal-body">' +
             '<div class="mb-3" style="font-size:12px; color:var(--ink-secondary);">' +
-              'Có thể chụp thêm các trang tiếp theo trước khi trích xuất để hệ thống đọc liền mạch toàn bộ văn bản.' +
+              'Có thể chụp thêm các trang tiếp theo trước khi trích xuất toàn bộ nội dung tài liệu.' +
             '</div>' +
             '<div class="row g-2" id="ocr_staging_gallery"></div>' +
           '</div>' +
@@ -458,8 +462,8 @@ window.renderOcrStagingModal = function() {
     return '<div class="col-4 col-md-3 position-relative" id="thumb_' + item.id + '">' +
       '<div class="border rounded p-1 bg-white text-center" style="border-color:var(--line) !important;">' +
         '<img src="' + item.dataUrl + '" style="height:110px; width:100%; object-fit:cover; border-radius:4px;">' +
-        '<div class="mt-1" style="font-size:11px; color:var(--ink-muted);">Trang ' + (idx + 1) + '</div>' +
-        '<button type="button" class="btn-row-act position-absolute" style="top:6px; right:10px; width:22px; height:22px; background:#ffffff !important; border-color:var(--line) !important; color:var(--danger) !important; opacity:1;" onclick="window.removeStagedOcrPhoto(\'' + item.id + '\')" title="Xóa trang">&times;</button>' +
+        '<div class="text-truncate mt-1" style="font-size:11px; color:var(--ink-muted);">Trang ' + (idx + 1) + '</div>' +
+        '<button type="button" class="btn-ui btn-ui-danger position-absolute" style="top:4px; right:8px; width:20px !important; height:20px !important; min-height:20px !important; padding:0 !important; font-size:12px !important;" onclick="window.removeStagedOcrPhoto(\'' + item.id + '\')">&times;</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -486,14 +490,14 @@ window.executeMultiPhotoExtraction = function() {
   var modalEl = document.getElementById('modalOcrStaging');
   if (modalEl) bootstrap.Modal.getInstance(modalEl).hide();
 
-  AppUI.showToast("Đang đọc và trích xuất " + window.stagedOcrPhotos.length + " trang tài liệu...", "");
+  AppUI.showToast('Đang đọc và trích xuất ' + window.stagedOcrPhotos.length + ' trang tài liệu...', '');
 
   google.script.run
     .withSuccessHandler(function(res) {
       AppUI.hideToast();
       window.stagedOcrPhotos = [];
       if (res && res.success) {
-        window.handleIngestedEvidenceResult(res, "Ảnh chụp tài liệu");
+        window.handleIngestedEvidenceResult(res, "Ảnh chụp nhiều trang");
       } else {
         AppUI.alert("Lỗi trích xuất", res ? res.error : "Không thể đọc nội dung tài liệu.");
       }
@@ -503,6 +507,6 @@ window.executeMultiPhotoExtraction = function() {
       window.stagedOcrPhotos = [];
       AppUI.showToast("Lỗi kết nối: " + err.message, "error");
     })
-    .api_ParseEvidenceDocument(idVuAn, "Anh_tai_lieu.jpg", "image/jpeg", null, null, window.stagedOcrPhotos);
+    .api_ParseEvidenceDocument(idVuAn, "Anh_chup_nhieu_trang.jpg", "image/jpeg", null, null, window.stagedOcrPhotos);
 };
 </script>
