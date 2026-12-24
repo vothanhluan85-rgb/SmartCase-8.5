@@ -2,7 +2,7 @@
 /**
  * =========================================================================
  * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
- * TỆP: JS_NghiepVu_Don.html — Hoàn chỉnh (3 dòng chuẩn · Auto-save cả đơn mới)
+ * TỆP: JS_NghiepVu_Don.html — Quản lý Sổ nhận đơn, SMS, OCR & Trộn văn bản đơn
  * =========================================================================
  */
 
@@ -124,6 +124,24 @@ function formatDonPhoneFlat(raw) {
   return digits;
 }
 
+function donGetSmsCourtPrefix() {
+  var raw = "";
+  try {
+    var cached = sessionStorage.getItem("judgeConfigV78");
+    if (cached) {
+      var cfg = JSON.parse(cached);
+      if (cfg && cfg.TEN_TOA_AN) raw = String(cfg.TEN_TOA_AN).trim();
+    }
+  } catch (e) {}
+  if (!raw) {
+    var hEl = document.getElementById("header-ten-toa");
+    if (hEl && hEl.innerText) raw = hEl.innerText.trim();
+  }
+  if (!raw) raw = "Toa an nhan dan";
+  var clean = typeof window.removeAccents === "function" ? window.removeAccents(raw) : raw;
+  return clean.replace(/^Toa an nhan dan\b/i, "TAND");
+}
+
 window.validateDonData = function(parties) {
   var warnings = [];
   var quanHeEl = document.getElementById("don_quanHe");
@@ -233,7 +251,7 @@ window.handleScanPetitionOCR = function(input) {
 };
 
 /* =========================================================================
-   2. ĐƯƠNG SỰ ĐƠN: 3 DÒNG CHUẨN · SĐT PHẲNG · MENU ⋮ GỌN · KHÔNG NÚT XONG
+   2. ĐƯƠNG SỰ ĐƠN (3 DÒNG CHUẨN · SĐT PHẲNG · MENU GỌN)
    ========================================================================= */
 
 window.updateQuanHeDatalist = function() {
@@ -330,7 +348,6 @@ window.syncDonPartyGroupSummary = function(groupEl) {
       html += '<p class="don-read-line d-flex align-items-center flex-wrap gap-3">' + contact0.join("") + "</p>";
     }
   } else {
-    // Nhiều người cùng địa chỉ: mỗi người hiện rõ Dòng 1 + Dòng SĐT/CCCD riêng; Dòng Địa chỉ chung ở dưới cùng
     members.forEach(function(m, i) {
       var xh = (m.xh && m.xh !== "Tổ chức") ? (donEscHtml(m.xh === "Ông/Bà" ? "Ông/bà" : m.xh) + " ") : "";
       var line1 = xh + '<span class="don-read-name">' + donEscHtml(m.ten) + "</span>" +
@@ -487,7 +504,6 @@ window.addMemberToGroup = function(containerOrBtn, textColor, memberData) {
   var groupEl = containerOrBtn.closest(".don-party-group");
   var container = groupEl ? groupEl.querySelector(".group-members-container") : containerOrBtn;
 
-  // Nếu bấm "Thêm người cùng địa chỉ" từ menu ⋮ khi đang ở chế độ xem thì mở sửa luôn
   var triggeredFromMenu = !(containerOrBtn instanceof HTMLElement && containerOrBtn.classList.contains("group-members-container"));
   if (triggeredFromMenu && groupEl && !groupEl.classList.contains("is-editing")) {
     window.openDonPartyInline(groupEl);
@@ -513,7 +529,6 @@ window.addMemberToGroup = function(containerOrBtn, textColor, memberData) {
   var icoX   = '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
   var icoSms = '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
 
-  // ĐÚNG THỨ TỰ: Dòng 1 (Danh xưng, Họ tên, Năm sinh) · Dòng SĐT & CCCD riêng của người đó (Địa chỉ đặt chung ngay dưới nhóm)
   var memberHtmlArr = [
     '<div class="member-item don-edit-member">',
     '  <div class="don-edit-row">',
@@ -618,8 +633,13 @@ window.moModalThemDonMoi = function() {
   window.addPartyGroupV76("NKK");
   window.addPartyGroupV76("NBK");
 
+  var defaultTP = "";
+  if (window.G_CurrentUser && window.G_CurrentUser.rawRole !== "VAN_THU" && window.G_CurrentUser.judgeName) {
+    defaultTP = window.G_CurrentUser.judgeName;
+  }
+
   window.setValueSafe("don_quanHe", "");
-  window.setValueSafe("don_thamPhan", "");
+  window.setValueSafe("don_thamPhan", defaultTP);
   window.setValueSafe("don_giaTri", "");
   if (document.getElementById("don_trangThai_display")) document.getElementById("don_trangThai_display").value = "Chưa xử lý";
   window.setValueSafe("don_ghiChu", "");
@@ -745,6 +765,7 @@ window.loadDanhSachDon = function(isForceRefresh) {
         return;
       }
       window.G_Don = data || [];
+      if (typeof window.populateUnitJudgeFilters === "function") window.populateUnitJudgeFilters();
       window.requestAnimationFrame(function() { window.runFilterDonEngine(true); });
     })
     .withFailureHandler(function(err) {
@@ -783,9 +804,16 @@ window.runFilterDonEngine = function(isFromLoad) {
   }
 
   var sourceList = window.G_Don || [];
-  updateDonTabCounts(sourceList);
+  var tpSelect = document.getElementById("don_filter_thamPhan");
+  var filterTP = (tpSelect && !tpSelect.classList.contains("d-none") && tpSelect.value) ? tpSelect.value : "ALL";
 
-  if (sourceList.length === 0) {
+  var scopedList = (filterTP && filterTP !== "ALL")
+    ? sourceList.filter(function(d) { return String(d.thamPhan || "").toLowerCase() === String(filterTP).toLowerCase(); })
+    : sourceList;
+
+  updateDonTabCounts(scopedList);
+
+  if (scopedList.length === 0) {
     if (typeof window.renderDonTable === "function") window.renderDonTable([]);
     return;
   }
@@ -795,8 +823,8 @@ window.runFilterDonEngine = function(isFromLoad) {
   var currentTab = window.currentDonStatusTab || "ALL";
   var displayList = [];
 
-  for (var i = 0; i < sourceList.length; i++) {
-    var don = sourceList[i];
+  for (var i = 0; i < scopedList.length; i++) {
+    var don = scopedList[i];
     var ttLower = String(don.trangThai || "").toLowerCase();
 
     if (currentTab !== "ALL") {
@@ -821,7 +849,7 @@ window.runFilterDonEngine = function(isFromLoad) {
 };
 
 /* =========================================================================
-   4. BẢNG SỔ NHẬN ĐƠN (8 CỘT · 1 NÚT "XỬ LÝ ĐƠN ▾")
+   4. BẢNG SỔ NHẬN ĐƠN
    ========================================================================= */
 
 window.markDonAsDoneQuick = function(idDon) {
@@ -863,6 +891,10 @@ window.markDonAsDoneQuick = function(idDon) {
 
 window.confirmDeleteSingleDon = function(idDon, soDon) {
   if (!idDon) return;
+  if (window.G_CurrentUser && window.G_CurrentUser.canDeleteCase === false) {
+    if (typeof AppUI !== "undefined") AppUI.alert("Không đủ quyền", "Tài khoản hiện tại không có quyền xóa hồ sơ đơn.");
+    return;
+  }
   if (typeof AppUI !== "undefined") {
     AppUI.confirm("Xác nhận xóa đơn", "Xóa vĩnh viễn hồ sơ đơn <b>" + donEscHtml(soDon || idDon) + "</b>?", "danger", function() {
       AppUI.showToast("Đang xóa...", "");
@@ -1016,7 +1048,7 @@ window.renderDonTable = function(data) {
 };
 
 /* =========================================================================
-   5. THU THẬP ĐƯƠNG SỰ (SĐT & CCCD RIÊNG) & AUTO-SAVE (CẢ ĐƠN MỚI)
+   5. THU THẬP ĐƯƠNG SỰ & AUTO-SAVE
    ========================================================================= */
 
 function collectDonPartiesFromDetailDOM(existingDon) {
@@ -1085,6 +1117,13 @@ window.luuThongTinDon = function(isAutoSave) {
   var existingDon = (curId && !curId.includes("TEMP_") && window.G_Don) ? window.G_Don.find(function(d) { return d.id === curId; }) : null;
   var collected = collectDonPartiesFromDetailDOM(existingDon);
 
+  var tpInputVal = document.getElementById("don_thamPhan").value.trim();
+  if (!tpInputVal) {
+    tpInputVal = (window.G_CurrentUser && window.G_CurrentUser.rawRole !== "VAN_THU" && window.G_CurrentUser.judgeName)
+      ? window.G_CurrentUser.judgeName
+      : "Chưa phân công";
+  }
+
   var p = {
     info: {
       id: curId,
@@ -1092,7 +1131,7 @@ window.luuThongTinDon = function(isAutoSave) {
       ngayNhan: document.getElementById("don_ngayNhan").value,
       loaiAn: document.getElementById("don_loaiAn").value,
       quanHe: document.getElementById("don_quanHe").value.trim(),
-      thamPhan: document.getElementById("don_thamPhan").value.trim() || "Chưa phân công",
+      thamPhan: tpInputVal,
       giaTri: String(document.getElementById("don_giaTri").value).replace(/\./g, ""),
       tamUng: document.getElementById("don_tamUngValue").value,
       huongXuLy: document.getElementById("don_trangThai_display").value,
@@ -1105,7 +1144,6 @@ window.luuThongTinDon = function(isAutoSave) {
   if (!p.info.soDon) return;
   var isNew = !p.info.id || p.info.id.includes("TEMP_");
 
-  // Với đơn mới: chỉ tự tạo khi đã có Số đơn VÀ ít nhất 1 thông tin (quan hệ hoặc đương sự)
   if (isNew && !p.info.quanHe && p.ds.length === 0) return;
   if (isNew && window.isCreatingNewDon) return;
 
@@ -1250,6 +1288,10 @@ window.clearDonBulkSelection = function() {
 };
 
 window.deleteSelectedDons = function() {
+  if (window.G_CurrentUser && window.G_CurrentUser.canDeleteCase === false) {
+    if (typeof AppUI !== "undefined") AppUI.alert("Không đủ quyền", "Tài khoản hiện tại không có quyền xóa hồ sơ đơn.");
+    return;
+  }
   var checkedBoxes = document.querySelectorAll(".don-select-checkbox:checked");
   if (checkedBoxes.length === 0) return;
 
@@ -1276,6 +1318,10 @@ window.deleteSelectedDons = function() {
 };
 
 window.xoaDonHienTai = function() {
+  if (window.G_CurrentUser && window.G_CurrentUser.canDeleteCase === false) {
+    if (typeof AppUI !== "undefined") AppUI.alert("Không đủ quyền", "Tài khoản hiện tại không có quyền xóa hồ sơ đơn.");
+    return;
+  }
   var id = document.getElementById("don_id").value;
   if (!id || id.includes("TEMP_")) {
     if (typeof appNavigate === "function") appNavigate("view-danh-sach-don");
@@ -1326,7 +1372,7 @@ window.thucHienDongBoDonNgam = function() {
 };
 
 /* =========================================================================
-   6. FAST SMS (RIÊNG TỪNG NGƯỜI) & HẸN LỊCH
+   6. FAST SMS & HẸN LỊCH
    ========================================================================= */
 
 window.sendSMSFromMemberIndex = function(btn, idx) {
@@ -1417,12 +1463,13 @@ window.executeFastSMS = function() {
   var dateVn = dParts[2] + "/" + dParts[1] + "/" + dParts[0];
   var cleanName = typeof window.removeAccents === "function" ? window.removeAccents(fullName) : fullName;
   var phone = typeof window.formatPhoneNumber === "function" ? window.formatPhoneNumber(phoneRaw) : phoneRaw;
+  var courtPrefix = donGetSmsCourtPrefix();
 
   var donIdx = window.G_Don.findIndex(function(d) { return d.id === idDon; });
   var ngayNhanDon = donIdx > -1 ? window.G_Don[donIdx].ngayNhan : "";
   var targetDon = donIdx > -1 ? window.G_Don[donIdx] : null;
 
-  var msg = "TAND Khu vuc 2 - Lam Dong thong bao: Da nhan don cua " + cleanName + " (So don: " + soDon + (ngayNhanDon ? " - " + ngayNhanDon : "") + "). Vui long lien he To Hanh chinh tu phap - Van phong Toa an " + time + " ngay " + dateVn + " de duoc huong dan. Luu y: He thong khong nhan cuoc goi hoac tin nhan phan hoi.";
+  var msg = courtPrefix + " thong bao: Da nhan don cua " + cleanName + " (So don: " + soDon + (ngayNhanDon ? " - " + ngayNhanDon : "") + "). Vui long lien he To Hanh chinh tu phap - Van phong Toa an " + time + " ngay " + dateVn + " de duoc huong dan. Luu y: He thong khong nhan cuoc goi hoac tin nhan phan hoi.";
 
   var a = document.createElement("a");
   a.href = "sms:" + phone + "?body=" + encodeURIComponent(msg);
@@ -1452,7 +1499,7 @@ window.executeFastSMS = function() {
     ? window.buildDonScheduleTitle(soDon, fullName, nbkShort)
     : ("Báo đơn " + String(soDon).split("/")[0] + " – " + (typeof window.cleanHonorificFromName === "function" ? window.cleanHonorificFromName(fullName) : fullName).split(/\s+/).pop() + " – " + (typeof window.cleanHonorificFromName === "function" ? window.cleanHonorificFromName(nbkShort) : nbkShort).split(/\s+/).pop());
 
-  google.script.run.api_LuuLichMoi_Logic({
+  google.script.run.api_LuuLichMoi({
     idVuAn: "GENERAL", ngay: date, gio: time,
     noiDung: scheduleTitle, ghiChu: "Tổ Hành chính tư pháp - VP Tòa án"
   });
@@ -1480,6 +1527,12 @@ window.openBulkActionModal = function(idDonLe) {
   document.getElementById("bulk_don_list_count").innerText = window.bulkSelectedDons.length;
   document.getElementById("bulk_don_date").value = "";
   document.getElementById("bulk_don_time").value = "08:30";
+
+  var tplEl = document.getElementById("bulk_don_sms_template");
+  if (tplEl) {
+    var courtPrefix = donGetSmsCourtPrefix();
+    tplEl.value = courtPrefix + " thong bao: Da nhan don cua [TenDuongSu] (So don: [SoDon] - [NgayNhan]). Vui long lien he [DiaDiem] vao luc [GioHen] ngay [NgayHen] de duoc huong dan. Luu y: He thong khong nhan cuoc goi hoac tin nhan phan hoi.";
+  }
 
   if (typeof bootstrap !== "undefined") bootstrap.Modal.getOrCreateInstance(document.getElementById("modalBulkActionDon")).show();
 };
@@ -1538,7 +1591,7 @@ window.executeBulkDonAction = function() {
   window.runFilterDonEngine();
 
   google.script.run.api_LuuNhieuDon_Bulk(payloadsForServer);
-  google.script.run.api_LuuLichMoi_Logic({ idVuAn: "GENERAL", ngay: date, gio: time, noiDung: lichContent });
+  google.script.run.api_LuuLichMoi({ idVuAn: "GENERAL", ngay: date, gio: time, noiDung: lichContent });
 
   setTimeout(function() {
     if (typeof AppUI !== "undefined") {
@@ -2205,7 +2258,7 @@ window.doiChieuDuLieuDon = function() {
 };
 
 /* =========================================================================
-   10. TỰ ĐỘNG LƯU (HỖ TRỢ CẢ ĐƠN CŨ & ĐƠN MỚI)
+   10. TỰ ĐỘNG LƯU
    ========================================================================= */
 
 function scheduleDonAutoSave() {

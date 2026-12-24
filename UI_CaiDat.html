@@ -1,7 +1,7 @@
 <!--
   =========================================================================
   HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
-  TỆP: UI_CaiDat.html — Cài đặt hệ thống (IBM Plex Sans · Phẳng · 100% SVG)
+  TỆP: UI_CaiDat.html — Cài đặt hệ thống & Phân quyền tài khoản
   =========================================================================
 -->
 
@@ -41,7 +41,6 @@
     margin-top: 2px;
   }
 
-  /* BỐ CỤC 2 CỘT: MENU TRÁI 228PX | NỘI DUNG PHẢI */
   .set-split {
     display: grid;
     grid-template-columns: 228px minmax(0, 1fr);
@@ -95,7 +94,7 @@
   }
   .set-pane {
     display: none;
-    max-width: 860px;
+    max-width: 900px;
   }
   .set-pane.active {
     display: block;
@@ -223,7 +222,7 @@
   <div class="set-topbar">
     <div>
       <h5 class="set-title">Cài đặt hệ thống</h5>
-      <div class="set-subtitle">Cấu hình thông tin Thẩm phán, danh sách Thư ký, thư mục lưu trữ và biểu mẫu</div>
+      <div class="set-subtitle">Cấu hình thông tin Thẩm phán, danh sách Thư ký, thư mục lưu trữ, biểu mẫu và tài khoản</div>
     </div>
 
     <button type="button" class="btn-ui btn-ui-primary" onclick="saveSettingsData()">
@@ -250,14 +249,14 @@
         <div class="set-sec-head">
           <div>
             <h6 class="set-sec-title">Thông tin Thẩm phán và đơn vị Tòa án</h6>
-            <div class="set-sec-desc">Dùng để hiển thị trên đầu trang và điền tự động vào các văn bản tố tụng.</div>
+            <div class="set-sec-desc">Dùng để hiển thị trên đầu trang, lọc hồ sơ cá nhân và điền tự động vào văn bản tố tụng.</div>
           </div>
         </div>
 
         <div class="row g-3">
           <div class="col-12 col-md-8">
             <label class="small-label" for="set_tenTP">Họ và tên Thẩm phán *</label>
-            <input type="text" id="set_tenTP" class="form-control fw-medium" placeholder="Ví dụ: Võ Thành Luân" autocomplete="off">
+            <input type="text" id="set_tenTP" class="form-control fw-medium" placeholder="Nhập họ và tên Thẩm phán..." autocomplete="off">
             <span class="set-hint">Hệ thống tự nhận diện danh xưng (Ông/Bà) và họ tên để điền phần chữ ký văn bản.</span>
           </div>
           <div class="col-12 col-md-4">
@@ -266,11 +265,16 @@
           </div>
           <div class="col-12">
             <label class="small-label" for="set_tenToa">Tên đơn vị Tòa án *</label>
-            <input type="text" id="set_tenToa" class="form-control" placeholder="Ví dụ: Tòa án nhân dân khu vực 2 - Lâm Đồng" autocomplete="off">
+            <input type="text" id="set_tenToa" class="form-control" placeholder="Nhập tên đơn vị Tòa án..." autocomplete="off">
           </div>
           <div class="col-12">
             <label class="small-label" for="set_diaChiToa">Địa chỉ trụ sở Tòa án *</label>
             <input type="text" id="set_diaChiToa" class="form-control" placeholder="Nhập địa chỉ trụ sở làm việc của Tòa án..." autocomplete="off">
+          </div>
+          <div class="col-12">
+            <label class="small-label" for="set_coQuanThads">Cơ quan Thi hành án dân sự thu tạm ứng án phí (mặc định)</label>
+            <input type="text" id="set_coQuanThads" class="form-control" placeholder="VD: Thi hành án dân sự tỉnh / khu vực..." autocomplete="off">
+            <span class="set-hint">Dùng làm giá trị gợi ý sẵn khi nhập biên lai tạm ứng án phí hoặc xuất quyết định.</span>
           </div>
         </div>
       </div>
@@ -280,22 +284,24 @@
         <div class="set-sec-head">
           <div>
             <h6 class="set-sec-title">Danh sách Thư ký Tòa án</h6>
-            <div class="set-sec-desc">Danh sách này được nạp sẵn vào mục chọn Thư ký khi soạn thảo văn bản. Có thể sửa trực tiếp trên từng dòng.</div>
+            <div class="set-sec-desc">Danh sách này được nạp sẵn vào mục chọn Thư ký khi soạn thảo văn bản và chia sẻ quyền thư mục Drive.</div>
           </div>
+          <button type="button" class="btn-ui btn-ui-sm" onclick="window.syncDrivePermissionsFromUI()">Đồng bộ quyền Drive</button>
         </div>
 
         <div class="set-table-wrap mb-3" style="max-height: 290px;">
           <table class="set-table">
             <thead>
               <tr>
-                <th style="width: 56px; text-align: center;">STT</th>
-                <th style="width: 116px;">Danh xưng</th>
+                <th style="width: 52px; text-align: center;">STT</th>
+                <th style="width: 110px;">Danh xưng</th>
                 <th>Họ và tên Thư ký</th>
-                <th style="width: 68px; text-align: center;">Xóa</th>
+                <th style="width: 240px;">Email Google (tùy chọn)</th>
+                <th style="width: 64px; text-align: center;">Xóa</th>
               </tr>
             </thead>
             <tbody id="table_thuky_body">
-              <tr><td colspan="4" class="text-center p-3" style="color: var(--ink-muted);">Đang tải danh sách Thư ký...</td></tr>
+              <tr><td colspan="5" class="text-center p-3" style="color: var(--ink-muted);">Đang tải danh sách Thư ký...</td></tr>
             </tbody>
           </table>
         </div>
@@ -309,11 +315,14 @@
                 <option value="Ông">Ông</option>
               </select>
             </div>
-            <div class="col-8 col-md-7">
-              <input type="text" id="new_tk_ten" class="form-control" placeholder="Nhập họ và tên Thư ký..." autocomplete="off">
+            <div class="col-8 col-md-4">
+              <input type="text" id="new_tk_ten" class="form-control" placeholder="Họ và tên Thư ký..." autocomplete="off">
             </div>
-            <div class="col-12 col-md-3">
-              <button type="button" class="btn-ui w-100" onclick="addSecretaryRow()">+ Thêm vào danh sách</button>
+            <div class="col-12 col-md-4">
+              <input type="email" id="new_tk_email" class="form-control" placeholder="Email Google (nếu cần chia sẻ)..." autocomplete="off">
+            </div>
+            <div class="col-12 col-md-2">
+              <button type="button" class="btn-ui w-100" onclick="addSecretaryRow()">+ Thêm</button>
             </div>
           </div>
         </div>
@@ -334,11 +343,11 @@
             <div class="col-12">
               <label class="small-label" for="set_idRoot">ID thư mục gốc lưu hồ sơ vụ án</label>
               <input type="text" id="set_idRoot" class="form-control tabular-nums" placeholder="Dán ID hoặc đường dẫn thư mục Drive...">
-              <span class="set-hint">Nơi tự động tạo thư mục theo năm, loại án và từng hồ sơ vụ án.</span>
+              <span class="set-hint">Nơi tự động tạo thư mục theo loại án, năm và từng hồ sơ vụ án.</span>
             </div>
             <div class="col-12">
               <label class="small-label" for="set_idTemplate">ID thư mục biểu mẫu văn bản án</label>
-              <input type="text" id="set_idTemplate" class="form-control tabular-nums" placeholder="Dán ID thư mục chứa 64 biểu mẫu Google Docs...">
+              <input type="text" id="set_idTemplate" class="form-control tabular-nums" placeholder="Dán ID thư mục chứa các biểu mẫu Google Docs...">
             </div>
           </div>
         </div>
@@ -379,7 +388,7 @@
         <div class="set-sec-head">
           <div>
             <h6 class="set-sec-title">Kết nối mô hình phân tích dữ liệu</h6>
-            <div class="set-sec-desc">Cấu hình khóa API cho tính năng trích xuất tài liệu và phân tích hồ sơ.</div>
+            <div class="set-sec-desc">Cấu hình khóa API cho tính năng trích xuất tài liệu, lập chỉ mục và phân tích hồ sơ.</div>
           </div>
         </div>
 
@@ -398,7 +407,7 @@
             </button>
           </div>
           <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
-            <span class="set-hint m-0">Phục vụ trích xuất văn bản, đối chiếu chứng cứ và hỗ trợ phân tích hồ sơ.</span>
+            <span class="set-hint m-0">Dữ liệu cá nhân của đương sự được ẩn danh hóa trước khi gửi phân tích.</span>
             <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 500;">
               Lấy khóa API tại Google AI Studio →
             </a>
@@ -411,11 +420,10 @@
         <div class="set-sec-head">
           <div>
             <h6 class="set-sec-title">Quản lý kho biểu mẫu và từ khóa</h6>
-            <div class="set-sec-desc">Tra cứu từ khóa trộn văn bản, kiểm tra lỗi chính tả thẻ và quản lý nội dung 64 biểu mẫu.</div>
+            <div class="set-sec-desc">Tra cứu từ khóa trộn văn bản, kiểm tra lỗi chính tả thẻ và quản lý nội dung các biểu mẫu.</div>
           </div>
         </div>
 
-        <!-- Mục 1: Danh mục từ khóa -->
         <div class="set-subcard d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div>
             <h6 class="set-subcard-title">Danh mục từ khóa trộn văn bản</h6>
@@ -427,7 +435,6 @@
           </div>
         </div>
 
-        <!-- Mục 2: Kiểm tra từ khóa trong kho mẫu -->
         <div class="set-subcard">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div>
@@ -458,7 +465,6 @@
           </div>
         </div>
 
-        <!-- Mục 3: Quản lý nội dung biểu mẫu -->
         <div class="set-subcard mb-0">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div>
@@ -490,16 +496,65 @@
         </div>
       </div>
 
-      <!-- 6. PHÂN QUYỀN TÀI KHOẢN ĐƠN VỊ (SẴN SÀNG CHO GIAI ĐOẠN 2) -->
+      <!-- 6. PHÂN QUYỀN TÀI KHOẢN ĐƠN VỊ (5_TaiKhoan) -->
       <div class="set-pane" id="set-pane-accounts">
         <div class="set-sec-head">
           <div>
-            <h6 class="set-sec-title">Phân quyền tài khoản toàn đơn vị</h6>
-            <div class="set-sec-desc">Quản lý tài khoản Cấp 1 (Quản lý đơn vị), Cấp 2 (Thẩm phán), Thư ký và Văn thư nhập đơn.</div>
+            <h6 class="set-sec-title">Phân quyền tài khoản đơn vị (5_TaiKhoan)</h6>
+            <div class="set-sec-desc">Quản lý quyền xem và thao tác dữ liệu theo Cấp 1 (Quản lý đơn vị), Cấp 2 (Thẩm phán), Thư ký và Văn thư.</div>
+          </div>
+          <div class="d-flex gap-1">
+            <button type="button" class="btn-ui btn-ui-sm" onclick="window.loadAccountsManager()">Tải lại</button>
+            <button type="button" class="btn-ui btn-ui-primary btn-ui-sm" onclick="window.saveAccountsManager()">Lưu phân quyền</button>
           </div>
         </div>
-        <div id="set-accounts-container" class="set-subcard mb-0">
-          <div class="ui-empty">Chế độ đơn vị sẽ được kích hoạt khi kết nối bảng <code>5_TaiKhoan</code>.</div>
+
+        <div class="set-table-wrap mb-3" style="max-height: 320px;">
+          <table class="set-table">
+            <thead>
+              <tr>
+                <th>Email Google *</th>
+                <th style="width: 185px;">Họ và tên</th>
+                <th style="width: 155px;">Vai trò</th>
+                <th>Phạm vi xem (Emails hoặc *)</th>
+                <th style="width: 118px;">Trạng thái</th>
+                <th style="width: 56px; text-align: center;">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="table_accounts_body">
+              <tr><td colspan="6" class="text-center p-3" style="color: var(--ink-muted);">Nhấp "Tải lại" để nạp danh sách tài khoản.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="set-subcard mb-0" style="background: var(--surface-subtle);">
+          <div class="small-label mb-2">Thêm tài khoản vào đơn vị</div>
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-3">
+              <input type="email" id="new_acc_email" class="form-control" placeholder="Email Google..." autocomplete="off">
+            </div>
+            <div class="col-12 col-md-3">
+              <input type="text" id="new_acc_name" class="form-control" placeholder="Họ và tên..." autocomplete="off">
+            </div>
+            <div class="col-6 col-md-2">
+              <select id="new_acc_role" class="form-select">
+                <option value="THAM_PHAN">Thẩm phán (Cấp 2)</option>
+                <option value="LANH_DAO">Quản lý (Cấp 1)</option>
+                <option value="THU_KY">Thư ký</option>
+                <option value="VAN_THU">Văn thư</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <input type="text" id="new_acc_scope" class="form-control" placeholder="* hoặc email..." autocomplete="off">
+            </div>
+            <div class="col-12 col-md-2">
+              <button type="button" class="btn-ui w-100" onclick="window.addAccountRow()">+ Thêm</button>
+            </div>
+          </div>
+          <span class="set-hint mt-2">
+            - <b>Cấp 1 (Quản lý):</b> điền <code>*</code> để xem toàn đơn vị hoặc danh sách email Thẩm phán cách nhau bằng dấu phẩy.<br>
+            - <b>Thư ký:</b> điền email Thẩm phán phụ trách vào cột Phạm vi xem để thao tác trên hồ sơ của Thẩm phán đó.
+          </span>
         </div>
       </div>
 
@@ -509,6 +564,7 @@
 
 <script>
   window.localDsThuKy = [];
+  window.localAccountsList = [];
 
   window.switchSettingsTab = function(paneKey, btnEl) {
     document.querySelectorAll('.set-nav-btn').forEach(function(b) { b.classList.remove('active'); });
@@ -516,6 +572,9 @@
     document.querySelectorAll('.set-pane').forEach(function(p) { p.classList.remove('active'); });
     var target = document.getElementById('set-pane-' + paneKey);
     if (target) target.classList.add('active');
+    if (paneKey === 'accounts' && window.localAccountsList.length === 0) {
+      window.loadAccountsManager();
+    }
   };
 
   function setEscapeHtml(str) {
@@ -585,7 +644,7 @@
     if (!tbody) return;
 
     if (!window.localDsThuKy || window.localDsThuKy.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center p-3" style="color:var(--ink-muted);">Chưa có Thư ký nào trong danh sách.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center p-3" style="color:var(--ink-muted);">Chưa có Thư ký nào trong danh sách.</td></tr>';
       return;
     }
 
@@ -604,6 +663,9 @@
         '<td>' +
           '<input type="text" class="form-control fw-medium" value="' + setEscapeAttr(tk.ten || '') + '" placeholder="Họ và tên Thư ký..." oninput="updateSecretaryName(' + idx + ', this.value)" onblur="this.value = window.toTitleCase ? window.toTitleCase(window.cleanHonorificFromName ? window.cleanHonorificFromName(this.value) : this.value) : this.value; updateSecretaryName(' + idx + ', this.value)">' +
         '</td>' +
+        '<td>' +
+          '<input type="email" class="form-control" value="' + setEscapeAttr(tk.email || '') + '" placeholder="email@gmail.com..." oninput="updateSecretaryEmail(' + idx + ', this.value)">' +
+        '</td>' +
         '<td style="text-align:center;">' +
           '<button type="button" class="btn-ui btn-ui-danger btn-ui-sm" style="width:28px !important; min-width:28px !important; padding:0 !important;" onclick="removeSecretaryRow(' + idx + ')" title="Xóa">' +
             '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
@@ -616,15 +678,19 @@
   function updateSecretaryHonorific(idx, val) {
     if (window.localDsThuKy && window.localDsThuKy[idx]) window.localDsThuKy[idx].xh = val;
   }
-
   function updateSecretaryName(idx, val) {
     if (window.localDsThuKy && window.localDsThuKy[idx]) window.localDsThuKy[idx].ten = val;
+  }
+  function updateSecretaryEmail(idx, val) {
+    if (window.localDsThuKy && window.localDsThuKy[idx]) window.localDsThuKy[idx].email = val.trim();
   }
 
   function addSecretaryRow() {
     var xh = document.getElementById('new_tk_xh').value;
     var tenInput = document.getElementById('new_tk_ten');
+    var emailInput = document.getElementById('new_tk_email');
     var rawTen = tenInput ? tenInput.value.trim() : '';
+    var emailVal = emailInput ? emailInput.value.trim() : '';
 
     if (!rawTen) {
       if (typeof AppUI !== 'undefined') AppUI.alert('Thiếu thông tin', 'Vui lòng nhập họ và tên Thư ký.');
@@ -635,8 +701,9 @@
     if (typeof window.toTitleCase === 'function') properTen = window.toTitleCase(properTen);
 
     if (!window.localDsThuKy) window.localDsThuKy = [];
-    window.localDsThuKy.push({ xh: xh, ten: properTen });
+    window.localDsThuKy.push({ xh: xh, ten: properTen, email: emailVal });
     tenInput.value = '';
+    if (emailInput) emailInput.value = '';
     renderSecretaryTable();
   }
 
@@ -645,6 +712,21 @@
     window.localDsThuKy.splice(idx, 1);
     renderSecretaryTable();
   }
+
+  window.syncDrivePermissionsFromUI = function() {
+    AppUI.showToast('Đang chia sẻ quyền Drive...', '');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        AppUI.hideToast();
+        if (res && res.success) AppUI.alert('Hoàn tất', res.message || 'Đã đồng bộ quyền Drive.');
+        else AppUI.alert('Lỗi phân quyền', res ? res.error : 'Không thể đồng bộ.');
+      })
+      .withFailureHandler(function(err) {
+        AppUI.hideToast();
+        AppUI.alert('Lỗi kết nối', err.message);
+      })
+      .api_SyncClerkPermissions();
+  };
 
   function loadSettingsData() {
     if (typeof AppUI !== 'undefined') AppUI.showToast('Đang tải cài đặt...', '');
@@ -655,6 +737,7 @@
           if (document.getElementById('set_tenTP')) document.getElementById('set_tenTP').value = config.TEN_THAM_PHAN || '';
           if (document.getElementById('set_tenToa')) document.getElementById('set_tenToa').value = config.TEN_TOA_AN || '';
           if (document.getElementById('set_diaChiToa')) document.getElementById('set_diaChiToa').value = config.DIA_CHI_TOA || '';
+          if (document.getElementById('set_coQuanThads')) document.getElementById('set_coQuanThads').value = config.CO_QUAN_THADS || '';
           if (document.getElementById('set_chucVu')) document.getElementById('set_chucVu').value = config.CHUC_VU || 'Thẩm phán';
           if (document.getElementById('set_idRoot')) document.getElementById('set_idRoot').value = config.ID_THUMUC_AN || '';
           if (document.getElementById('set_idTemplate')) document.getElementById('set_idTemplate').value = config.ID_THUMUC_MAU || '';
@@ -669,10 +752,7 @@
               window.localDsThuKy = typeof config.DS_THU_KY === 'string' ? JSON.parse(config.DS_THU_KY) : config.DS_THU_KY;
             } catch (e) { window.localDsThuKy = []; }
           } else {
-            window.localDsThuKy = [
-              { xh: 'Bà', ten: 'Lường Thị Phương' },
-              { xh: 'Ông', ten: 'Hoàng Rung K’Tuấn' }
-            ];
+            window.localDsThuKy = [];
           }
           renderSecretaryTable();
         }
@@ -688,6 +768,7 @@
       TEN_THAM_PHAN: document.getElementById('set_tenTP') ? document.getElementById('set_tenTP').value.trim() : '',
       TEN_TOA_AN: document.getElementById('set_tenToa') ? document.getElementById('set_tenToa').value.trim() : '',
       DIA_CHI_TOA: document.getElementById('set_diaChiToa') ? document.getElementById('set_diaChiToa').value.trim() : '',
+      CO_QUAN_THADS: document.getElementById('set_coQuanThads') ? document.getElementById('set_coQuanThads').value.trim() : '',
       CHUC_VU: document.getElementById('set_chucVu') ? document.getElementById('set_chucVu').value.trim() : 'Thẩm phán',
       DS_THU_KY: JSON.stringify(window.localDsThuKy || []),
       ID_THUMUC_AN: document.getElementById('set_idRoot') ? document.getElementById('set_idRoot').value.trim() : '',
@@ -708,7 +789,7 @@
           if (typeof loadJudgeIdentity === 'function') loadJudgeIdentity();
           if (typeof window.populateSecretaryDropdown === 'function') window.populateSecretaryDropdown();
         } else {
-          if (typeof AppUI !== 'undefined') AppUI.showToast('Không thể lưu cài đặt.', 'error');
+          if (typeof AppUI !== 'undefined') AppUI.showToast('Không thể lưu cài đặt (kiểm tra quyền).', 'error');
         }
       })
       .withFailureHandler(function(err) {
@@ -716,6 +797,104 @@
       })
       .api_SaveAppSettings(data);
   }
+
+  // =========================================================================
+  // QUẢN LÝ TÀI KHOẢN ĐƠN VỊ (5_TaiKhoan)
+  // =========================================================================
+
+  window.loadAccountsManager = function() {
+    var tbody = document.getElementById('table_accounts_body');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3" style="color:var(--ink-muted);">Đang tải danh sách tài khoản...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.success) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3" style="color:var(--danger);">' + setEscapeHtml(res ? res.error : 'Lỗi tải tài khoản') + '</td></tr>';
+          return;
+        }
+        window.localAccountsList = res.list || [];
+        window.renderAccountsTable();
+      })
+      .withFailureHandler(function(err) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3" style="color:var(--danger);">' + setEscapeHtml(err.message) + '</td></tr>';
+      })
+      .api_GetAccountsList();
+  };
+
+  window.renderAccountsTable = function() {
+    var tbody = document.getElementById('table_accounts_body');
+    if (!tbody) return;
+    if (!window.localAccountsList || window.localAccountsList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3" style="color:var(--ink-muted);">Chưa có tài khoản nào trong bảng 5_TaiKhoan (hệ thống đang chạy theo chế độ cá nhân).</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = window.localAccountsList.map(function(acc, idx) {
+      var r = String(acc.vaiTro || 'THAM_PHAN').toUpperCase();
+      var st = String(acc.trangThai || 'Hoạt động');
+      return '<tr>' +
+        '<td><input type="email" class="form-control" value="' + setEscapeAttr(acc.email || '') + '" oninput="window.localAccountsList[' + idx + '].email=this.value.trim()"></td>' +
+        '<td><input type="text" class="form-control" value="' + setEscapeAttr(acc.hoTen || '') + '" oninput="window.localAccountsList[' + idx + '].hoTen=this.value"></td>' +
+        '<td>' +
+          '<select class="form-select" onchange="window.localAccountsList[' + idx + '].vaiTro=this.value">' +
+            '<option value="THAM_PHAN" ' + (r === 'THAM_PHAN' ? 'selected' : '') + '>Thẩm phán (Cấp 2)</option>' +
+            '<option value="LANH_DAO" ' + (r === 'LANH_DAO' ? 'selected' : '') + '>Quản lý (Cấp 1)</option>' +
+            '<option value="THU_KY" ' + (r === 'THU_KY' ? 'selected' : '') + '>Thư ký</option>' +
+            '<option value="VAN_THU" ' + (r === 'VAN_THU' ? 'selected' : '') + '>Văn thư</option>' +
+          '</select>' +
+        '</td>' +
+        '<td><input type="text" class="form-control" value="' + setEscapeAttr(acc.phamViRaw || '') + '" placeholder="* hoặc email..." oninput="window.localAccountsList[' + idx + '].phamViRaw=this.value"></td>' +
+        '<td>' +
+          '<select class="form-select" onchange="window.localAccountsList[' + idx + '].trangThai=this.value">' +
+            '<option value="Hoạt động" ' + (st !== 'Khóa' ? 'selected' : '') + '>Hoạt động</option>' +
+            '<option value="Khóa" ' + (st === 'Khóa' ? 'selected' : '') + '>Khóa</option>' +
+          '</select>' +
+        '</td>' +
+        '<td style="text-align:center;">' +
+          '<button type="button" class="btn-ui btn-ui-danger btn-ui-sm" style="width:28px !important; min-width:28px !important; padding:0 !important;" onclick="window.localAccountsList.splice(' + idx + ',1); window.renderAccountsTable();" title="Xóa">' +
+            '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+          '</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  };
+
+  window.addAccountRow = function() {
+    var em = document.getElementById('new_acc_email') ? document.getElementById('new_acc_email').value.trim().toLowerCase() : '';
+    var nm = document.getElementById('new_acc_name') ? document.getElementById('new_acc_name').value.trim() : '';
+    var rl = document.getElementById('new_acc_role') ? document.getElementById('new_acc_role').value : 'THAM_PHAN';
+    var sc = document.getElementById('new_acc_scope') ? document.getElementById('new_acc_scope').value.trim() : '';
+    if (!em || !em.includes('@')) {
+      AppUI.alert('Thiếu email', 'Vui lòng nhập địa chỉ email Google hợp lệ.');
+      return;
+    }
+    window.localAccountsList.push({ email: em, hoTen: nm, vaiTro: rl, phamViRaw: sc, trangThai: 'Hoạt động', ghiChu: '' });
+    document.getElementById('new_acc_email').value = '';
+    document.getElementById('new_acc_name').value = '';
+    document.getElementById('new_acc_scope').value = '';
+    window.renderAccountsTable();
+  };
+
+  window.saveAccountsManager = function() {
+    AppUI.showToast('Đang lưu phân quyền và cấp quyền Drive...', '');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          AppUI.showToast('Đã lưu danh sách tài khoản đơn vị.', 'success');
+          if (typeof loadJudgeIdentity === 'function') loadJudgeIdentity();
+        } else {
+          AppUI.alert('Lỗi', res ? res.error : 'Không thể lưu phân quyền.');
+        }
+      })
+      .withFailureHandler(function(err) {
+        AppUI.alert('Lỗi kết nối', err.message);
+      })
+      .api_SaveAccountsList(window.localAccountsList);
+  };
+
+  // =========================================================================
+  // KHO BIỂU MẪU & CHẨN ĐOÁN PLACEHOLDER
+  // =========================================================================
 
   function downloadPlaceholderDict() {
     if (typeof AppUI !== 'undefined') AppUI.showToast('Đang tải danh mục từ khóa...', '');

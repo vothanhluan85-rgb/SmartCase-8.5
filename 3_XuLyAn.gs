@@ -1,22 +1,14 @@
 /**
  * =========================================================================
- * HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.0 - MASTER BACKEND CORE
- * TỆP: 3_XuLyAn.gs - TRUNG TÂM XỬ LÝ NGHIỆP VỤ SỔ THỤ LÝ & TRẠM DỮ LIỆU DRIVE
- * -------------------------------------------------------------------------
- * - ĐÃ NÂNG CẤP THEO ĐẶC TẢ SPEC-V8.0-FIX-PROD:
- *   + Ghi dữ liệu không giới hạn dung lượng vào _case_memory.json trên Google Drive.
- *   + Khắc phục triệt để giới hạn ký tự trên Google Sheets.
- *   + Động cơ thời hạn tố tụng (Deadline Engine) chuẩn xác theo BLTTDS 2015.
- *   + Tự động sao chép tài liệu chứng cứ từ Sổ đơn sang Vụ án khi thụ lý.
- *   + Lưu trữ thông tin biên lai án phí NQ 326 ngay từ khâu thụ lý ban đầu.
- *   + Dùng chung hàm cleanHonorificFromName và toTitleCase chuẩn từ 2_TienIch.gs.
+ * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
+ * TỆP: 3_XuLyAn.gs — Xử lý Sổ thụ lý, Đương sự, Phân quyền & Bộ nhớ Drive
  * =========================================================================
  */
 
 var CASE_MEMORY_FILE_NAME = "_case_memory.json";
 
 // =========================================================================
-// 1. ĐỘNG CƠ TÍNH THỜI HẠN TỐ TỤNG CHUẨN TANDTC (DEADLINE ENGINE)
+// 1. ĐỘNG CƠ TÍNH THỜI HẠN TỐ TỤNG (DEADLINE ENGINE)
 // =========================================================================
 
 var DeadlineEngine = {
@@ -29,34 +21,23 @@ var DeadlineEngine = {
     var monthsToAdd = 4;
     var extMonths = 2;
 
-    // 1. Việc HNGĐ (Thuận tình ly hôn) hoặc Việc Dân sự: 01 tháng (Điều 366 BLTTDS)
     if (acronym === "VHN" || acronym === "VDS" || String(loaiAn || "").includes("Việc") || String(quanHe || "").toLowerCase().includes("thuận tình")) {
       monthsToAdd = 1;
       extMonths = 1;
-    } 
-    // 2. Án Kinh doanh thương mại & Lao động: 02 tháng (Gia hạn +01 tháng)
-    else if (acronym === "KDTM" || acronym === "LĐ") {
+    } else if (acronym === "KDTM" || acronym === "LĐ") {
       monthsToAdd = 2;
       extMonths = 1;
-    } 
-    // 3. Án Hành chính: 04 tháng (Gia hạn +02 tháng)
-    else if (acronym === "HC") {
+    } else if (acronym === "HC") {
       monthsToAdd = 4;
       extMonths = 2;
-    } 
-    // 4. Án Hình sự sơ thẩm: 01 tháng (Gia hạn +01 tháng)
-    else if (acronym === "HS") {
+    } else if (acronym === "HS") {
       monthsToAdd = 1;
       extMonths = 1;
-    } 
-    // 5. Hòa giải đối thoại tại Tòa án: 20 ngày (Gia hạn +30 ngày)
-    else if (acronym === "HGĐT" || String(loaiAn || "").includes("Hòa giải")) {
+    } else if (acronym === "HGĐT" || String(loaiAn || "").includes("Hòa giải")) {
       var dHG = new Date(d);
       dHG.setDate(dHG.getDate() + (isExtension ? 30 : 20));
       return dHG;
-    } 
-    // 6. Án Tranh chấp Dân sự, Hôn nhân gia đình: 04 tháng (Gia hạn +02 tháng)
-    else {
+    } else {
       monthsToAdd = 4;
       extMonths = 2;
     }
@@ -67,7 +48,6 @@ var DeadlineEngine = {
 
     d.setMonth(d.getMonth() + monthsToAdd);
 
-    // Trừ số ngày đã chạy trước khi tạm đình chỉ (nếu có)
     if (daysUsedBefore && daysUsedBefore > 0) {
       d.setDate(d.getDate() - daysUsedBefore);
     }
@@ -91,7 +71,7 @@ function normalizeLegalText(text) {
 }
 
 // =========================================================================
-// 2. ĐỘNG CƠ TRẠM DỮ LIỆU DRIVE (READ / WRITE _case_memory.json)
+// 2. ĐỌC / GHI BỘ NHỚ HỒ SƠ TRÊN GOOGLE DRIVE (_case_memory.json)
 // =========================================================================
 
 function readCaseMemoryFromDrive(folderUrl) {
@@ -101,7 +81,7 @@ function readCaseMemoryFromDrive(folderUrl) {
     if (!folderId) return {};
     var folder = DriveApp.getFolderById(folderId);
     var files = folder.getFilesByName(CASE_MEMORY_FILE_NAME);
-    
+
     if (files.hasNext()) {
       var file = files.next();
       var content = file.getBlob().getDataAsString("UTF-8");
@@ -123,9 +103,9 @@ function saveCaseMemoryToDrive(folderUrl, memoryData) {
     if (!folderId) return false;
     var folder = DriveApp.getFolderById(folderId);
     var files = folder.getFilesByName(CASE_MEMORY_FILE_NAME);
-    
+
     var jsonString = JSON.stringify(memoryData || {}, null, 2);
-    
+
     if (files.hasNext()) {
       var file = files.next();
       file.setContent(jsonString);
@@ -139,7 +119,6 @@ function saveCaseMemoryToDrive(folderUrl, memoryData) {
   }
 }
 
-// Sao chép tài liệu từ thư mục Đơn sang thư mục Án khi Thụ lý
 function copyFilesFromDonToAn(idDon, targetFolder) {
   if (!idDon || !targetFolder) return;
   try {
@@ -186,11 +165,19 @@ function copyFilesFromDonToAn(idDon, targetFolder) {
 }
 
 // =========================================================================
-// 3. TRUY VẤN DỮ LIỆU SỔ THỤ LÝ & CHI TIẾT VỤ ÁN
+// 3. TRUY VẤN DỮ LIỆU SỔ THỤ LÝ & CHI TIẾT VỤ ÁN (CÓ PHÂN QUYỀN)
 // =========================================================================
 
 function logic_LayDanhSachAn() {
   try {
+    var identity = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : null;
+    if (identity && identity.role === "UNAUTHORIZED") {
+      return { error: identity.message || "Tài khoản chưa được phân quyền truy cập." };
+    }
+
+    var config = (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {};
+    var defaultJudge = String(config["TEN_THAM_PHAN"] || "").trim();
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     var sheetDS = ss.getSheetByName("2_DuongSu");
@@ -198,13 +185,13 @@ function logic_LayDanhSachAn() {
 
     var valuesAn = sheetAn.getDataRange().getValues();
     var valuesDS = sheetDS ? sheetDS.getDataRange().getValues() : [];
-    
+
     var dsMap = {};
     for (var j = 1; j < valuesDS.length; j++) {
       var idAn = valuesDS[j][0] ? valuesDS[j][0].toString().trim() : "";
       if (!idAn) continue;
       if (!dsMap[idAn]) dsMap[idAn] = { nd: [], bd: [], detail: [] };
-      
+
       var tuCach = String(valuesDS[j][1] || "").trim();
       var tuCachLower = tuCach.toLowerCase();
       var xungHo = String(valuesDS[j][2] || "Ông/Bà").trim();
@@ -238,7 +225,12 @@ function logic_LayDanhSachAn() {
     for (var i = 1; i < valuesAn.length; i++) {
       var row = valuesAn[i];
       if (!row[1] || row[1].toString().trim() === "") continue;
-      
+
+      var rowThamPhan = (row.length >= 15 && row[14]) ? String(row[14]).trim() : defaultJudge;
+      if (identity && identity.success && typeof auth_IsRecordAllowed === 'function') {
+        if (!auth_IsRecordAllowed(rowThamPhan, identity, true)) continue;
+      }
+
       var idVuAn = row[0] ? row[0].toString().trim() : "";
       var dsInfo = dsMap[idVuAn] || { nd: [], bd: [], detail: [] };
       var ngayTLRaw = LibDate.parse(row[2]);
@@ -247,10 +239,9 @@ function logic_LayDanhSachAn() {
       var loaiAnVal = row[3] || "2. Dân sự";
       var quanHeVal = row[4] || "---";
 
-      var ndList = [...dsInfo.nd];
-      var bdList = [...dsInfo.bd];
+      var ndList = dsInfo.nd.slice();
+      var bdList = dsInfo.bd.slice();
 
-      // Phân tách 2 dòng đỏ/đen cho Thuận tình ly hôn / Việc dân sự
       var isVhn = String(quanHeVal).toLowerCase().includes('thuận tình') || String(loaiAnVal).toLowerCase().includes('việc');
       if (isVhn && ndList.length >= 2 && bdList.length === 0) {
         bdList.push(ndList[1]);
@@ -258,29 +249,30 @@ function logic_LayDanhSachAn() {
       }
 
       ketQua.push({
-        id: idVuAn, 
-        soTL: row[1].toString(), 
-        ngayTL: LibDate.fmt(row[2], 'VN'), 
+        id: idVuAn,
+        soTL: row[1].toString(),
+        ngayTL: LibDate.fmt(row[2], 'VN'),
         rawDate: ngayTLRaw ? ngayTLRaw.getTime() : 0,
-        loaiAn: loaiAnVal, 
-        quanHe: quanHeVal, 
-        hanGQ: LibDate.fmt(row[5], 'VN'), 
+        loaiAn: loaiAnVal,
+        quanHe: quanHeVal,
+        hanGQ: LibDate.fmt(row[5], 'VN'),
         rawHanDate: hanGQRaw ? hanGQRaw.getTime() : 0,
-        trangThai: row[6] || "Đang giải quyết", 
+        trangThai: row[6] || "Đang giải quyết",
         ketQuaGiaiQuyet: row[12] ? row[12].toString() : "",
-        folderUrl: row[7] || "", 
-        qltaStatus: row[9] || "Chưa xong", 
+        folderUrl: row[7] || "",
+        qltaStatus: row[9] || "Chưa xong",
         congBoStatus: row[10] || "Chưa đăng",
         isHGDT: (loaiAnVal && (loaiAnVal.toString().includes("Hòa giải") || loaiAnVal.toString().includes("HGĐT"))),
-        nguyenDon: ndList.join(", "), 
-        biDon: bdList.join(", "), 
+        nguyenDon: ndList.join(", "),
+        biDon: bdList.join(", "),
         ghiChu: row[8] || "",
+        thamPhan: rowThamPhan,
         chiTietDuongSu: dsInfo.detail
       });
     }
-    return ketQua.sort((a, b) => b.rawDate - a.rawDate);
-  } catch (e) { 
-    return { error: "Lỗi Backend logic_LayDanhSachAn: " + e.toString() }; 
+    return ketQua.sort(function(a, b) { return b.rawDate - a.rawDate; });
+  } catch (e) {
+    return { error: "Lỗi Backend logic_LayDanhSachAn: " + e.toString() };
   }
 }
 
@@ -290,24 +282,40 @@ function layDanhSachAn() {
 
 function logic_LayDuLieuChiTietAn(idVuAn) {
   try {
+    var identity = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : null;
+    if (identity && identity.role === "UNAUTHORIZED") {
+      return { error: identity.message || "Tài khoản chưa được phân quyền." };
+    }
+
+    var config = (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {};
+    var defaultJudge = String(config["TEN_THAM_PHAN"] || "").trim();
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     if (!sheetAn) return { error: "Không tìm thấy Sheet 1_SoThuLy" };
 
     var ids = sheetAn.getRange("A:A").getValues().flat();
     var rowIndex = ids.indexOf(idVuAn);
-    
-    if (rowIndex === -1) return { error: "Không tìm thấy hồ sơ gốc." };
-    rowIndex += 1; 
 
-    var row = sheetAn.getRange(rowIndex, 1, 1, 14).getValues()[0];
-    
+    if (rowIndex === -1) return { error: "Không tìm thấy hồ sơ gốc." };
+    rowIndex += 1;
+
+    var row = sheetAn.getRange(rowIndex, 1, 1, 15).getValues()[0];
+    var rowThamPhan = (row[14] && String(row[14]).trim() !== "") ? String(row[14]).trim() : defaultJudge;
+
+    if (identity && identity.success && typeof auth_IsRecordAllowed === 'function') {
+      if (!auth_IsRecordAllowed(rowThamPhan, identity, true)) {
+        return { error: "Bạn không có quyền truy cập hồ sơ vụ án này." };
+      }
+    }
+
     var info = {
       id: row[0], soTL: row[1], ngayTL: LibDate.fmt(row[2], 'ISO'),
       loaiAn: row[3], quanHe: row[4], hanGQ: LibDate.fmt(row[5], 'ISO'),
       trangThai: row[6], folderUrl: row[7], ghiChu: row[8],
       qltaStatus: row[9], congBoStatus: row[10],
-      ngayTacDong: LibDate.fmt(row[11], 'VN'), ketQuaGiaiQuyet: row[12] || ""
+      ngayTacDong: LibDate.fmt(row[11], 'VN'), ketQuaGiaiQuyet: row[12] || "",
+      thamPhan: rowThamPhan
     };
 
     var caseMemory = {};
@@ -338,13 +346,13 @@ function logic_LayDuLieuChiTietAn(idVuAn) {
         var cleanNamSinh = String(dsData[i][4] || "").replace(/^'/, "");
 
         dsList.push({
-          tuCach: String(dsData[i][1] || "").trim(), 
-          xungHo: rawXh, 
+          tuCach: String(dsData[i][1] || "").trim(),
+          xungHo: rawXh,
           hoTen: cleanHoTen,
-          namSinh: cleanNamSinh, 
-          diaChi: String(dsData[i][5] || "").trim(), 
+          namSinh: cleanNamSinh,
+          diaChi: String(dsData[i][5] || "").trim(),
           sdt: cleanSdt,
-          cccd: cleanCccd, 
+          cccd: cleanCccd,
           daiDien: String(dsData[i][8] || "").trim()
         });
       }
@@ -364,15 +372,15 @@ function logic_LayDuLieuChiTietAn(idVuAn) {
       }
     }
 
-    return { 
-      info: info, 
-      ds: dsList, 
-      lich: lichList, 
+    return {
+      info: info,
+      ds: dsList,
+      lich: lichList,
       variables: mergedVariables,
       narratives: caseMemory.narratives || {}
     };
-  } catch (e) { 
-    return { error: "Lỗi tải chi tiết: " + e.message }; 
+  } catch (e) {
+    return { error: "Lỗi tải chi tiết: " + e.message };
   }
 }
 
@@ -381,7 +389,7 @@ function layDuLieuChiTiet(idVuAn) {
 }
 
 // =========================================================================
-// 4. LƯU THÔNG SỐ VÀO TRẠM DỮ LIỆU DRIVE (_case_memory.json)
+// 4. LƯU THÔNG SỐ VÀO BỘ NHỚ DRIVE (_case_memory.json)
 // =========================================================================
 
 function backend_LuuThongSoNghiepVuAn(payload) {
@@ -411,7 +419,6 @@ function backend_LuuThongSoNghiepVuAn(payload) {
     currentMemory.narratives = currentMemory.narratives || {};
     currentMemory.placeholders = currentMemory.placeholders || {};
 
-    // 1. XÓA VĨNH VIỄN CÁC KEY ĐÃ BẤM NÚT X KHỎI BỘ NHỚ DRIVE
     if (deletedKeys && Array.isArray(deletedKeys)) {
       deletedKeys.forEach(function(k) {
         delete currentMemory.variables[k];
@@ -420,11 +427,9 @@ function backend_LuuThongSoNghiepVuAn(payload) {
       });
     }
 
-    // 2. Cập nhật các biến còn lại
     currentMemory.variables = Object.assign({}, currentMemory.variables, vars);
     currentMemory.narratives = Object.assign({}, currentMemory.narratives, narratives);
 
-    // 3. Quét lại lần cuối để đảm bảo biến đã xóa không bị dính lại
     if (deletedKeys && Array.isArray(deletedKeys)) {
       deletedKeys.forEach(function(k) {
         delete currentMemory.variables[k];
@@ -453,21 +458,25 @@ function logic_LuuVuAnMoi(data) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    var identity = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : null;
+    var config = (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {};
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     var sheetDS = ss.getSheetByName("2_DuongSu");
-    
+
     var n = LibDate.parse(data.ngayTL) || new Date();
     var fullSoTL = buildFullCaseNumber(data.soTL, data.loaiAn, n, data.quanHe);
     var hanGQ = DeadlineEngine.calculate(n, data.loaiAn, false, data.quanHe);
     var idAn = generateId("AN");
-    
+    var thamPhanVal = String(data.thamPhan || (identity && identity.judgeName) || config["TEN_THAM_PHAN"] || "").trim();
+
     sheetAn.appendRow([
       idAn, fullSoTL, n, data.loaiAn, normalizeLegalText(data.quanHe),
-      hanGQ, "Đang giải quyết", "", "", "Chưa xong", "Chưa đăng", new Date(), "", "Thủ công"
+      hanGQ, "Đang giải quyết", "", "", "Chưa xong", "Chưa đăng", new Date(), "", "Thủ công", thamPhanVal
     ]);
     var rowIdx = sheetAn.getLastRow();
-    
+
     if (data.duongSu && data.duongSu.length > 0) {
       var dsRows = data.duongSu.map(function(d) {
         var cleanSdt = d.sdt ? ("'" + String(d.sdt).replace(/^'/, '').trim()) : "";
@@ -477,35 +486,47 @@ function logic_LuuVuAnMoi(data) {
         var cleanXh = (d.xungHo && d.xungHo.trim()) ? d.xungHo.trim() : "Ông/Bà";
 
         return [
-          idAn, 
-          d.tuCach, 
-          cleanXh, 
-          cleanHoTen, 
-          cleanNamSinh, 
-          d.diaChi || "", 
-          cleanSdt, 
-          cleanCccd, 
-          d.daiDien || "", 
+          idAn,
+          d.tuCach,
+          cleanXh,
+          cleanHoTen,
+          cleanNamSinh,
+          d.diaChi || "",
+          cleanSdt,
+          cleanCccd,
+          d.daiDien || "",
           ""
         ];
       });
       sheetDS.getRange(sheetDS.getLastRow() + 1, 1, dsRows.length, 10).setValues(dsRows);
     }
-    
+
     var folderUrl = "";
     try {
       folderUrl = taoThuMucHoSoMoi(fullSoTL, data.loaiAn, n, data.duongSu);
       sheetAn.getRange(rowIdx, 8).setValue(folderUrl);
 
-      // Nếu thụ lý từ Đơn -> Sao chép toàn bộ tệp từ thư mục Đơn sang thư mục Án
-      if (data.idDon && folderUrl && folderUrl.includes("http")) {
-        var targetFolderId = extractFolderId(folderUrl);
-        if (targetFolderId) {
-          copyFilesFromDonToAn(data.idDon, DriveApp.getFolderById(targetFolderId));
+      if (data.idDon) {
+        if (folderUrl && folderUrl.includes("http")) {
+          var targetFolderId = extractFolderId(folderUrl);
+          if (targetFolderId) {
+            copyFilesFromDonToAn(data.idDon, DriveApp.getFolderById(targetFolderId));
+          }
         }
+        // Cập nhật trạng thái Đã thụ lý trên 0_SoNhanDon
+        try {
+          var sheetDon = ss.getSheetByName("0_SoNhanDon");
+          if (sheetDon) {
+            var donFinder = sheetDon.getRange("A:A").createTextFinder(data.idDon).matchEntireCell(true).findNext();
+            if (donFinder) {
+              var rDon = donFinder.getRow();
+              sheetDon.getRange(rDon, 7).setValue("Đã thụ lý");
+              sheetDon.getRange(rDon, 10).setValue("Đã thụ lý");
+            }
+          }
+        } catch (eDonSt) {}
       }
 
-      // Khởi tạo thông tin Án phí / Tạm ứng ban đầu vào Trạm dữ liệu nếu có
       if (data.anPhiInfo && folderUrl && folderUrl.includes("http")) {
         var initialMemory = {
           variables: {
@@ -520,11 +541,11 @@ function logic_LuuVuAnMoi(data) {
         };
         saveCaseMemoryToDrive(folderUrl, initialMemory);
       }
-    } catch(e) {
+    } catch (e) {
       sheetAn.getRange(rowIdx, 9).setValue("Lỗi tạo Drive: " + e.message);
     }
-    
-    return { success: true, id: idAn };
+
+    return { success: true, id: idAn, thamPhan: thamPhanVal };
   } catch (e) {
     return { success: false, error: e.toString() };
   } finally {
@@ -545,7 +566,7 @@ function capNhatNgayTacDong(idVuAn) {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("1_SoThuLy");
     var finder = sheet.getRange("A:A").createTextFinder(idVuAn).matchEntireCell(true).findNext();
     if (finder) {
-      sheet.getRange(finder.getRow(), 12).setValue(new Date()); 
+      sheet.getRange(finder.getRow(), 12).setValue(new Date());
     }
   } catch (e) {}
 }
@@ -557,12 +578,12 @@ function logic_UpdateCaseResolution(data) {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("1_SoThuLy");
     var finder = sheet.getRange("A:A").createTextFinder(data.idVuAn).matchEntireCell(true).findNext();
     if (!finder) return { success: false, error: "Không tìm thấy hồ sơ." };
-    
+
     var rowIndex = finder.getRow();
     var cD = sheet.getRange(rowIndex, 3).getValue();
     var loaiAn = sheet.getRange(rowIndex, 4).getValue();
     var quanHe = sheet.getRange(rowIndex, 5).getValue();
-    
+
     var tThai = "Đang giải quyết";
     var newHanGQ = null;
     var resString = "";
@@ -579,16 +600,15 @@ function logic_UpdateCaseResolution(data) {
       } else if (resTypeLower.includes("tiếp tục")) {
         tThai = "Đang giải quyết";
         var qdDate = LibDate.parse(data.resultDate) || new Date();
-        newHanGQ = DeadlineEngine.calculate(qdDate, loaiAn, false, quanHe, 0); 
+        newHanGQ = DeadlineEngine.calculate(qdDate, loaiAn, false, quanHe, 0);
       } else {
         tThai = "Đã giải quyết";
         resString = data.resultType + "\n" + (data.resultNo || "---") + "\n" + LibDate.fmt(data.resultDate, 'VN');
       }
 
       if (isProceduralOnly) {
-        resString = ""; 
+        resString = "";
       }
-
     } else {
       if (cD) newHanGQ = DeadlineEngine.calculate(cD, loaiAn, false, quanHe);
     }
@@ -596,15 +616,15 @@ function logic_UpdateCaseResolution(data) {
     sheet.getRange(rowIndex, 7).setValue(tThai);
     if (newHanGQ) sheet.getRange(rowIndex, 6).setValue(newHanGQ);
     sheet.getRange(rowIndex, 13).setValue(resString);
-    
+
     capNhatNgayTacDong(data.idVuAn);
-    
-    return { 
-      success: true, 
-      hanGQ: newHanGQ ? LibDate.fmt(newHanGQ, 'VN') : (cD ? LibDate.fmt(cD, 'VN') : "") 
+
+    return {
+      success: true,
+      hanGQ: newHanGQ ? LibDate.fmt(newHanGQ, 'VN') : (cD ? LibDate.fmt(cD, 'VN') : "")
     };
-  } catch (e) { 
-    return { success: false, error: e.message }; 
+  } catch (e) {
+    return { success: false, error: e.message };
   } finally {
     lock.releaseLock();
   }
@@ -620,7 +640,7 @@ function logic_UpdateAllParties(idVuAn, parties) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("2_DuongSu");
     var idTarget = idVuAn.toString().trim();
-    
+
     var data = sheet.getDataRange().getValues();
     var newData = [data[0]];
 
@@ -631,7 +651,7 @@ function logic_UpdateAllParties(idVuAn, parties) {
     }
 
     if (parties && parties.length > 0) {
-      parties.forEach(p => {
+      parties.forEach(function(p) {
         var finalXh = (p.xungHo !== undefined && p.xungHo !== null && String(p.xungHo).trim() !== "") ? String(p.xungHo).trim() : "Ông/Bà";
         var cleanHoTen = toTitleCase(cleanHonorificFromName(p.hoTen));
         var cleanSdt = p.sdt ? ("'" + String(p.sdt).replace(/^'/, '').trim()) : "";
@@ -639,15 +659,15 @@ function logic_UpdateAllParties(idVuAn, parties) {
         var cleanNamSinh = p.namSinh ? ("'" + String(p.namSinh).replace(/^'/, '').trim()) : "";
 
         newData.push([
-          idTarget, 
-          String(p.tuCach || "Đương sự").trim(), 
-          finalXh, 
-          cleanHoTen, 
-          cleanNamSinh, 
-          String(p.diaChi || "").trim(), 
-          cleanSdt, 
-          cleanCccd, 
-          String(p.daiDien || "").trim(), 
+          idTarget,
+          String(p.tuCach || "Đương sự").trim(),
+          finalXh,
+          cleanHoTen,
+          cleanNamSinh,
+          String(p.diaChi || "").trim(),
+          cleanSdt,
+          cleanCccd,
+          String(p.daiDien || "").trim(),
           ""
         ]);
       });
@@ -657,13 +677,13 @@ function logic_UpdateAllParties(idVuAn, parties) {
     if (newData.length > 0) {
       sheet.getRange(1, 1, newData.length, newData[0].length).setValues(newData);
     }
-    
+
     capNhatNgayTacDong(idTarget);
     return { success: true };
-  } catch (e) { 
-    return { success: false, error: e.toString() }; 
-  } finally { 
-    lock.releaseLock(); 
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -677,23 +697,26 @@ function logic_CapNhatThongTinAn(d) {
   try {
     var sheetAn = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("1_SoThuLy");
     var finder = sheetAn.getRange("A:A").createTextFinder(d.idAn).matchEntireCell(true).findNext();
-    
+
     if (finder) {
       var rowIndex = finder.getRow();
       var n = LibDate.parse(d.ngayTL);
       var f = buildFullCaseNumber(d.soTL, d.loaiAn, n, d.quanHe);
-      
+
       var currentKq = String(sheetAn.getRange(rowIndex, 13).getValue() || "");
       var isExtended = currentKq.includes("Gia hạn");
       var h = DeadlineEngine.calculate(n, d.loaiAn, isExtended, d.quanHe);
 
       sheetAn.getRange(rowIndex, 2, 1, 5).setValues([[f, n, d.loaiAn, normalizeLegalText(d.quanHe), h]]);
+      if (d.thamPhan !== undefined && d.thamPhan !== null) {
+        sheetAn.getRange(rowIndex, 15).setValue(String(d.thamPhan).trim());
+      }
       capNhatNgayTacDong(d.idAn);
       return { success: true };
     }
     return { success: false, error: "Không tìm thấy ID vụ án" };
-  } catch (e) { 
-    return { success: false, error: e.message }; 
+  } catch (e) {
+    return { success: false, error: e.message };
   } finally {
     lock.releaseLock();
   }
@@ -707,13 +730,18 @@ function logic_DeleteCase(idVuAn) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    var identity = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : null;
+    if (identity && identity.success && identity.canDeleteCase === false) {
+      return { success: false, error: "Tài khoản hiện tại không có quyền xóa vĩnh viễn hồ sơ." };
+    }
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var idTarget = idVuAn.toString().trim();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     var finderAn = sheetAn.getRange("A:A").createTextFinder(idTarget).matchEntireCell(true).findNext();
-    
+
     if (!finderAn) return { success: false, error: "Không tìm thấy vụ án để xóa." };
-    
+
     var row = finderAn.getRow();
     var folderUrl = sheetAn.getRange(row, 8).getValue();
     if (folderUrl && folderUrl.includes("http")) {
@@ -721,10 +749,10 @@ function logic_DeleteCase(idVuAn) {
     }
     sheetAn.deleteRow(row);
 
-    ["2_DuongSu", "3_LichTrinh", "4_NhatKy"].forEach(sName => {
+    ["2_DuongSu", "3_LichTrinh", "4_NhatKy"].forEach(function(sName) {
       var sheet = ss.getSheetByName(sName);
       if (sheet) {
-        var colID = (sName === "3_LichTrinh") ? "B:B" : "A:A"; 
+        var colID = (sName === "3_LichTrinh") ? "B:B" : "A:A";
         var ranges = sheet.getRange(colID).createTextFinder(idTarget).matchEntireCell(true).findAll();
         for (var i = ranges.length - 1; i >= 0; i--) {
           sheet.deleteRow(ranges[i].getRow());
@@ -748,32 +776,37 @@ function logic_DeleteMultipleCases(ids) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    var identity = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : null;
+    if (identity && identity.success && identity.canDeleteCase === false) {
+      return { success: false, error: "Tài khoản hiện tại không có quyền xóa vĩnh viễn hồ sơ." };
+    }
+
     if (!ids || ids.length === 0) return { success: true };
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     var foldersToTrash = [];
-    
-    ids.forEach(id => {
+
+    ids.forEach(function(id) {
       var finder = sheetAn.getRange("A:A").createTextFinder(id).matchEntireCell(true).findNext();
       if (finder) {
         var row = finder.getRow();
         var url = sheetAn.getRange(row, 8).getValue();
         if (url) foldersToTrash.push(url);
-        sheetAn.deleteRow(row); 
+        sheetAn.deleteRow(row);
       }
     });
 
-    foldersToTrash.forEach(url => { 
-      try { 
-        if (url && url.includes("http")) DriveApp.getFolderById(extractFolderId(url)).setTrashed(true); 
-      } catch (e) {} 
+    foldersToTrash.forEach(function(url) {
+      try {
+        if (url && url.includes("http")) DriveApp.getFolderById(extractFolderId(url)).setTrashed(true);
+      } catch (e) {}
     });
 
-    ["2_DuongSu", "3_LichTrinh", "4_NhatKy"].forEach(sName => {
+    ["2_DuongSu", "3_LichTrinh", "4_NhatKy"].forEach(function(sName) {
       var sheet = ss.getSheetByName(sName);
       if (sheet) {
         var colID = (sName === "3_LichTrinh") ? "B:B" : "A:A";
-        ids.forEach(id => {
+        ids.forEach(function(id) {
           var ranges = sheet.getRange(colID).createTextFinder(id).matchEntireCell(true).findAll();
           for (var i = ranges.length - 1; i >= 0; i--) {
             sheet.deleteRow(ranges[i].getRow());
@@ -806,8 +839,8 @@ function backend_UpdateSystemStatus(idVuAn, type) {
       return { success: true };
     }
     return { success: false, error: "Lỗi ID" };
-  } catch(e) { 
-    return { success: false, error: "Lỗi" }; 
+  } catch (e) {
+    return { success: false, error: "Lỗi" };
   } finally {
     lock.releaseLock();
   }
@@ -825,23 +858,23 @@ function backendLuuDuongSuLe(data) {
     var cleanXh = (data.xungHo && data.xungHo.trim()) ? data.xungHo.trim() : "Ông/Bà";
 
     sheet.appendRow([
-      data.idVuAn, 
-      data.tuCach, 
-      cleanXh, 
-      cleanHoTen, 
-      cleanNamSinh, 
-      data.diaChi || "", 
-      cleanSdt, 
-      cleanCccd, 
-      data.daiDien || "", 
+      data.idVuAn,
+      data.tuCach,
+      cleanXh,
+      cleanHoTen,
+      cleanNamSinh,
+      data.diaChi || "",
+      cleanSdt,
+      cleanCccd,
+      data.daiDien || "",
       ""
     ]);
     capNhatNgayTacDong(data.idVuAn);
     return { success: true };
-  } catch(e) { 
-    return { success: false, error: e.toString() }; 
-  } finally { 
-    lock.releaseLock(); 
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -851,7 +884,7 @@ function backendUpdateDuongSu(data) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("2_DuongSu");
     var targetName = cleanHonorificFromName(data.oldName).toString().trim().toLowerCase();
-    
+
     var ranges = sheet.getRange("A:A").createTextFinder(data.idVuAn).matchEntireCell(true).findAll();
     for (var i = 0; i < ranges.length; i++) {
       var r = ranges[i].getRow();
@@ -864,14 +897,14 @@ function backendUpdateDuongSu(data) {
         var cleanXh = (data.xungHo && data.xungHo.trim()) ? data.xungHo.trim() : "Ông/Bà";
 
         sheet.getRange(r, 2, 1, 9).setValues([[
-          data.tuCach, 
-          cleanXh, 
-          cleanHoTen, 
-          cleanNamSinh, 
-          data.diaChi || "", 
-          cleanSdt, 
-          cleanCccd, 
-          data.daiDien || "", 
+          data.tuCach,
+          cleanXh,
+          cleanHoTen,
+          cleanNamSinh,
+          data.diaChi || "",
+          cleanSdt,
+          cleanCccd,
+          data.daiDien || "",
           ""
         ]]);
         capNhatNgayTacDong(data.idVuAn);
@@ -879,10 +912,10 @@ function backendUpdateDuongSu(data) {
       }
     }
     return { success: false, error: "Không tìm thấy đương sự" };
-  } catch (e) { 
-    return { success: false, error: e.message }; 
-  } finally { 
-    lock.releaseLock(); 
+  } catch (e) {
+    return { success: false, error: e.message };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -898,7 +931,7 @@ function backend_DeleteParty(idVuAn, hoTen, tuCach) {
       var rRole = sheet.getRange(row, 2).getValue().toString().trim();
       var rName = cleanHonorificFromName(sheet.getRange(row, 4).getValue()).toString().trim().toLowerCase();
       var targetClean = cleanHonorificFromName(hoTen).toString().trim().toLowerCase();
-      
+
       if (rRole === tuCach.toString().trim() && rName === targetClean) {
         sheet.deleteRow(row);
         capNhatNgayTacDong(idVuAn);
@@ -906,10 +939,10 @@ function backend_DeleteParty(idVuAn, hoTen, tuCach) {
       }
     }
     return { success: false, error: "Không tìm thấy đương sự để xóa." };
-  } catch (e) { 
-    return { success: false, error: e.message }; 
-  } finally { 
-    lock.releaseLock(); 
+  } catch (e) {
+    return { success: false, error: e.message };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -925,10 +958,10 @@ function backend_UpdateQuickNote(idVuAn, note) {
       return { success: true };
     }
     return { success: false, error: "Không tìm thấy hồ sơ." };
-  } catch (e) { 
-    return { success: false, error: e.message }; 
-  } finally { 
-    lock.releaseLock(); 
+  } catch (e) {
+    return { success: false, error: e.message };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -936,7 +969,7 @@ function ghiNhatKy(idVuAn, suKien, chiTiet) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("4_NhatKy");
     if (sheet) sheet.appendRow([idVuAn, new Date(), suKien, chiTiet]);
-  } catch(e) {}
+  } catch (e) {}
 }
 
 function backend_CapNhatNguocTuThongBaoThuLy(payload) {
@@ -1033,7 +1066,7 @@ function backend_KiemTraThongTinDuongSu(idVuAn) {
       success: true,
       parties: missingReport,
       completionRate: completionRate,
-      hasMissing: missingReport.some(p => !p.isComplete)
+      hasMissing: missingReport.some(function(p) { return !p.isComplete; })
     };
   } catch (e) {
     return { success: false, error: e.message };
@@ -1052,7 +1085,7 @@ function backend_LuuBoSungThongTinDuongSu(payload) {
     var sheetDS = ss.getSheetByName("2_DuongSu");
     var dsData = sheetDS.getDataRange().getValues();
 
-    updates.forEach(u => {
+    updates.forEach(function(u) {
       var targetName = cleanHonorificFromName(u.hoTen).toString().trim().toLowerCase();
       var targetTuCach = String(u.tuCach || "").trim().toLowerCase();
 
@@ -1086,11 +1119,14 @@ function backend_LuuBoSungThongTinDuongSu(payload) {
 
 function backend_ImportCasesChunked(chunk) {
   try {
+    var config = (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {};
+    var defaultJudge = String(config["TEN_THAM_PHAN"] || "").trim();
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     var sheetDS = ss.getSheetByName("2_DuongSu");
     var dataAn = sheetAn.getDataRange().getValues();
-    
+
     var dbMap = {};
     for (var i = 1; i < dataAn.length; i++) {
       var sSo = extractShortNo(dataAn[i][1]);
@@ -1128,19 +1164,20 @@ function backend_ImportCasesChunked(chunk) {
         var fullSoTL = buildFullCaseNumber(item.soTL, finalLoaiAn, exNgayObj, item.quanHe);
         var hanGQ = DeadlineEngine.calculate(exNgayObj, finalLoaiAn, false, item.quanHe);
         var ketQua = "";
-        if (item.kqLoai) { 
-          ketQua = item.kqLoai.trim() + "\n" + (item.kqSo || '---') + "\n" + (item.kqNgay || LibDate.toVNString(new Date())); 
+        if (item.kqLoai) {
+          ketQua = item.kqLoai.trim() + "\n" + (item.kqSo || '---') + "\n" + (item.kqNgay || LibDate.toVNString(new Date()));
         }
-        
+
         var trangThai = ketQua ? "Đã giải quyết" : "Đang giải quyết";
         var idAn = generateId("AN");
+        var thamPhanItem = String(item.thamPhan || defaultJudge).trim();
 
         rowsToAppend.push([
           idAn, fullSoTL, exNgayObj, finalLoaiAn, normalizeLegalText(item.quanHe),
-          hanGQ, trangThai, "", "", "Chưa xong", ketQua ? "Chưa đăng" : "", new Date(), ketQua, "TAKV2"
+          hanGQ, trangThai, "", "", "Chưa xong", ketQua ? "Chưa đăng" : "", new Date(), ketQua, item.nguon || "Import", thamPhanItem
         ]);
 
-        var tuCachND = "Nguyên đơn"; 
+        var tuCachND = "Nguyên đơn";
         var tuCachBD = "Bị đơn";
         if (finalLoaiAn.includes("Hình sự")) { tuCachND = "Người bị hại"; tuCachBD = "Bị cáo"; }
         else if (finalLoaiAn.includes("Hành chính")) { tuCachND = "Người khởi kiện"; tuCachBD = "Người bị kiện"; }
@@ -1151,21 +1188,21 @@ function backend_ImportCasesChunked(chunk) {
 
         try {
           var duongSuArr = [];
-          if(item.nd) duongSuArr.push({tuCach: tuCachND, hoTen: item.nd});
-          if(item.bd) duongSuArr.push({tuCach: tuCachBD, hoTen: item.bd});
+          if (item.nd) duongSuArr.push({ tuCach: tuCachND, hoTen: item.nd });
+          if (item.bd) duongSuArr.push({ tuCach: tuCachBD, hoTen: item.bd });
           var folderUrl = taoThuMucHoSoMoi(fullSoTL, finalLoaiAn, exNgayObj, duongSuArr);
           rowsToAppend[rowsToAppend.length - 1][7] = folderUrl;
-        } catch(e) {}
+        } catch (e) {}
         imported++;
       }
     });
 
     if (rowsToAppend.length > 0) sheetAn.getRange(sheetAn.getLastRow() + 1, 1, rowsToAppend.length, rowsToAppend[0].length).setValues(rowsToAppend);
     if (dsToAppend.length > 0) sheetDS.getRange(sheetDS.getLastRow() + 1, 1, dsToAppend.length, 10).setValues(dsToAppend);
-    
+
     return { success: true, imported: imported, skipped: skipped, updated: updated };
-  } catch (e) { 
-    return { success: false, error: "Lỗi đồng bộ: " + e.toString() }; 
+  } catch (e) {
+    return { success: false, error: "Lỗi đồng bộ: " + e.toString() };
   }
 }
 
@@ -1177,12 +1214,12 @@ function TOOL_DonDepAnTrung() {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheetAn = ss.getSheetByName("1_SoThuLy");
     var sheetDS = ss.getSheetByName("2_DuongSu");
-    
+
     var dataAn = sheetAn.getDataRange().getValues();
     var dataDS = sheetDS.getDataRange().getValues();
-    
+
     var caseMap = new Map();
-    
+
     for (var i = 1; i < dataAn.length; i++) {
       var row = dataAn[i];
       var id = String(row[0] || "").trim();
@@ -1190,15 +1227,15 @@ function TOOL_DonDepAnTrung() {
       var cleanSo = extractShortNo(soTL);
       var d = LibDate.parse(row[2]);
       var year = d ? d.getFullYear() : 0;
-      
+
       if (!cleanSo || !year) continue;
       var key = cleanSo + "_" + year;
-      
+
       var partiesCount = 0;
       for (var j = 1; j < dataDS.length; j++) {
         if (String(dataDS[j][0] || "").trim() === id) partiesCount++;
       }
-      
+
       var record = {
         rowIdx: i + 1,
         id: id,
@@ -1206,34 +1243,32 @@ function TOOL_DonDepAnTrung() {
         rowVal: row,
         partiesCount: partiesCount
       };
-      
+
       if (!caseMap.has(key)) {
         caseMap.set(key, [record]);
       } else {
         caseMap.get(key).push(record);
       }
     }
-    
+
     var idsToDelete = [];
     var mergedCount = 0;
-    
-    caseMap.forEach(function(records, key) {
+
+    caseMap.forEach(function(records) {
       if (records.length > 1) {
-        records.sort((a, b) => b.partiesCount - a.partiesCount);
-        var survivor = records[0];
-        
+        records.sort(function(a, b) { return b.partiesCount - a.partiesCount; });
         for (var k = 1; k < records.length; k++) {
           idsToDelete.push(records[k].id);
           mergedCount++;
         }
       }
     });
-    
+
     if (idsToDelete.length > 0) {
       backend_DeleteMultipleCases(idsToDelete);
     }
-    
-    ui.alert("DỌN DẸP HOÀN TẤT!", `✅ Đã quét và loại bỏ ${mergedCount} bản ghi vụ án trùng lặp, bảo toàn nguyên vẹn CSDL.`, ui.ButtonSet.OK);
+
+    ui.alert("Dọn dẹp hoàn tất", "Đã loại bỏ " + mergedCount + " bản ghi vụ án trùng lặp.", ui.ButtonSet.OK);
   } catch (e) {
     ui.alert("Lỗi", "Có lỗi xảy ra: " + e.message, ui.ButtonSet.OK);
   } finally {

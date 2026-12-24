@@ -2,7 +2,7 @@
 /**
  * =========================================================================
  * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
- * TỆP: JS_HeThong.html — Trạng thái RAM, tiện ích, lọc, thông báo & điều hướng
+ * TỆP: JS_HeThong.html — Trạng thái RAM, Xác thực tài khoản, Lọc & Điều hướng
  * =========================================================================
  */
 
@@ -13,6 +13,7 @@ window.G_An = window.G_An || [];
 window.G_Don = window.G_Don || [];
 window.G_LichTrinh = window.G_LichTrinh || [];
 window.G_FilteredCases = [];
+window.G_CurrentUser = window.G_CurrentUser || null;
 
 try {
   Object.defineProperty(window, "G_Cases", {
@@ -727,7 +728,7 @@ window.clearAllFilters = window.resetFilter = function() {
 };
 
 // =========================================================================
-// 8. ĐIỀU HƯỚNG SPA & TIỆN ÍCH NGÀY THÁNG
+// 8. ĐIỀU HƯỚNG SPA, NHẬN DIỆN TÀI KHOẢN & TIỆN ÍCH NGÀY THÁNG
 // =========================================================================
 
 var dateVN = function(ts) {
@@ -750,6 +751,78 @@ function formatDateToYMD(d) {
 }
 window.formatDateToYMD = formatDateToYMD;
 
+window.populateUnitJudgeFilters = function() {
+  var user = window.G_CurrentUser;
+  if (!user || !user.canViewUnit) return;
+
+  var setNames = new Set();
+  (user.allUnitJudgeNames || []).forEach(function(n) { if (n) setNames.add(String(n).trim()); });
+  (window.G_An || []).forEach(function(a) { if (a.thamPhan) setNames.add(String(a.thamPhan).trim()); });
+  (window.G_Don || []).forEach(function(d) {
+    var tp = String(d.thamPhan || "").trim();
+    if (tp && tp !== "Chưa phân công" && tp !== "Chưa PC") setNames.add(tp);
+  });
+
+  var names = Array.from(setNames).filter(Boolean).sort(function(a, b) { return a.localeCompare(b, "vi"); });
+  ["filter-thamPhan", "don_filter_thamPhan", "tk_filter_thamPhan", "kh_filter_thamPhan"].forEach(function(selId) {
+    var el = document.getElementById(selId);
+    if (!el) return;
+    var prevVal = el.value || "ALL";
+    el.innerHTML = '<option value="ALL">Tất cả Thẩm phán</option>' +
+      names.map(function(n) { return '<option value="' + escapeHtmlAttr(n) + '">' + escapeHtmlText(n) + "</option>"; }).join("");
+    if (names.includes(prevVal)) el.value = prevVal;
+    if (selId !== "kh_filter_thamPhan") el.classList.remove("d-none");
+  });
+};
+
+window.applyCurrentUserPermissionsUI = function(user) {
+  if (!user) return;
+  window.G_CurrentUser = user;
+
+  if (user.role === "UNAUTHORIZED") {
+    hideSplashScreen();
+    AppUI.alert("Không có quyền truy cập", user.message || "Tài khoản chưa được phân quyền sử dụng hệ thống.");
+    return;
+  }
+
+  var elTp = document.getElementById("header-ten-tp");
+  var elToa = document.getElementById("header-ten-toa");
+  if (elTp && user.displayName) elTp.innerText = user.displayName;
+  if (elToa && user.courtName) elToa.innerText = user.courtName;
+
+  if (typeof window.updateHeaderRoleBadge === "function") {
+    if (user.rawRole === "LANH_DAO" || (user.tier === 1 && user.canViewUnit)) {
+      window.updateHeaderRoleBadge("Quản lý đơn vị", "micro-flag-info");
+    } else if (user.role === "CLERK") {
+      window.updateHeaderRoleBadge("Thư ký", "micro-flag-ok");
+    } else if (user.rawRole === "VAN_THU") {
+      window.updateHeaderRoleBadge("Văn thư", "micro-flag-warn");
+    } else {
+      window.updateHeaderRoleBadge("Cá nhân", "micro-flag-info");
+    }
+  }
+
+  var menuSettings = document.getElementById("menu-view-settings");
+  if (menuSettings && user.canManageSettings === false) {
+    menuSettings.style.display = "none";
+  }
+
+  var navAccounts = document.getElementById("set-nav-accounts");
+  if (navAccounts) {
+    navAccounts.classList.toggle("d-none", user.canManageAccounts === false);
+  }
+
+  if (typeof window.setPlannerScopeAvailability === "function") {
+    window.setPlannerScopeAvailability(Boolean(user.canViewUnit));
+  }
+
+  window.populateUnitJudgeFilters();
+
+  if (user.rawRole === "VAN_THU") {
+    window.appNavigate("view-danh-sach-don");
+  }
+};
+
 function loadJudgeIdentity() {
   try {
     const cachedConfig = sessionStorage.getItem("judgeConfigV78");
@@ -757,20 +830,30 @@ function loadJudgeIdentity() {
       const config = JSON.parse(cachedConfig);
       if (document.getElementById("header-ten-tp")) document.getElementById("header-ten-tp").innerText = config.TEN_THAM_PHAN || "Thẩm phán";
       if (document.getElementById("header-ten-toa")) document.getElementById("header-ten-toa").innerText = config.TEN_TOA_AN || "Tòa án nhân dân";
-      return;
     }
   } catch (e) {}
 
   google.script.run
     .withSuccessHandler(function(config) {
       if (config) {
-        if (document.getElementById("header-ten-tp")) document.getElementById("header-ten-tp").innerText = config.TEN_THAM_PHAN || "Thẩm phán";
-        if (document.getElementById("header-ten-toa")) document.getElementById("header-ten-toa").innerText = config.TEN_TOA_AN || "Tòa án nhân dân";
+        if (document.getElementById("header-ten-tp") && (!window.G_CurrentUser || !window.G_CurrentUser.displayName)) {
+          document.getElementById("header-ten-tp").innerText = config.TEN_THAM_PHAN || "Thẩm phán";
+        }
+        if (document.getElementById("header-ten-toa")) {
+          document.getElementById("header-ten-toa").innerText = config.TEN_TOA_AN || "Tòa án nhân dân";
+        }
         try { sessionStorage.setItem("judgeConfigV78", JSON.stringify(config)); } catch (e) {}
       }
     })
     .withFailureHandler(function() {})
     .api_GetAppIdentity();
+
+  google.script.run
+    .withSuccessHandler(function(user) {
+      if (user) window.applyCurrentUserPermissionsUI(user);
+    })
+    .withFailureHandler(function() {})
+    .api_GetCurrentUserIdentity();
 }
 
 function startSplashScreen() {
@@ -997,6 +1080,8 @@ window.loadCaseList = function(isForceRefresh) {
       }
       window.G_An = data || [];
       for (var i = 0; i < window.G_An.length; i++) calculateLiveStatus(window.G_An[i]);
+      if (window._khCache) window._khCache.key = "";
+      window.populateUnitJudgeFilters();
 
       window.requestAnimationFrame(function() {
         window.runFilterEngine();
@@ -1571,7 +1656,7 @@ window.openBacklogModal = function() {
 window.cycleWarningCases = window.executeCurrentReminderAction;
 
 // =========================================================================
-// 11. HIỂN THỊ BẢNG SỔ THỤ LÝ (GIỮ NGUYÊN NHÃN CHƯA QLTA ĐẾN KHI XÁC NHẬN)
+// 11. HIỂN THỊ BẢNG SỔ THỤ LÝ
 // =========================================================================
 
 function renderCaseTable(data) {
@@ -1874,6 +1959,7 @@ window.onload = function() {
     google.script.run
       .withSuccessHandler(function(events) {
         window.G_LichTrinh = events || [];
+        if (window._khCache) window._khCache.key = "";
         if (window.G_An && window.G_An.length > 0) window.runFilterEngine();
         var plannerEl = document.getElementById("view-planner");
         if (plannerEl && plannerEl.style.display === "block" && typeof window.loadPlannerView === "function") {
@@ -1889,13 +1975,10 @@ window.onload = function() {
       .withSuccessHandler(function(data) {
         if (!data || data.error) return;
         window.G_Don = data || [];
+        window.populateUnitJudgeFilters();
         var viewDon = document.getElementById("view-danh-sach-don");
         if (viewDon && viewDon.style.display === "block" && typeof window.runFilterDonEngine === "function") {
           window.runFilterDonEngine();
-        }
-        var plannerEl = document.getElementById("view-planner");
-        if (plannerEl && plannerEl.style.display === "block" && typeof window.loadPlannerView === "function") {
-          window.loadPlannerView();
         }
       })
       .withFailureHandler(function(err) {

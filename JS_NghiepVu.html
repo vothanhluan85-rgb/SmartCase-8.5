@@ -2,7 +2,7 @@
 /**
  * =========================================================================
  * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
- * TỆP: JS_NghiepVu.html — Điều hành vụ án, Đương sự chuẩn văn bản & Soạn thảo
+ * TỆP: JS_NghiepVu.html — Điều hành vụ án, Đương sự & Soạn thảo văn bản
  * =========================================================================
  */
 
@@ -63,6 +63,10 @@ window.pendingMergePayload = null;
 window.currentEditingTaskId = null;
 window.currentStagedAITplFile = null;
 window.currentPendingEvidence = null;
+
+function nvInvalidatePlannerCache() {
+  if (window._khCache) window._khCache.key = "";
+}
 
 function nvEscapeHtml(str) {
   return String(str === undefined || str === null ? "" : str)
@@ -750,7 +754,6 @@ window.moChiTiet = function(idAn) {
   var canvasInd = document.getElementById("open_canvas_autosave_indicator");
   if (canvasInd) canvasInd.innerHTML = "";
 
-  // Xóa trắng ngay vùng ghi chú và các ô dữ liệu để tránh nháy dữ liệu của vụ án trước
   var ta = document.getElementById("case_free_narrative_text");
   if (ta) ta.value = "";
   var fBox = document.getElementById("det-files");
@@ -947,6 +950,7 @@ window.deleteTimelineEvent = function(idLich) {
       .withSuccessHandler(function(res) {
         if (res.success) {
           AppUI.showToast("Đã xóa mốc thời gian.", "success");
+          nvInvalidatePlannerCache();
           window.loadCaseTimeline(window.currentCaseId);
         } else {
           AppUI.showToast("Lỗi: " + res.error, "error");
@@ -1643,6 +1647,7 @@ window.savePartyStateToServer = function(isAuto, explicitCaseId) {
       an.nguyenDon = (ndGroup && ndGroup.members.length > 0) ? ndGroup.members.map(function(m) { return m.name; }).join(", ") : "";
       an.biDon = (bdGroup && bdGroup.members.length > 0) ? bdGroup.members.map(function(m) { return m.name; }).join(", ") : "";
     }
+    nvInvalidatePlannerCache();
     if (typeof window.runFilterEngine === "function") window.runFilterEngine();
   }
 
@@ -1795,8 +1800,11 @@ window.saveTask = function(callbackAfterSave) {
         }
       } else if (res.eventObj) {
         window.G_LichTrinh = window.G_LichTrinh || [];
+        if (anObj) res.eventObj.soTL = anObj.soTL || "";
         window.G_LichTrinh.push(res.eventObj);
       }
+
+      nvInvalidatePlannerCache();
 
       if (modalEl) {
         modalEl.removeAttribute("data-editing-id-lich");
@@ -1807,6 +1815,9 @@ window.saveTask = function(callbackAfterSave) {
 
       if (typeof window.loadSchedule === "function" && document.getElementById("view-schedule") && document.getElementById("view-schedule").style.display === "block") {
         window.loadSchedule();
+      }
+      if (typeof window.loadPlannerView === "function" && document.getElementById("view-planner") && document.getElementById("view-planner").style.display === "block") {
+        window.loadPlannerView(false);
       }
       if (typeof window.loadCaseTimeline === "function" && idAn !== "GENERAL") {
         window.loadCaseTimeline(idAn);
@@ -1822,7 +1833,7 @@ window.saveTask = function(callbackAfterSave) {
   if (editingIdLich) {
     google.script.run.withSuccessHandler(onSaveSuccess).withFailureHandler(function(err) { AppUI.showToast("Lỗi: " + err.message, "error"); }).api_CapNhatLich(payload);
   } else {
-    google.script.run.withSuccessHandler(onSaveSuccess).withFailureHandler(function(err) { AppUI.showToast("Lỗi: " + err.message, "error"); }).api_LuuLichMoi_Logic(payload);
+    google.script.run.withSuccessHandler(onSaveSuccess).withFailureHandler(function(err) { AppUI.showToast("Lỗi: " + err.message, "error"); }).api_LuuLichMoi(payload);
   }
 };
 
@@ -1917,25 +1928,31 @@ window.populateSecretaryDropdown = function() {
     try { dsThuKy = typeof config.DS_THU_KY === "string" ? JSON.parse(config.DS_THU_KY) : config.DS_THU_KY; } catch (e) {}
   }
 
-  if (!dsThuKy || !Array.isArray(dsThuKy) || dsThuKy.length === 0) {
-    var defaultTK = config ? (config.TEN_THU_KY || "") : "";
+  if ((!dsThuKy || !Array.isArray(dsThuKy) || dsThuKy.length === 0) && config && config.TEN_THU_KY) {
+    var defaultTK = String(config.TEN_THU_KY).trim();
     if (defaultTK) {
       var rawXh = window.isIndividualHonorific(defaultTK.split(" ")[0]) ? defaultTK.split(" ")[0] : "Bà";
       dsThuKy = [{ xh: rawXh, ten: window.cleanHonorificFromName(defaultTK) }];
-    } else {
-      dsThuKy = [{ xh: "Bà", ten: "Lường Thị Phương" }, { xh: "Ông", ten: "Hoàng Rung K’Tuấn" }];
     }
+  }
+
+  if (!dsThuKy || !Array.isArray(dsThuKy) || dsThuKy.length === 0) {
+    selectEl.innerHTML = '<option value="">-- Chưa cấu hình Thư ký --</option>';
+    if (document.getElementById("ext_xhThuKy")) document.getElementById("ext_xhThuKy").value = "";
+    if (document.getElementById("ext_tenThuKy")) document.getElementById("ext_tenThuKy").value = "";
+    return;
   }
 
   var html = '<option value="">-- Chọn Thư ký --</option>';
   dsThuKy.forEach(function(tk, idx) {
     var xh = tk.xh || "Bà";
     var ten = window.toTitleCase(window.cleanHonorificFromName(tk.ten || ""));
+    if (!ten) return;
     html += '<option value="' + nvEscapeAttr(xh + "|" + ten) + '" ' + (idx === 0 ? "selected" : "") + ">" + nvEscapeHtml(xh + " " + ten) + "</option>";
   });
   selectEl.innerHTML = html;
 
-  if (dsThuKy.length > 0) {
+  if (dsThuKy.length > 0 && dsThuKy[0].ten) {
     var first = dsThuKy[0];
     if (document.getElementById("ext_xhThuKy")) document.getElementById("ext_xhThuKy").value = first.xh || "Bà";
     if (document.getElementById("ext_tenThuKy")) document.getElementById("ext_tenThuKy").value = window.toTitleCase(window.cleanHonorificFromName(first.ten || ""));
@@ -2195,10 +2212,8 @@ window.doActualMailMergePostflight = function() {
       .withSuccessHandler(function(res) {
         isMergingDocument = false;
         if (res && res.success) {
-          // 6_VanBan.gs (api_RunMailMergeV3_Logic) đã tự động ghi lịch với tiêu đề tên đương sự rút gọn;
-          // không gọi đè api_LuuLichMoi_Logic từ client nữa để tránh mất tên đương sự trên Google Calendar mobile.
           if (payload.reminderDays > 0) {
-            google.script.run.api_LuuLichNhacNho_Logic({
+            google.script.run.api_LuuLichNhacNho({
               idVuAn: payload.idVuAn,
               ngayBatDau: payload.ngayBanHanh,
               days: payload.reminderDays,
@@ -2210,6 +2225,7 @@ window.doActualMailMergePostflight = function() {
             google.script.run.withSuccessHandler(function(events) {
               if (Array.isArray(events)) {
                 window.G_LichTrinh = events;
+                nvInvalidatePlannerCache();
                 if (typeof window.runFilterEngine === "function") window.runFilterEngine();
               }
             }).api_LayLichTrinhCongTac();
@@ -2237,6 +2253,7 @@ window.doActualMailMergePostflight = function() {
                 window.currentCaseData.info.trangThai = an ? an.trangThai : "Đã giải quyết";
                 if (resUpdate && resUpdate.hanGQ) window.currentCaseData.info.hanGQ = resUpdate.hanGQ;
               }
+              nvInvalidatePlannerCache();
               if (typeof window.runFilterEngine === "function") window.runFilterEngine();
             }).api_UpdateCaseResolution({
               idVuAn: payload.idVuAn,
@@ -2277,7 +2294,7 @@ window.doActualMailMergePostflight = function() {
         isMergingDocument = false;
         AppUI.completeBackgroundTask(taskId, false, err.message);
       })
-      .api_RunMailMergeV3_Logic(payload);
+      .api_RunMailMergeV3(payload);
   }, 40);
 };
 
@@ -2472,6 +2489,15 @@ window.moModalThemMoi = function() {
   if (elNgay) elNgay.valueAsDate = new Date();
   var feeBox = document.getElementById("in_fee_receipt_box");
   if (feeBox) feeBox.style.display = "none";
+
+  var elCoQuanBL = document.getElementById("in_fee_coquan");
+  if (elCoQuanBL) {
+    try {
+      var cached = sessionStorage.getItem("judgeConfigV78");
+      var cfg = cached ? JSON.parse(cached) : null;
+      if (cfg && cfg.CO_QUAN_THADS) elCoQuanBL.value = cfg.CO_QUAN_THADS;
+    } catch (e) {}
+  }
 
   ["ND", "BD"].forEach(function(type) {
     var cont = document.getElementById("container-" + type);
@@ -2744,11 +2770,18 @@ window.thucHienThuLyV3 = function() {
     var ngayBL = document.getElementById("in_fee_ngay") ? document.getElementById("in_fee_ngay").value : "";
     var soTienBL = document.getElementById("in_fee_sotien") ? document.getElementById("in_fee_sotien").value.trim() : "";
     var coQuanBL = document.getElementById("in_fee_coquan") ? document.getElementById("in_fee_coquan").value.trim() : "";
+    if (!coQuanBL) {
+      try {
+        var cachedCfg = sessionStorage.getItem("judgeConfigV78");
+        var parsedCfg = cachedCfg ? JSON.parse(cachedCfg) : null;
+        if (parsedCfg && parsedCfg.CO_QUAN_THADS) coQuanBL = parsedCfg.CO_QUAN_THADS;
+      } catch (e) {}
+    }
 
     if (soBL || soTienBL) {
       data.anPhiInfo = {
         soBL: soBL, ngay: ngayBL, soTien: soTienBL, coQuan: coQuanBL,
-        text: "Số tiền tạm ứng án phí " + (soTienBL ? soTienBL + "đ " : "") + "đã nộp theo Biên lai số " + (soBL || "........") + " ngày " + (ngayBL ? ngayBL.split("-").reverse().join("/") : "........") + " của " + (coQuanBL || "Thi hành án dân sự tỉnh Lâm Đồng")
+        text: "Số tiền tạm ứng án phí " + (soTienBL ? soTienBL + "đ " : "") + "đã nộp theo Biên lai số " + (soBL || "........") + " ngày " + (ngayBL ? ngayBL.split("-").reverse().join("/") : "........") + " của " + (coQuanBL || "Cơ quan Thi hành án dân sự có thẩm quyền")
       };
     }
   }
@@ -2770,6 +2803,7 @@ window.thucHienThuLyV3 = function() {
       isSavingCase = false;
       if (res && res.success) {
         AppUI.showToast("Đã thụ lý hồ sơ.", "success");
+        nvInvalidatePlannerCache();
         if (typeof loadCaseList === "function") loadCaseList(true);
 
         if (bridgeDonId && typeof G_Don !== "undefined") {
@@ -2984,6 +3018,7 @@ window.submitResolution = function() {
           if (res && res.hanGQ) window.currentCaseData.info.hanGQ = res.hanGQ;
         }
 
+        nvInvalidatePlannerCache();
         if (typeof window.runFilterEngine === "function") window.runFilterEngine();
         if (document.getElementById("view-detail") && document.getElementById("view-detail").style.display === "block") window.moChiTiet(idAn);
       } else {
@@ -3020,6 +3055,7 @@ window.xoaKetQuaGiaiQuyet = function() {
             window.currentCaseData.info.trangThai = "Đang giải quyết";
             if (res.hanGQ) window.currentCaseData.info.hanGQ = res.hanGQ;
           }
+          nvInvalidatePlannerCache();
           if (typeof window.runFilterEngine === "function") window.runFilterEngine();
           if (document.getElementById("view-detail") && document.getElementById("view-detail").style.display === "block") window.moChiTiet(idAn);
         } else {
@@ -3098,6 +3134,7 @@ window.submitEditCase = function(isAutoSave) {
     if (document.getElementById("det-ngay")) document.getElementById("det-ngay").innerText = ngayTL_VN;
     if (document.getElementById("det-quanhe")) document.getElementById("det-quanhe").innerText = payload.quanHe;
   }
+  nvInvalidatePlannerCache();
   if (typeof window.runFilterEngine === "function") window.runFilterEngine();
 
   google.script.run
@@ -3118,6 +3155,10 @@ window.submitEditCase = function(isAutoSave) {
 
 window.confirmDeleteCase = function() {
   if (!window.currentCaseId) return;
+  if (window.G_CurrentUser && window.G_CurrentUser.canDeleteCase === false) {
+    AppUI.alert("Không đủ quyền", "Tài khoản hiện tại không có quyền xóa vĩnh viễn hồ sơ.");
+    return;
+  }
   AppUI.confirm("Xác nhận xóa hồ sơ", "Xóa vĩnh viễn hồ sơ này và toàn bộ thư mục lưu trữ trên Google Drive? Thao tác này không thể hoàn tác.", "danger", function() {
     AppUI.showToast("Đang xóa hồ sơ...", "");
     google.script.run.withSuccessHandler(function(res) {
@@ -3125,6 +3166,7 @@ window.confirmDeleteCase = function() {
         AppUI.showToast("Đã xóa hồ sơ.", "success");
         if (window.G_Cases) window.G_Cases = window.G_Cases.filter(function(c) { return c.id !== window.currentCaseId; });
         if (window.G_An) window.G_An = window.G_An.filter(function(c) { return c.id !== window.currentCaseId; });
+        nvInvalidatePlannerCache();
         if (typeof window.runFilterEngine === "function") window.runFilterEngine();
         window.appNavigate("view-list");
       } else {

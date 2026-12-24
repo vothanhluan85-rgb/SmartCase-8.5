@@ -1,14 +1,7 @@
 /**
  * =========================================================================
- * HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - MASTER PLACEHOLDER CONFIGURATION
- * TỆP: Config_Placeholders.gs - BẢNG TỪ ĐIỂN BẢN THỂ HỌC PLACEHOLDER TINH GỌN
- * -------------------------------------------------------------------------
- * - ĐÃ TINH GỌN THEO CHUYÊN ĐỀ 1 (GIẢM 66% DUNG LƯỢNG THỪA):
- *   + Loại bỏ hoàn toàn các mục nhân bản cơ học đối với nhóm Bất biến (Case-Invariant).
- *   + Giữ vững bộ biến thể ngữ pháp (Title Case / lowercase / UPPERCASE) cho nhóm
- *     Vai trò tố tụng, Danh xưng, Ngày tháng tư pháp bằng chữ và Tên cơ quan Tòa án.
- *   + Bổ sung thực thể mở cho Công văn ngoại tố: {Người nhận}, {Địa chỉ người nhận}.
- *   + Phân lập rạch ròi quan hệ Thực thể Mẹ vĩ mô và Thực thể Con thành phần.
+ * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
+ * TỆP: Config_Placeholders.gs — Từ điển từ khóa trộn văn bản tố tụng
  * =========================================================================
  */
 
@@ -28,9 +21,9 @@ const PLACEHOLDER_DEFINITIONS = [
   { group: "1. THÔNG TIN CHUNG", name: "{Quan hệ tranh chấp}", description: "Quan hệ pháp luật tranh chấp hoặc tội danh (Đầu câu)" },
   { group: "1. THÔNG TIN CHUNG", name: "{quan hệ tranh chấp}", description: "Quan hệ pháp luật tranh chấp hoặc tội danh (Giữa câu)" },
   { group: "1. THÔNG TIN CHUNG", name: "{QUAN HỆ TRANH CHẤP}", description: "Quan hệ tranh chấp viết IN HOA" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Tòa án}", description: "Tên Tòa án giải quyết (VD: Tòa án nhân dân tỉnh Lâm Đồng)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{tòa án}", description: "Tên Tòa án viết thường (VD: tòa án nhân dân tỉnh Lâm Đồng)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{TÒA ÁN}", description: "Tên Tòa án viết IN HOA (VD: TÒA ÁN NHÂN DÂN TỈNH LÂM ĐỒNG)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Tòa án}", description: "Tên Tòa án giải quyết (VD: Tòa án nhân dân...)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{tòa án}", description: "Tên Tòa án viết thường (VD: tòa án nhân dân...)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{TÒA ÁN}", description: "Tên Tòa án viết IN HOA (VD: TÒA ÁN NHÂN DÂN...)" },
   { group: "1. THÔNG TIN CHUNG", name: "{Địa chỉ tòa án}", description: "Trụ sở làm việc của Tòa án (Bất biến)" },
   { group: "1. THÔNG TIN CHUNG", name: "{Chức vụ}", description: "Chức danh tố tụng đầu câu (Thẩm phán)" },
   { group: "1. THÔNG TIN CHUNG", name: "{chức vụ}", description: "Chức danh tố tụng viết thường (thẩm phán)" },
@@ -39,7 +32,7 @@ const PLACEHOLDER_DEFINITIONS = [
   { group: "1. THÔNG TIN CHUNG", name: "{Mã QR}", description: "Vị trí chèn ảnh mã QR tra cứu văn bản tố tụng" },
 
   // CƠ QUAN / ĐỐI TƯỢNG NGOẠI TỐ (CÔNG VĂN MỞ)
-  { group: "1. THÔNG TIN CHUNG", name: "{Người nhận}", description: "Cơ quan/Người nhận công văn mở (Đầu câu, VD: Ủy ban nhân dân huyện Đơn Dương)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Người nhận}", description: "Cơ quan/Người nhận công văn mở (Đầu câu, VD: Ủy ban nhân dân...)" },
   { group: "1. THÔNG TIN CHUNG", name: "{người nhận}", description: "Cơ quan/Người nhận công văn mở dạng chữ thường" },
   { group: "1. THÔNG TIN CHUNG", name: "{NGƯỜI NHẬN}", description: "Cơ quan/Người nhận công văn mở IN HOA (Dùng cho phần Kính gửi)" },
   { group: "1. THÔNG TIN CHUNG", name: "{Địa chỉ người nhận}", description: "Địa chỉ trụ sở cơ quan nhận công văn (Bất biến)" },
@@ -47,18 +40,18 @@ const PLACEHOLDER_DEFINITIONS = [
   // CÁN BỘ TIẾN HÀNH TỐ TỤNG
   { group: "1. THÔNG TIN CHUNG", name: "{Danh xưng Thẩm phán}", description: "Danh xưng Thẩm phán đầu câu: Ông / Bà" },
   { group: "1. THÔNG TIN CHUNG", name: "{danh xưng thẩm phán}", description: "Danh xưng Thẩm phán giữa câu: ông / bà" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Họ và tên Thẩm phán}", description: "Họ và tên mộc Thẩm phán (VD: Võ Thành Luân)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Thẩm phán}", description: "Họ và tên Thẩm phán (Title Case: Võ Thành Luân)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{THẨM PHÁN}", description: "Họ và tên Thẩm phán IN HOA chân chữ ký (VÕ THÀNH LUÂN)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Thẩm phán đầy đủ}", description: "Danh xưng + Họ tên Thẩm phán đầu câu (VD: Ông Võ Thành Luân)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{thẩm phán đầy đủ}", description: "Danh xưng + Họ tên Thẩm phán giữa câu (VD: ông Võ Thành Luân)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Họ và tên Thẩm phán}", description: "Họ và tên mộc Thẩm phán (VD: Nguyễn Văn A)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Thẩm phán}", description: "Họ và tên Thẩm phán (Title Case: Nguyễn Văn A)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{THẨM PHÁN}", description: "Họ và tên Thẩm phán IN HOA chân chữ ký (NGUYỄN VĂN A)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Thẩm phán đầy đủ}", description: "Danh xưng + Họ tên Thẩm phán đầu câu (VD: Ông Nguyễn Văn A)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{thẩm phán đầy đủ}", description: "Danh xưng + Họ tên Thẩm phán giữa câu (VD: ông Nguyễn Văn A)" },
   { group: "1. THÔNG TIN CHUNG", name: "{Danh xưng Thư ký}", description: "Danh xưng Thư ký Tòa án: Bà / Ông" },
   { group: "1. THÔNG TIN CHUNG", name: "{danh xưng thư ký}", description: "Danh xưng Thư ký Tòa án viết thường: bà / ông" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Họ và tên Thư ký}", description: "Họ và tên mộc Thư ký (VD: Lường Thị Phương)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Thư ký}", description: "Họ và tên Thư ký (Title Case: Lường Thị Phương)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{THƯ KÝ}", description: "Họ và tên Thư ký IN HOA chân chữ ký (LƯỜNG THỊ PHƯƠNG)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{Thư ký đầy đủ}", description: "Danh xưng + Họ tên Thư ký đầu câu (VD: Bà Lường Thị Phương)" },
-  { group: "1. THÔNG TIN CHUNG", name: "{thư ký đầy đủ}", description: "Danh xưng + Họ tên Thư ký giữa câu (VD: bà Lường Thị Phương)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Họ và tên Thư ký}", description: "Họ và tên mộc Thư ký (VD: Trần Thị B)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Thư ký}", description: "Họ và tên Thư ký (Title Case: Trần Thị B)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{THƯ KÝ}", description: "Họ và tên Thư ký IN HOA chân chữ ký (TRẦN THỊ B)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{Thư ký đầy đủ}", description: "Danh xưng + Họ tên Thư ký đầu câu (VD: Bà Trần Thị B)" },
+  { group: "1. THÔNG TIN CHUNG", name: "{thư ký đầy đủ}", description: "Danh xưng + Họ tên Thư ký giữa câu (VD: bà Trần Thị B)" },
 
   // =========================================================================
   // NHÓM 2: THỜI GIAN, MỐC TỐ TỤNG & LỊCH LÀM VIỆC
@@ -153,7 +146,7 @@ const PLACEHOLDER_DEFINITIONS = [
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Người làm chứng chi tiết}", description: "Họ tên + Năm sinh + Địa chỉ của Người làm chứng (Bất biến)" },
 
   // PHÂN RÃ CÁ NHÂN THEO CHỈ SỐ (SLOTS)
-  { group: "5. VỤ ÁN TRANH CHẤP", name: "{Nguyên đơn 1}", description: "Danh xưng + Họ tên Nguyên đơn 1 (VD: Ông Phan Văn Thắng)" },
+  { group: "5. VỤ ÁN TRANH CHẤP", name: "{Nguyên đơn 1}", description: "Danh xưng + Họ tên Nguyên đơn 1 (VD: Ông Nguyễn Văn A)" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Họ và tên Nguyên đơn 1}", description: "Họ và tên mộc Nguyên đơn 1" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Năm sinh Nguyên đơn 1}", description: "Cụm năm sinh Nguyên đơn 1" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Địa chỉ Nguyên đơn 1}", description: "Địa chỉ Nguyên đơn 1" },
@@ -163,7 +156,7 @@ const PLACEHOLDER_DEFINITIONS = [
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Họ và tên Nguyên đơn 2}", description: "Họ và tên mộc Nguyên đơn 2" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Năm sinh Nguyên đơn 2}", description: "Năm sinh Nguyên đơn 2" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Địa chỉ Nguyên đơn 2}", description: "Địa chỉ Nguyên đơn 2" },
-  { group: "5. VỤ ÁN TRANH CHẤP", name: "{Bị đơn 1}", description: "Danh xưng + Họ tên Bị đơn 1 (VD: Bà Khum Thị Bích Thủy)" },
+  { group: "5. VỤ ÁN TRANH CHẤP", name: "{Bị đơn 1}", description: "Danh xưng + Họ tên Bị đơn 1 (VD: Bà Trần Thị B)" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Họ và tên Bị đơn 1}", description: "Họ và tên mộc Bị đơn 1" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Năm sinh Bị đơn 1}", description: "Năm sinh Bị đơn 1" },
   { group: "5. VỤ ÁN TRANH CHẤP", name: "{Địa chỉ Bị đơn 1}", description: "Địa chỉ Bị đơn 1" },
@@ -186,14 +179,14 @@ const PLACEHOLDER_DEFINITIONS = [
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Người yêu cầu chi tiết}", description: "Họ tên + Năm sinh + Địa chỉ của các Người yêu cầu (Bất biến)" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Danh sách Người yêu cầu}", description: "Đồng nghĩa của {Người yêu cầu}" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Danh sách NYC}", description: "Đồng nghĩa của {Người yêu cầu}" },
-  { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Người yêu cầu 1}", description: "Danh xưng + Họ tên Người yêu cầu 1 (VD: Ông Phan Văn Thắng)" },
+  { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Người yêu cầu 1}", description: "Danh xưng + Họ tên Người yêu cầu 1 (VD: Ông Nguyễn Văn A)" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{NYC1}", description: "Viết tắt Danh xưng + Họ tên Người yêu cầu 1" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Họ và tên Người yêu cầu 1}", description: "Họ và tên mộc Người yêu cầu 1" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Năm sinh Người yêu cầu 1}", description: "Năm sinh Người yêu cầu 1" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Địa chỉ Người yêu cầu 1}", description: "Địa chỉ Người yêu cầu 1" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Số điện thoại Người yêu cầu 1}", description: "Số điện thoại Người yêu cầu 1" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{CCCD Người yêu cầu 1}", description: "Số CCCD Người yêu cầu 1" },
-  { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Người yêu cầu 2}", description: "Danh xưng + Họ tên Người yêu cầu 2 (VD: Bà Khum Thị Bích Thủy)" },
+  { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Người yêu cầu 2}", description: "Danh xưng + Họ tên Người yêu cầu 2 (VD: Bà Trần Thị B)" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{NYC2}", description: "Viết tắt Danh xưng + Họ tên Người yêu cầu 2" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Họ và tên Người yêu cầu 2}", description: "Họ và tên mộc Người yêu cầu 2" },
   { group: "6. VIỆC HNGĐ & VIỆC DÂN SỰ", name: "{Năm sinh Người yêu cầu 2}", description: "Năm sinh Người yêu cầu 2" },

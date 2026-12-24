@@ -1,158 +1,153 @@
 /**
  * =========================================================================
- * HỆ THỐNG TRỢ LÝ GIẢI QUYẾT ÁN V8.5 - MASTER API GATEWAY & ROUTER (PRODUCTION)
- * TỆP: 8_GiaoTiep.gs - ĐIỀU PHỐI ĐỊNH TUYẾN TOÀN DIỆN, BẢO VỆ CSDL & KHO MẪU
- * -------------------------------------------------------------------------
- * - ĐÃ CẬP NHẬT THEO CÁC CHUYÊN ĐỀ:
- *   + Đấu nối cổng API bóc tách OCR Đơn khởi kiện: api_ParsePetitionScan.
- *   + Bảo vệ 100% cổng API nghiệp vụ: Án, Đơn, Lịch trình, Merge Engine V3, Print Queue.
- *   + Dọn dẹp khai báo trùng lặp, bảo đảm tính ổn định tuyệt đối của Gateway.
+ * HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
+ * TỆP: 8_GiaoTiep.gs — Cổng API Gateway, Phân quyền & Điều phối hệ thống
  * =========================================================================
  */
 
 // =========================================================================
-// 1. ĐIỀU PHỐI SỔ THỤ LÝ, ĐƯƠNG SỰ & TRẠM DỮ LIỆU (3_XuLyAn.gs)
+// 1. ĐIỀU PHỐI SỔ THỤ LÝ, ĐƯƠNG SỰ & BỘ NHỚ DRIVE (3_XuLyAn.gs)
 // =========================================================================
 
-function api_LayDanhSachAn() { 
+function api_LayDanhSachAn() {
   try {
-    return (typeof logic_LayDanhSachAn === 'function') 
-      ? logic_LayDanhSachAn() 
-      : ((typeof layDanhSachAn === 'function') ? layDanhSachAn() : []); 
+    return (typeof logic_LayDanhSachAn === 'function')
+      ? logic_LayDanhSachAn()
+      : ((typeof layDanhSachAn === 'function') ? layDanhSachAn() : []);
   } catch (e) {
     return { error: "Lỗi Gateway logic_LayDanhSachAn: " + e.toString() };
   }
 }
 
-function api_LayDuLieuChiTietAn(idVuAn) { 
+function api_LayDuLieuChiTietAn(idVuAn) {
   try {
-    return (typeof logic_LayDuLieuChiTietAn === 'function') 
-      ? logic_LayDuLieuChiTietAn(idVuAn) 
-      : ((typeof layDuLieuChiTiet === 'function') ? layDuLieuChiTiet(idVuAn) : { error: "Chưa cấu hình hàm tải chi tiết án." }); 
+    return (typeof logic_LayDuLieuChiTietAn === 'function')
+      ? logic_LayDuLieuChiTietAn(idVuAn)
+      : ((typeof layDuLieuChiTiet === 'function') ? layDuLieuChiTiet(idVuAn) : { error: "Chưa cấu hình hàm tải chi tiết án." });
   } catch (e) {
     return { error: "Lỗi Gateway logic_LayDuLieuChiTietAn: " + e.toString() };
   }
 }
 
-function api_LuuVuAnMoi(data) { 
+function api_LuuVuAnMoi(data) {
   try {
-    return (typeof logic_LuuVuAnMoi === 'function') 
-      ? logic_LuuVuAnMoi(data) 
-      : ((typeof backend_LuuVuAnMoi === 'function') ? backend_LuuVuAnMoi(data) : { success: false, error: "Chưa cấu hình hàm thụ lý án." }); 
+    return (typeof logic_LuuVuAnMoi === 'function')
+      ? logic_LuuVuAnMoi(data)
+      : ((typeof backend_LuuVuAnMoi === 'function') ? backend_LuuVuAnMoi(data) : { success: false, error: "Chưa cấu hình hàm thụ lý án." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_DeleteCase(idAn) { 
+function api_DeleteCase(idAn) {
   try {
-    return (typeof logic_DeleteCase === 'function') 
-      ? logic_DeleteCase(idAn) 
-      : ((typeof backend_DeleteCase === 'function') ? backend_DeleteCase(idAn) : { success: false, error: "Chưa cấu hình hàm xóa án." }); 
+    return (typeof logic_DeleteCase === 'function')
+      ? logic_DeleteCase(idAn)
+      : ((typeof backend_DeleteCase === 'function') ? backend_DeleteCase(idAn) : { success: false, error: "Chưa cấu hình hàm xóa án." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_DeleteMultipleCases(ids) { 
+function api_DeleteMultipleCases(ids) {
   try {
-    return (typeof logic_DeleteMultipleCases === 'function') 
-      ? logic_DeleteMultipleCases(ids) 
-      : ((typeof backend_DeleteMultipleCases === 'function') ? backend_DeleteMultipleCases(ids) : { success: true }); 
+    return (typeof logic_DeleteMultipleCases === 'function')
+      ? logic_DeleteMultipleCases(ids)
+      : ((typeof backend_DeleteMultipleCases === 'function') ? backend_DeleteMultipleCases(ids) : { success: true });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_CapNhatThongTinAn(data) { 
+function api_CapNhatThongTinAn(data) {
   try {
-    return (typeof logic_CapNhatThongTinAn === 'function') 
-      ? logic_CapNhatThongTinAn(data) 
-      : ((typeof backend_CapNhatThongTinAn === 'function') ? backend_CapNhatThongTinAn(data) : { success: false, error: "Chưa cấu hình hàm cập nhật án." }); 
+    return (typeof logic_CapNhatThongTinAn === 'function')
+      ? logic_CapNhatThongTinAn(data)
+      : ((typeof backend_CapNhatThongTinAn === 'function') ? backend_CapNhatThongTinAn(data) : { success: false, error: "Chưa cấu hình hàm cập nhật án." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_UpdateCaseResolution(data) { 
+function api_UpdateCaseResolution(data) {
   try {
-    return (typeof logic_UpdateCaseResolution === 'function') 
-      ? logic_UpdateCaseResolution(data) 
-      : ((typeof backend_UpdateCaseResolution === 'function') ? backend_UpdateCaseResolution(data) : { success: false, error: "Chưa cấu hình hàm cập nhật kết quả." }); 
+    return (typeof logic_UpdateCaseResolution === 'function')
+      ? logic_UpdateCaseResolution(data)
+      : ((typeof backend_UpdateCaseResolution === 'function') ? backend_UpdateCaseResolution(data) : { success: false, error: "Chưa cấu hình hàm cập nhật kết quả." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_UpdateQuickNote(idVuAn, note) { 
+function api_UpdateQuickNote(idVuAn, note) {
   try {
-    return (typeof backend_UpdateQuickNote === 'function') ? backend_UpdateQuickNote(idVuAn, note) : { success: true }; 
+    return (typeof backend_UpdateQuickNote === 'function') ? backend_UpdateQuickNote(idVuAn, note) : { success: true };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_UpdateSystemStatus(idVuAn, type) { 
+function api_UpdateSystemStatus(idVuAn, type) {
   try {
-    return (typeof backend_UpdateSystemStatus === 'function') ? backend_UpdateSystemStatus(idVuAn, type) : { success: true }; 
+    return (typeof backend_UpdateSystemStatus === 'function') ? backend_UpdateSystemStatus(idVuAn, type) : { success: true };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_SaveSingleParty(data) { 
+function api_SaveSingleParty(data) {
   try {
-    return (typeof backendLuuDuongSuLe === 'function') ? backendLuuDuongSuLe(data) : { success: true }; 
+    return (typeof backendLuuDuongSuLe === 'function') ? backendLuuDuongSuLe(data) : { success: true };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_UpdatePartyDetails(data) { 
+function api_UpdatePartyDetails(data) {
   try {
-    return (typeof backendUpdateDuongSu === 'function') ? backendUpdateDuongSu(data) : { success: true }; 
+    return (typeof backendUpdateDuongSu === 'function') ? backendUpdateDuongSu(data) : { success: true };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_DeleteParty(idVuAn, hoTen, tuCach) { 
+function api_DeleteParty(idVuAn, hoTen, tuCach) {
   try {
-    return (typeof backend_DeleteParty === 'function') ? backend_DeleteParty(idVuAn, hoTen, tuCach) : { success: true }; 
+    return (typeof backend_DeleteParty === 'function') ? backend_DeleteParty(idVuAn, hoTen, tuCach) : { success: true };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_UpdateAllParties(idVuAn, parties) { 
+function api_UpdateAllParties(idVuAn, parties) {
   try {
-    return (typeof logic_UpdateAllParties === 'function') 
-      ? logic_UpdateAllParties(idVuAn, parties) 
-      : ((typeof backend_UpdateAllParties === 'function') ? backend_UpdateAllParties(idVuAn, parties) : { success: false, error: "Chưa cấu hình hàm cập nhật đương sự." }); 
+    return (typeof logic_UpdateAllParties === 'function')
+      ? logic_UpdateAllParties(idVuAn, parties)
+      : ((typeof backend_UpdateAllParties === 'function') ? backend_UpdateAllParties(idVuAn, parties) : { success: false, error: "Chưa cấu hình hàm cập nhật đương sự." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_CapNhatNguocTuThongBaoThuLy(payload) { 
+function api_CapNhatNguocTuThongBaoThuLy(payload) {
   try {
-    return (typeof backend_CapNhatNguocTuThongBaoThuLy === 'function') ? backend_CapNhatNguocTuThongBaoThuLy(payload) : { success: true }; 
+    return (typeof backend_CapNhatNguocTuThongBaoThuLy === 'function') ? backend_CapNhatNguocTuThongBaoThuLy(payload) : { success: true };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_KiemTraThongTinDuongSu(idVuAn) { 
+function api_KiemTraThongTinDuongSu(idVuAn) {
   try {
-    return (typeof backend_KiemTraThongTinDuongSu === 'function') ? backend_KiemTraThongTinDuongSu(idVuAn) : { success: false, error: "Chưa cấu hình hàm kiểm tra đương sự." }; 
+    return (typeof backend_KiemTraThongTinDuongSu === 'function') ? backend_KiemTraThongTinDuongSu(idVuAn) : { success: false, error: "Chưa cấu hình hàm kiểm tra đương sự." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_LuuBoSungThongTinDuongSu(payload) { 
+function api_LuuBoSungThongTinDuongSu(payload) {
   try {
-    return (typeof backend_LuuBoSungThongTinDuongSu === 'function') ? backend_LuuBoSungThongTinDuongSu(payload) : { success: false, error: "Chưa cấu hình hàm lưu bổ sung." }; 
+    return (typeof backend_LuuBoSungThongTinDuongSu === 'function') ? backend_LuuBoSungThongTinDuongSu(payload) : { success: false, error: "Chưa cấu hình hàm lưu bổ sung." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -168,8 +163,8 @@ function api_LuuThongSoNghiepVuAn(payload) {
 
 function api_DocBoNhoVuAn(idVuAn) {
   try {
-    return (typeof logic_LayDuLieuChiTietAn === 'function') 
-      ? logic_LayDuLieuChiTietAn(idVuAn) 
+    return (typeof logic_LayDuLieuChiTietAn === 'function')
+      ? logic_LayDuLieuChiTietAn(idVuAn)
       : ((typeof layDuLieuChiTiet === 'function') ? layDuLieuChiTiet(idVuAn) : { error: "Không tìm thấy hồ sơ." });
   } catch (e) {
     return { error: e.toString() };
@@ -182,8 +177,8 @@ function api_DocBoNhoVuAn(idVuAn) {
 
 function api_LayDanhSachDon(clientStartTs, clientEndTs) {
   try {
-    return (typeof logic_LayDanhSachDon === 'function') 
-      ? logic_LayDanhSachDon(clientStartTs, clientEndTs) 
+    return (typeof logic_LayDanhSachDon === 'function')
+      ? logic_LayDanhSachDon(clientStartTs, clientEndTs)
       : { error: "Hệ thống đang bảo trì lõi Sổ Đơn." };
   } catch (e) {
     return { error: e.toString() };
@@ -296,20 +291,20 @@ function api_GetDonFolderUrl(idDon) {
     var config = (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {};
     var rootId = extractFolderId(config["ID_THUMUC_DON"]);
     if (!rootId) return null;
-    
+
     var sheetDon = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("0_SoNhanDon");
     if (!sheetDon) return null;
     var finder = sheetDon.getRange("A:A").createTextFinder(idDon).matchEntireCell(true).findNext();
     if (!finder) return null;
-    
+
     var soDon = sheetDon.getRange(finder.getRow(), 2).getValue();
     var cleanNo = soDon ? soDon.toString().split('/')[0].trim() : "";
     if (!cleanNo) return DriveApp.getFolderById(rootId).getUrl();
-    
+
     var rootFolder = DriveApp.getFolderById(rootId);
     var yearFolderIt = rootFolder.getFoldersByName("Năm " + new Date().getFullYear());
     if (!yearFolderIt.hasNext()) return rootFolder.getUrl();
-    
+
     var yearFolder = yearFolderIt.next();
     var subFolders = yearFolder.getFolders();
     while (subFolders.hasNext()) {
@@ -317,18 +312,18 @@ function api_GetDonFolderUrl(idDon) {
       if (f.getName().startsWith(cleanNo + " -") || f.getName() === cleanNo) return f.getUrl();
     }
     return yearFolder.getUrl();
-  } catch(e) { return null; }
+  } catch (e) { return null; }
 }
 
 // =========================================================================
-// 3. ĐIỀU PHỐI MODULE AI, COPILOT & OCR (9_ModuleAI.gs)
+// 3. ĐIỀU PHỐI MODULE AI, OCR, CHỈ MỤC HỒ SƠ & XUẤT VĂN BẢN (9_ModuleAI.gs)
 // =========================================================================
 
 function api_AskGeminiCopilot(userMessage, contextData) {
   try {
-    return (typeof ai_ProcessAssistantChat === 'function') 
-      ? ai_ProcessAssistantChat(userMessage, contextData) 
-      : { success: false, error: "Chưa cấu hình hàm AI Copilot." };
+    return (typeof ai_ProcessAssistantChat === 'function')
+      ? ai_ProcessAssistantChat(userMessage, contextData)
+      : { success: false, error: "Chưa cấu hình hàm AI." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -344,19 +339,16 @@ function api_ParseEvidenceDocument(idVuAn, fileName, mimeType, base64Data, targe
   }
 }
 
-function api_ParseDocumentForCaseInfo(fileName, mimeType, base64Data) { 
+function api_ParseDocumentForCaseInfo(fileName, mimeType, base64Data) {
   try {
-    return (typeof ai_ParseDocumentForCaseInfo === 'function') 
-      ? ai_ParseDocumentForCaseInfo(fileName, mimeType, base64Data) 
-      : { success: false, error: "Chưa cấu hình hàm bóc tách tài liệu." }; 
+    return (typeof ai_ParseDocumentForCaseInfo === 'function')
+      ? ai_ParseDocumentForCaseInfo(fileName, mimeType, base64Data)
+      : { success: false, error: "Chưa cấu hình hàm bóc tách tài liệu." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-/**
- * CỔNG BÓC TÁCH ĐƠN KHỞI KIỆN TỪ ẢNH / SCAN (OCR ĐƠN - MỤC 2 YÊU CẦU 28/10/2026)
- */
 function api_ParsePetitionScan(fileName, mimeType, base64Data) {
   try {
     return (typeof ai_ParsePetitionScan === 'function')
@@ -367,21 +359,21 @@ function api_ParsePetitionScan(fileName, mimeType, base64Data) {
   }
 }
 
-function api_ParsePartiesFromScan(base64Data, fileName, mimeType) { 
+function api_ParsePartiesFromScan(base64Data, fileName, mimeType) {
   try {
-    return (typeof ai_ParsePartiesFromScan === 'function') 
-      ? ai_ParsePartiesFromScan(base64Data, fileName, mimeType) 
-      : { success: false, error: "Chưa cấu hình hàm quét đương sự." }; 
+    return (typeof ai_ParsePartiesFromScan === 'function')
+      ? ai_ParsePartiesFromScan(base64Data, fileName, mimeType)
+      : { success: false, error: "Chưa cấu hình hàm quét đương sự." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_CreateTemplateFromDoc(fileName, mimeType, base64Data, targetFileId, newFileName) { 
+function api_CreateTemplateFromDoc(fileName, mimeType, base64Data, targetFileId, newFileName) {
   try {
-    return (typeof backend_CreateTemplateFromDoc === 'function') 
-      ? backend_CreateTemplateFromDoc(fileName, mimeType, base64Data, targetFileId, newFileName) 
-      : { success: false, error: "Chưa cấu hình hàm AI tạo mẫu." }; 
+    return (typeof backend_CreateTemplateFromDoc === 'function')
+      ? backend_CreateTemplateFromDoc(fileName, mimeType, base64Data, targetFileId, newFileName)
+      : { success: false, error: "Chưa cấu hình hàm tạo mẫu." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -391,7 +383,27 @@ function api_AutoGenerateEmptyTemplate(templateId, templateName) {
   try {
     return (typeof backend_AutoGenerateEmptyTemplate === 'function')
       ? backend_AutoGenerateEmptyTemplate(templateId, templateName)
-      : { success: false, error: "Chưa cấu hình hàm AI soạn mẫu rỗng." };
+      : { success: false, error: "Chưa cấu hình hàm soạn mẫu rỗng." };
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
+}
+
+function api_IndexCaseDriveDocuments(idVuAn) {
+  try {
+    return (typeof ai_IndexCaseDriveDocuments === 'function')
+      ? ai_IndexCaseDriveDocuments(idVuAn)
+      : { success: false, error: "Chưa kích hoạt chức năng lập chỉ mục tài liệu." };
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
+}
+
+function api_ExportAIDocumentToDrive(payload) {
+  try {
+    return (typeof ai_ExportDocumentToDrive === 'function')
+      ? ai_ExportDocumentToDrive(payload)
+      : { success: false, error: "Chưa kích hoạt chức năng xuất văn bản từ AI." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -401,121 +413,121 @@ function api_AutoGenerateEmptyTemplate(templateId, templateName) {
 // 4. ĐIỀU PHỐI LỊCH TRÌNH & TIMELINE (4_XuLyLich.gs)
 // =========================================================================
 
-function api_LayLichTrinhCongTac() { 
+function api_LayLichTrinhCongTac() {
   try {
-    return (typeof logic_LayLichTrinhCongTac === 'function') 
-      ? logic_LayLichTrinhCongTac() 
-      : ((typeof api_LayLichTrinhCongTac_Logic === 'function') ? api_LayLichTrinhCongTac_Logic() : []); 
+    return (typeof logic_LayLichTrinhCongTac === 'function')
+      ? logic_LayLichTrinhCongTac()
+      : ((typeof api_LayLichTrinhCongTac_Logic === 'function') ? api_LayLichTrinhCongTac_Logic() : []);
   } catch (e) { return []; }
 }
 
-function api_LuuLichMoi(data) { 
+function api_LuuLichMoi(data) {
   try {
-    return (typeof logic_LuuLichMoi === 'function') 
-      ? logic_LuuLichMoi(data) 
-      : ((typeof api_LuuLichMoi_Logic === 'function') ? api_LuuLichMoi_Logic(data) : { success: false, error: "Chưa cấu hình hàm lưu lịch." }); 
+    return (typeof logic_LuuLichMoi === 'function')
+      ? logic_LuuLichMoi(data)
+      : ((typeof api_LuuLichMoi_Logic === 'function') ? api_LuuLichMoi_Logic(data) : { success: false, error: "Chưa cấu hình hàm lưu lịch." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_LuuLichNhacNho(payload) { 
+function api_LuuLichNhacNho(payload) {
   try {
-    return (typeof logic_LuuLichNhacNho === 'function') 
-      ? logic_LuuLichNhacNho(payload) 
-      : ((typeof api_LuuLichNhacNho_Logic === 'function') ? api_LuuLichNhacNho_Logic(payload) : { success: false, error: "Chưa cấu hình hàm nhắc việc." }); 
+    return (typeof logic_LuuLichNhacNho === 'function')
+      ? logic_LuuLichNhacNho(payload)
+      : ((typeof api_LuuLichNhacNho_Logic === 'function') ? api_LuuLichNhacNho_Logic(payload) : { success: false, error: "Chưa cấu hình hàm nhắc việc." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_DongBoLichCaNhan() { 
+function api_DongBoLichCaNhan() {
   try {
-    return (typeof logic_DongBoLichCaNhan === 'function') 
-      ? logic_DongBoLichCaNhan() 
-      : ((typeof api_DongBoLichCaNhan_Logic === 'function') ? api_DongBoLichCaNhan_Logic() : { success: false, error: "Chưa cấu hình hàm đồng bộ GCAL." }); 
+    return (typeof logic_DongBoLichCaNhan === 'function')
+      ? logic_DongBoLichCaNhan()
+      : ((typeof api_DongBoLichCaNhan_Logic === 'function') ? api_DongBoLichCaNhan_Logic() : { success: false, error: "Chưa cấu hình hàm đồng bộ GCAL." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_XoaLich(idLich) { 
+function api_XoaLich(idLich) {
   try {
-    return (typeof logic_XoaLich === 'function') 
-      ? logic_XoaLich(idLich) 
-      : ((typeof api_XoaLich_Logic === 'function') ? api_XoaLich_Logic(idLich) : { success: false, error: "Chưa cấu hình hàm xóa lịch." }); 
+    return (typeof logic_XoaLich === 'function')
+      ? logic_XoaLich(idLich)
+      : ((typeof api_XoaLich_Logic === 'function') ? api_XoaLich_Logic(idLich) : { success: false, error: "Chưa cấu hình hàm xóa lịch." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_XoaLichCongTac(idLich) { 
-  return api_XoaLich(idLich); 
+function api_XoaLichCongTac(idLich) {
+  return api_XoaLich(idLich);
 }
 
-function api_CapNhatNgayLich(idLich, newDateISO) { 
+function api_CapNhatNgayLich(idLich, newDateISO) {
   try {
-    return (typeof logic_CapNhatNgayLich === 'function') 
-      ? logic_CapNhatNgayLich(idLich, newDateISO) 
-      : ((typeof api_CapNhatNgayLich_Logic === 'function') ? api_CapNhatNgayLich_Logic(idLich, newDateISO) : { success: false, error: "Chưa cấu hình hàm dời ngày lịch." }); 
+    return (typeof logic_CapNhatNgayLich === 'function')
+      ? logic_CapNhatNgayLich(idLich, newDateISO)
+      : ((typeof api_CapNhatNgayLich_Logic === 'function') ? api_CapNhatNgayLich_Logic(idLich, newDateISO) : { success: false, error: "Chưa cấu hình hàm dời ngày lịch." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_CapNhatTrangThaiLich(idLich, status) { 
+function api_CapNhatTrangThaiLich(idLich, status) {
   try {
-    return (typeof logic_CapNhatTrangThaiLich === 'function') 
-      ? logic_CapNhatTrangThaiLich(idLich, status) 
-      : ((typeof api_CapNhatTrangThaiLich_Logic === 'function') ? api_CapNhatTrangThaiLich_Logic(idLich, status) : { success: true }); 
+    return (typeof logic_CapNhatTrangThaiLich === 'function')
+      ? logic_CapNhatTrangThaiLich(idLich, status)
+      : ((typeof api_CapNhatTrangThaiLich_Logic === 'function') ? api_CapNhatTrangThaiLich_Logic(idLich, status) : { success: true });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_CapNhatLich(data) { 
+function api_CapNhatLich(data) {
   try {
-    return (typeof logic_CapNhatLich === 'function') 
-      ? logic_CapNhatLich(data) 
-      : ((typeof api_CapNhatLich_Logic === 'function') ? api_CapNhatLich_Logic(data) : ((typeof logic_LuuLichMoi === 'function') ? logic_LuuLichMoi(data) : { success: false, error: "Chưa cấu hình hàm sửa lịch." })); 
+    return (typeof logic_CapNhatLich === 'function')
+      ? logic_CapNhatLich(data)
+      : ((typeof api_CapNhatLich_Logic === 'function') ? api_CapNhatLich_Logic(data) : ((typeof logic_LuuLichMoi === 'function') ? logic_LuuLichMoi(data) : { success: false, error: "Chưa cấu hình hàm sửa lịch." }));
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_LayTimelineVuAn(idVuAn) { 
+function api_LayTimelineVuAn(idVuAn) {
   try {
-    return (typeof logic_LayTimelineVuAn === 'function') 
-      ? logic_LayTimelineVuAn(idVuAn) 
-      : ((typeof api_LayTimelineVuAn_Logic === 'function') ? api_LayTimelineVuAn_Logic(idVuAn) : { success: false, error: "Chưa cấu hình hàm trích xuất Timeline." }); 
+    return (typeof logic_LayTimelineVuAn === 'function')
+      ? logic_LayTimelineVuAn(idVuAn)
+      : ((typeof api_LayTimelineVuAn_Logic === 'function') ? api_LayTimelineVuAn_Logic(idVuAn) : { success: false, error: "Chưa cấu hình hàm trích xuất Timeline." });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
 // =========================================================================
-// 5. ĐIỀU PHỐI VĂN BẢN, TRỘN THƯ V3 & QUẢN LÝ TỆP (6_VanBan.gs, 5_ThuMuc.gs)
+// 5. ĐIỀU PHỐI VĂN BẢN, TRỘN THƯ & QUẢN LÝ TỆP (6_VanBan.gs, 5_ThuMuc.gs)
 // =========================================================================
 
-function api_GetBieuMauTemplates() { 
+function api_GetBieuMauTemplates() {
   try {
-    return (typeof api_LayDanhSachBieuMau_Logic === 'function') ? api_LayDanhSachBieuMau_Logic() : []; 
+    return (typeof api_LayDanhSachBieuMau_Logic === 'function') ? api_LayDanhSachBieuMau_Logic() : [];
   } catch (e) { return []; }
 }
 
 function api_ScanTemplateRequirements(templateIds) {
   try {
-    return (typeof api_ScanTemplateRequirements_Logic === 'function') 
-      ? api_ScanTemplateRequirements_Logic(templateIds) 
+    return (typeof api_ScanTemplateRequirements_Logic === 'function')
+      ? api_ScanTemplateRequirements_Logic(templateIds)
       : { success: false, error: "Chưa cấu hình hàm tiền kiểm." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_RunMailMergeV3(input) { 
+function api_RunMailMergeV3(input) {
   try {
-    return (typeof api_RunMailMergeV3_Logic === 'function') ? api_RunMailMergeV3_Logic(input) : { success: false, error: "Chưa cấu hình hàm trộn thư." }; 
+    return (typeof api_RunMailMergeV3_Logic === 'function') ? api_RunMailMergeV3_Logic(input) : { success: false, error: "Chưa cấu hình hàm trộn thư." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -523,8 +535,8 @@ function api_RunMailMergeV3(input) {
 
 function api_RunMailMergeDon(input) {
   try {
-    return (typeof api_RunMailMergeDon_Logic === 'function') 
-      ? api_RunMailMergeDon_Logic(input) 
+    return (typeof api_RunMailMergeDon_Logic === 'function')
+      ? api_RunMailMergeDon_Logic(input)
       : { success: false, error: "Chưa cấu hình hàm trộn văn bản đơn." };
   } catch (e) {
     return { success: false, error: e.toString() };
@@ -568,35 +580,40 @@ function api_ScanCaseDriveSmartMilestone(idVuAn) {
     if (typeof ai_ParseEvidenceDocument === 'function') {
       return ai_ParseEvidenceDocument(idVuAn, targetFile.getName(), targetFile.getMimeType(), targetFile.getId());
     }
-    return { success: false, error: "Chưa cấu hình hàm AI bóc tách tài liệu." };
+    return { success: false, error: "Chưa cấu hình hàm bóc tách tài liệu." };
   } catch (e) {
     return { success: false, error: "Lỗi quét Drive: " + e.toString() };
   }
 }
 
-function api_GetAppIdentity() { 
+function api_GetAppIdentity() {
   try {
-    return (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {}; 
+    var config = (typeof getConfigFromSheet === 'function') ? Object.assign({}, getConfigFromSheet()) : {};
+    var identity = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : null;
+    if (identity && identity.success && identity.canManageSettings === false) {
+      config["GEMINI_API_KEY"] = "";
+    }
+    return config;
   } catch (e) { return {}; }
 }
 
-function api_CalculateCourtFee(loaiAn, giaTriRaw) { 
+function api_CalculateCourtFee(loaiAn, giaTriRaw) {
   try {
-    return (typeof calculateCourtFee === 'function') ? calculateCourtFee(loaiAn, giaTriRaw) : { anPhiSo: "0", anPhiChu: "Không đồng", tamUngSo: "0", tamUngChu: "Không đồng" }; 
+    return (typeof calculateCourtFee === 'function') ? calculateCourtFee(loaiAn, giaTriRaw) : { anPhiSo: "0", anPhiChu: "Không đồng", tamUngSo: "0", tamUngChu: "Không đồng" };
   } catch (e) {
     return { anPhiSo: "0", anPhiChu: "Không đồng", tamUngSo: "0", tamUngChu: "Không đồng" };
   }
 }
 
-function api_GetDriveFiles(folderUrl) { 
+function api_GetDriveFiles(folderUrl) {
   try {
-    return (typeof api_LayDanhSachFileDrive === 'function') ? api_LayDanhSachFileDrive(folderUrl) : []; 
+    return (typeof api_LayDanhSachFileDrive === 'function') ? api_LayDanhSachFileDrive(folderUrl) : [];
   } catch (e) { return []; }
 }
 
-function api_UploadFileToDrive(fileName, mimeType, base64Data, folderUrl) { 
+function api_UploadFileToDrive(fileName, mimeType, base64Data, folderUrl) {
   try {
-    return (typeof backend_UploadFileToDrive === 'function') ? backend_UploadFileToDrive(fileName, mimeType, base64Data, folderUrl) : { success: false, error: "Chưa cấu hình hàm upload Drive." }; 
+    return (typeof backend_UploadFileToDrive === 'function') ? backend_UploadFileToDrive(fileName, mimeType, base64Data, folderUrl) : { success: false, error: "Chưa cấu hình hàm upload Drive." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -604,7 +621,7 @@ function api_UploadFileToDrive(fileName, mimeType, base64Data, folderUrl) {
 
 function api_XoaFileDrive(fileId) {
   try {
-    return (typeof backend_XoaFileDrive === 'function') ? backend_XoaFileDrive(fileId) : { success: false, error: "Chưa cấu hình hàm xóa tệp Drive." }; 
+    return (typeof backend_XoaFileDrive === 'function') ? backend_XoaFileDrive(fileId) : { success: false, error: "Chưa cấu hình hàm xóa tệp Drive." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -612,7 +629,7 @@ function api_XoaFileDrive(fileId) {
 
 function api_ZipThuMucVuAn(folderUrl) {
   try {
-    return (typeof backend_ZipThuMucVuAn === 'function') ? backend_ZipThuMucVuAn(folderUrl) : { success: false, error: "Chưa cấu hình hàm nén ZIP." }; 
+    return (typeof backend_ZipThuMucVuAn === 'function') ? backend_ZipThuMucVuAn(folderUrl) : { success: false, error: "Chưa cấu hình hàm nén ZIP." };
   } catch (e) {
     return { success: false, error: e.toString() };
   }
@@ -635,7 +652,7 @@ function api_GetTemplateSettings() {
       }
     }
     return list;
-  } catch(e) { return []; }
+  } catch (e) { return []; }
 }
 
 function backend_GetAllPlaceholders() {
@@ -665,20 +682,20 @@ function api_LayDanhSachMauKiemTra() {
             var doc = DocumentApp.openById(f.getId());
             var len = doc.getBody().getText().trim().length;
             isEmpty = (len < 50);
-          } catch(e) {}
+          } catch (e) {}
         }
         list.push({ id: f.getId(), name: name, isEmpty: isEmpty });
       }
     }
     list.sort(function(a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
     return { success: true, list: list };
-  } catch (e) { 
-    return { success: false, error: "Lỗi nạp kho mẫu: " + e.message }; 
+  } catch (e) {
+    return { success: false, error: "Lỗi nạp kho mẫu: " + e.message };
   }
 }
 
 // =========================================================================
-// 6. THUẬT TOÁN QUÉT CHẨN ĐOÁN & TỰ ĐỘNG SỬA PLACEHOLDER THẬT TRÊN DRIVE
+// 6. QUÉT CHẨN ĐOÁN & SỬA PLACEHOLDER TRÊN DRIVE
 // =========================================================================
 
 function api_ScanAndCheckAllTemplates() {
@@ -730,7 +747,7 @@ function api_ScanAndCheckAllTemplates() {
               });
             }
           });
-        } catch(eDoc) {
+        } catch (eDoc) {
           issues.push({ raw: "Lỗi đọc tệp", suggestion: null, message: eDoc.message });
         }
       }
@@ -760,7 +777,7 @@ function api_ScanAndCheckAllTemplates() {
     });
 
     return { success: true, reports: reports };
-  } catch(e) {
+  } catch (e) {
     return { success: false, error: e.message };
   }
 }
@@ -815,20 +832,24 @@ function api_AutoFixTemplatePlaceholders(fileId, fixes) {
 
     doc.saveAndClose();
     return { success: true, count: count };
-  } catch(e) {
+  } catch (e) {
     return { success: false, error: "Lỗi sửa mẫu tự động: " + e.message };
   }
 }
 
 // =========================================================================
-// 7. CÀI ĐẶT, XÁC THỰC GOOGLE & ĐỒNG BỘ TOÀN DIỆN (7_DongBo.gs & 1_CauHinh.gs)
+// 7. CÀI ĐẶT & ĐỒNG BỘ TOÀN DIỆN (7_DongBo.gs & 1_CauHinh.gs)
 // =========================================================================
 
-function api_SaveAppSettings(settings) { 
+function api_SaveAppSettings(settings) {
   try {
-    var res = updateConfigInSheet(settings); 
-    setupAutoSyncTrigger(); 
-    return res; 
+    var auth = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : {};
+    if (auth && auth.success && auth.canManageSettings === false) {
+      return false;
+    }
+    var res = updateConfigInSheet(settings);
+    setupAutoSyncTrigger();
+    return res;
   } catch (e) {
     return false;
   }
@@ -844,33 +865,33 @@ function setupAutoSyncTrigger() {
     if (config["AUTO_SYNC"] === "TRUE" || config["AUTO_SYNC"] === true || config["AUTO_SYNC"] === "true") {
       ScriptApp.newTrigger("autoDailySync").timeBased().atHour(1).nearMinute(15).everyDays(1).create();
     }
-  } catch(e) {}
+  } catch (e) {}
 }
 
-function api_ThucHienDongBoToanDien() { 
+function api_ThucHienDongBoToanDien() {
   try {
-    return (typeof logic_ThucHienDongBo === 'function') 
-      ? logic_ThucHienDongBo() 
+    return (typeof logic_ThucHienDongBo === 'function')
+      ? logic_ThucHienDongBo()
       : ((typeof api_ThucHienDongBo === 'function') ? api_ThucHienDongBo() : { success: true });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_KiemTraToanVenCSDL() { 
+function api_KiemTraToanVenCSDL() {
   try {
-    return (typeof logic_KiemTraToanVenDuLieu === 'function') 
-      ? logic_KiemTraToanVenDuLieu() 
+    return (typeof logic_KiemTraToanVenDuLieu === 'function')
+      ? logic_KiemTraToanVenDuLieu()
       : ((typeof api_KiemTraToanVenDuLieu === 'function') ? api_KiemTraToanVenDuLieu() : { success: true });
   } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
 
-function api_DonDepDuongSuRac() { 
+function api_DonDepDuongSuRac() {
   try {
-    return (typeof logic_DonDepDuongSuMoCoi === 'function') 
-      ? logic_DonDepDuongSuMoCoi() 
+    return (typeof logic_DonDepDuongSuMoCoi === 'function')
+      ? logic_DonDepDuongSuMoCoi()
       : ((typeof api_DonDepDuongSuMoCoi === 'function') ? api_DonDepDuongSuMoCoi() : { success: true });
   } catch (e) {
     return { success: false, error: e.toString() };
@@ -878,23 +899,19 @@ function api_DonDepDuongSuRac() {
 }
 
 // =========================================================================
-// 8. HTML HELPER & CỔNG GIAO TIẾP HÀNG ĐỢI IN ẤN (HUB)
+// 8. HTML HELPER
 // =========================================================================
 
-function include(filename) { 
+function include(filename) {
   try {
-    return HtmlService.createHtmlOutputFromFile(filename).getContent(); 
+    return HtmlService.createHtmlOutputFromFile(filename).getContent();
   } catch (e) {
     return "<!-- Lỗi nạp file " + filename + ": " + e.message + " -->";
   }
 }
 
-function api_LuuHangDoiIn(payload) { return logic_LuuHangDoiIn(payload); }
-function api_LayDanhSachHangDoiIn() { return logic_LayDanhSachHangDoiIn(); }
-function api_XoaHangDoiIn(id) { return logic_XoaHangDoiIn(id); }
-
 // =========================================================================
-// 9. CỔNG API XÁC THỰC GOOGLE, PHÂN QUYỀN GMAIL & NHÂN BẢN DỰ ÁN
+// 9. XÁC THỰC GOOGLE, PHÂN QUYỀN TÀI KHOẢN & NHÂN BẢN DỰ ÁN
 // =========================================================================
 
 function api_GetCurrentUserIdentity() {
@@ -902,7 +919,36 @@ function api_GetCurrentUserIdentity() {
     return (typeof auth_GetCurrentUserIdentity === 'function')
       ? auth_GetCurrentUserIdentity()
       : { success: false, error: "Hệ thống xác thực chưa được khởi tạo." };
-  } catch(e) {
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
+}
+
+function api_GetAccountsList() {
+  try {
+    var auth = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : {};
+    if (auth && auth.success && auth.canManageAccounts === false) {
+      return { success: false, error: "Bạn không có quyền xem danh sách tài khoản." };
+    }
+    var list = (typeof auth_GetAccountsList === 'function') ? auth_GetAccountsList() : [];
+    return { success: true, list: list };
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
+}
+
+function api_SaveAccountsList(accounts) {
+  try {
+    var auth = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : {};
+    if (auth && auth.success && auth.canManageAccounts === false) {
+      return { success: false, error: "Bạn không có quyền quản lý phân quyền tài khoản." };
+    }
+    var res = (typeof auth_SaveAccountsList === 'function') ? auth_SaveAccountsList(accounts) : { success: false, error: "Chưa cấu hình hàm lưu tài khoản." };
+    if (res && res.success && typeof syncClerkPermissionsToDrive === 'function') {
+      syncClerkPermissionsToDrive();
+    }
+    return res;
+  } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
@@ -911,8 +957,8 @@ function api_SyncClerkPermissions() {
   try {
     return (typeof syncClerkPermissionsToDrive === 'function')
       ? syncClerkPermissionsToDrive()
-      : { success: false, error: "Chưa cấu hình hàm đồng bộ quyền Thư ký." };
-  } catch(e) {
+      : { success: false, error: "Chưa cấu hình hàm đồng bộ quyền." };
+  } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
@@ -922,7 +968,7 @@ function api_CheckSetupStatus() {
     var config = (typeof getConfigFromSheet === 'function') ? getConfigFromSheet() : {};
     var currentEmail = Session.getEffectiveUser().getEmail() || "";
     var isConfigured = Boolean(config["TEN_THAM_PHAN"] && config["ID_THUMUC_AN"] && config["ID_THUMUC_MAU"]);
-    
+
     return {
       success: true,
       needsSetup: !isConfigured,
@@ -932,7 +978,7 @@ function api_CheckSetupStatus() {
       courtAddress: config["DIA_CHI_TOA"] || "",
       hasAI: Boolean(config["GEMINI_API_KEY"] && config["GEMINI_API_KEY"].trim().length > 10)
     };
-  } catch(e) {
+  } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
@@ -940,8 +986,8 @@ function api_CheckSetupStatus() {
 function api_ExecuteFirstTimeSetup(payload) {
   try {
     var auth = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : {};
-    if (auth.role === 'CLERK') {
-      return { success: false, error: "Chỉ Thẩm phán mới có quyền thực hiện thiết lập hệ thống!" };
+    if (auth && auth.success && auth.canManageSettings === false) {
+      return { success: false, error: "Tài khoản hiện tại không có quyền thiết lập hệ thống." };
     }
 
     var settings = {
@@ -968,11 +1014,11 @@ function api_ExecuteFirstTimeSetup(payload) {
 
     return {
       success: true,
-      message: "Thiết lập môi trường làm việc mới thành công!",
+      message: "Thiết lập môi trường làm việc mới thành công.",
       folderInfo: folderRes,
       shareInfo: shareRes
     };
-  } catch(e) {
+  } catch (e) {
     return { success: false, error: "Lỗi thiết lập dự án: " + e.toString() };
   }
 }
@@ -980,11 +1026,11 @@ function api_ExecuteFirstTimeSetup(payload) {
 function api_ResetToFactorySettings() {
   try {
     var auth = (typeof auth_GetCurrentUserIdentity === 'function') ? auth_GetCurrentUserIdentity() : {};
-    if (auth.role === 'CLERK') {
-      return { success: false, error: "Thư ký không có quyền tẩy trắng cơ sở dữ liệu!" };
+    if (auth && auth.success && auth.canManageSettings === false) {
+      return { success: false, error: "Tài khoản hiện tại không có quyền xóa trắng dữ liệu." };
     }
     return setup_ResetToFactorySettings();
-  } catch(e) {
+  } catch (e) {
     return { success: false, error: e.toString() };
   }
 }
