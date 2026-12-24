@@ -9,8 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Giữ FontAwesome tạm thời cho các module cũ chưa chuyển SVG -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -132,7 +130,7 @@
       margin: 2px 0;
     }
 
-    /* 2. KHUNG NỘI DUNG CHÍNH */
+    /* 2. KHUNG NỘI DUNG CHÍNH (DÙNG OVERFLOW: CLIP ĐỂ KHÔNG KHÓA POSITION: STICKY) */
     #main-content-wrapper {
       margin-left: var(--sidebar-width);
       min-height: 100vh;
@@ -152,7 +150,7 @@
       border: 1px solid var(--line-solid);
       border-radius: var(--r-lg);
       box-shadow: var(--shadow-shell);
-      overflow: hidden;
+      overflow: clip;
     }
 
     /* 3. TOPBAR + COMMAND BAR */
@@ -184,6 +182,8 @@
       width: 32px;
       height: 32px;
       padding: 0;
+      border: 1px solid transparent;
+      background: transparent;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
@@ -296,34 +296,27 @@
       flex-shrink: 0;
     }
 
-    /* 4. VÙNG HIỂN THỊ CÁC MÀN HÌNH SPA */
+    /* 4. VÙNG HIỂN THỊ CÁC MÀN HÌNH SPA (PHẲNG HOÀN TOÀN TRONG CANVAS, KHÔNG LỒNG KHUNG) */
     .spa-main-body {
       flex: 1;
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
-    .spa-view { display: none; }
-    .spa-view.active { display: block; animation: fadeIn 0.16s var(--ease-ui); }
-
-    #view-list { padding: 0; }
-    #view-list .list-workspace {
-      height: calc(100vh - var(--header-height) - (var(--shell-gap) * 2) - 2px);
-    }
-    #view-danh-sach-don .don-workspace {
-      height: calc(100vh - var(--header-height) - (var(--shell-gap) * 2) - 2px);
-    }
-    .spa-view:not(#view-list) {
-      padding: 14px 16px 28px;
-      background: #f8f9fb;
+    .spa-view {
+      display: none;
+      padding: 0;
+      background: var(--surface-main);
       min-height: calc(100vh - var(--header-height) - (var(--shell-gap) * 2) - 2px);
     }
+    .spa-view.active {
+      display: block;
+      animation: fadeIn 0.16s var(--ease-ui);
+    }
 
-    .planner-placeholder {
-      max-width: 660px;
-      margin: 48px auto;
-      padding: 36px 28px;
-      text-align: center;
+    #view-list .list-workspace,
+    #view-danh-sach-don .don-workspace {
+      height: calc(100vh - var(--header-height) - (var(--shell-gap) * 2) - 2px);
     }
 
     /* 5. COMMAND PALETTE MODAL */
@@ -433,14 +426,15 @@
       .app-canvas-frame { border: none; border-radius: 0; box-shadow: none; }
       #main-header { padding: 0 12px; }
       .cmd-trigger { flex: 1 1 auto; min-width: 0; max-width: 240px; }
-      .spa-view:not(#view-list) { padding: 10px 10px 24px; }
+      .spa-view { min-height: calc(100vh - var(--header-height)); }
       #view-list .list-workspace { height: auto; min-height: calc(100vh - var(--header-height)); }
-      #view-danh-sach-don .don-workspace { height: auto; min-height: calc(100vh - var(--header-height) - 16px); }
+      #view-danh-sach-don .don-workspace { height: auto; min-height: calc(100vh - var(--header-height)); }
     }
     @media (max-width: 575.98px) {
       .header-breadcrumb-env,
       .header-breadcrumb-sep,
-      .cmd-kbd { display: none; }
+      .cmd-kbd,
+      #header-role-badge { display: none !important; }
       .judge-chip { padding: 2px; border: none; background: transparent; }
     }
   </style>
@@ -565,6 +559,7 @@
         </button>
 
         <div class="header-right-cluster">
+          <span id="header-role-badge" class="micro-flag micro-flag-info d-none" title="Vai trò &amp; phạm vi hiển thị dữ liệu">Cá nhân</span>
           <div class="judge-chip">
             <div class="text-end d-none d-md-block">
               <div class="fw-semibold" id="header-ten-tp" style="font-size: 13px; color: var(--ink-primary); line-height: 1.2;">Đang tải...</div>
@@ -576,17 +571,7 @@
       </header>
 
       <main class="spa-main-body">
-        <div id="view-planner" class="spa-view">
-          <div class="ui-panel planner-placeholder">
-            <div class="mx-auto mb-3" style="width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center;">
-              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/></svg>
-            </div>
-            <h6 class="fw-semibold mb-2" style="font-size: 16px;">Kế hoạch &amp; Tiến độ toàn bộ hồ sơ</h6>
-            <p class="mb-0" style="font-size: 14px; color: var(--ink-muted);">
-              Không gian phân tích tổng thể, lập kế hoạch xử lý và theo dõi tiến độ toàn bộ hồ sơ bằng AI.
-            </p>
-          </div>
-        </div>
+        <div id="view-planner" class="spa-view"><?!= include('UI_KeHoach'); ?></div>
         <div id="view-list" class="spa-view active"><?!= include('UI_DanhSach'); ?></div>
         <div id="view-detail" class="spa-view"><?!= include('UI_ChiTiet'); ?></div>
         <div id="view-danh-sach-don" class="spa-view"><?!= include('UI_DanhSach_Don'); ?></div>
@@ -653,13 +638,28 @@
       }
     }
 
+    window.updateHeaderRoleBadge = function(label, toneClass) {
+      var badge = document.getElementById('header-role-badge');
+      if (!badge) return;
+      if (!label) {
+        badge.classList.add('d-none');
+        return;
+      }
+      badge.textContent = label;
+      badge.className = 'micro-flag ' + (toneClass || 'micro-flag-info');
+    };
+
     (function() {
       var activeIndex = 0;
       var currentActions = [];
 
       function cmdEsc(str) {
         return String(str === undefined || str === null ? '' : str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       window.openCommandPalette = function() {
@@ -757,6 +757,7 @@
         }
 
         var quickCommands = [
+          { label: 'Mở Kế hoạch & Tiến độ', sub: 'Tổng quan hạn án, thủ tục lâu và lập kế hoạch tuần/tháng', run: function() { window.appNavigate('view-planner'); } },
           { label: 'Thụ lý hồ sơ mới', sub: 'Mở biểu mẫu nhập vụ việc mới', run: function() { if (window.moModalThemMoi) window.moModalThemMoi(); } },
           { label: 'Soạn thảo văn bản tố tụng', sub: 'Mở trình trộn biểu mẫu tự động', run: function() { if (window.openDraftingModal) window.openDraftingModal('CURRENT_CASE'); } },
           { label: 'Tính án phí & tạm ứng (NQ 326)', sub: 'Mở bảng tính nhanh án phí', run: function() { if (window.openAnPhiModal) window.openAnPhiModal(); } },

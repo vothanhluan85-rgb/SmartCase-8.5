@@ -127,7 +127,7 @@
     border-bottom: 1px solid var(--line-solid);
     flex-wrap: wrap;
     position: sticky;
-    top: 0;
+    top: var(--header-height);
     z-index: 15;
   }
   .cw-nav-pills {
@@ -146,7 +146,7 @@
     height: 30px !important;
     min-height: 30px !important;
     padding: 0 10px !important;
-    border-radius: 6px !important;
+    border-radius: var(--r-sm) !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
@@ -319,7 +319,7 @@
     padding: 0 8px !important;
     font-size: 12px !important;
     font-weight: 500 !important;
-    border-radius: 6px !important;
+    border-radius: var(--r-sm) !important;
     border: 1px solid var(--line-solid) !important;
     background: #ffffff !important;
     color: var(--ink-body) !important;
@@ -392,16 +392,16 @@
     color: var(--ink-primary);
     background: #ffffff;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    height: 32px;
-    min-height: 32px;
-    padding: 2px 9px;
+    border-radius: var(--r-sm);
+    height: var(--h-control);
+    min-height: var(--h-control);
+    padding: 4px 10px;
     outline: none;
     box-shadow: none;
     min-width: 0;
   }
   .pf-editor select {
-    padding-right: 24px;
+    padding-right: 26px;
     appearance: none;
     cursor: pointer;
     font-weight: 500;
@@ -433,12 +433,12 @@
   }
   .pf-shared-addr input {
     flex: 1;
-    height: 32px;
-    min-height: 32px;
+    height: var(--h-control);
+    min-height: var(--h-control);
     font-size: 13px;
-    padding: 2px 9px;
+    padding: 4px 10px;
     border: 1px solid var(--line-solid);
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     color: var(--ink-primary);
     background: #ffffff;
   }
@@ -514,7 +514,8 @@
   }
   .cw-tab-btn {
     position: relative;
-    height: 43px;
+    height: 42px;
+    min-height: 42px;
     padding: 0 8px;
     border: none;
     background: transparent;
@@ -654,7 +655,7 @@
     background: #ffffff !important;
   }
   .file-item-row:hover { border-color: #c5cdd9 !important; }
-  .btn-file-action-mini { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; padding: 0 !important; border-radius: 6px !important; }
+  .btn-file-action-mini { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; padding: 0 !important; border-radius: var(--r-sm) !important; }
 
   #det-timeline-list .timeline-container { position: relative !important; display: block !important; height: auto !important; padding: 2px 0 0 8px !important; }
   #det-timeline-list .timeline-item { position: relative; padding: 0 0 14px 16px; border-left: 1.5px solid #cbd5e1; }
@@ -708,7 +709,7 @@
     </div>
 
     <div class="d-flex align-items-center gap-1 flex-wrap">
-      <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_upload_ondemand').click()" title="Chọn tệp để AI trích xuất thông tin vào hồ sơ">
+      <button type="button" class="btn-ui btn-ui-accent" onclick="document.getElementById('input_upload_ondemand').click()" title="Chọn tệp để trích xuất thông tin vào hồ sơ">
         <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         Nạp tài liệu
       </button>
@@ -737,7 +738,6 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end" style="min-width: 220px;">
           <li><button type="button" class="dropdown-item" onclick="window.openEditCaseModal(window.currentCaseId)">Sửa thông tin thụ lý</button></li>
-          <li><button type="button" class="dropdown-item" onclick="window.copyDataForQLTA()">Sao chép nhập QLTA</button></li>
           <li><button type="button" class="dropdown-item" onclick="window.downloadCaseZip()">Tải toàn bộ hồ sơ (.zip)</button></li>
           <li><hr class="dropdown-divider"></li>
           <li><button type="button" class="dropdown-item text-danger" onclick="window.confirmDeleteCase()">Xóa hồ sơ</button></li>
@@ -1151,6 +1151,10 @@
       var k = el.getAttribute('data-var-key');
       el.value = vars[k] || narratives[k] || '';
     });
+    var ta = document.getElementById('case_free_narrative_text');
+    if (ta && Object.keys(vars).length === 0 && Object.keys(narratives).length === 0) {
+      ta.value = '';
+    }
     window.refreshCaseAccordionBadges();
   };
 
@@ -1443,7 +1447,9 @@
     if (detSo) {
       new MutationObserver(function() {
         window.renderCaseAIChatForCurrent();
-        setTimeout(function() { window.populateCaseAccordionFields(); }, 180);
+        if (!window.isCaseMemoryLoaded) {
+          window.populateCaseAccordionFields({}, {});
+        }
       }).observe(detSo, { childList: true, attributes: true, attributeFilter: ['data-id'] });
     }
 

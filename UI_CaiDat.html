@@ -1,18 +1,21 @@
 <!--
   =========================================================================
   HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
-  TỆP: UI_CaiDat.html — Cài đặt hệ thống (2 cột · 1px · IBM Plex Sans)
+  TỆP: UI_CaiDat.html — Cài đặt hệ thống (IBM Plex Sans · Phẳng · 100% SVG)
   =========================================================================
 -->
 
 <style>
+  #view-settings {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
   .set-sheet {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - var(--header-height) - 16px);
+    min-height: calc(100vh - var(--header-height) - (var(--shell-gap, 8px) * 2) - 2px);
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
     overflow: hidden;
   }
 
@@ -22,49 +25,57 @@
     justify-content: space-between;
     gap: 12px;
     padding: 10px 16px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-solid);
     background: #ffffff;
   }
   .set-title {
-    font-size: 15px;
+    font-size: var(--fs-title);
     font-weight: 600;
     color: var(--ink-primary);
     margin: 0;
+    line-height: 1.25;
   }
   .set-subtitle {
-    font-size: 12px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
+    margin-top: 2px;
   }
 
-  /* BỐ CỤC 2 CỘT: MENU TRÁI 220PX | NỘI DUNG PHẢI */
+  /* BỐ CỤC 2 CỘT: MENU TRÁI 228PX | NỘI DUNG PHẢI */
   .set-split {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 228px minmax(0, 1fr);
     flex: 1;
     min-height: 0;
   }
 
   .set-nav {
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--line-solid);
     background: var(--surface-subtle);
-    padding: 10px 8px;
+    padding: 12px 10px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
   .set-nav-btn {
     width: 100%;
-    height: 34px !important;
-    min-height: 34px !important;
-    padding: 0 10px !important;
+    height: var(--h-control) !important;
+    min-height: var(--h-control) !important;
+    padding: 0 11px !important;
     border: 1px solid transparent !important;
     border-radius: var(--r-sm) !important;
     background: transparent !important;
     color: var(--ink-body) !important;
-    font-size: 13px !important;
+    font-family: var(--font-ui) !important;
+    font-size: var(--fs-ui) !important;
     font-weight: 500 !important;
     justify-content: flex-start !important;
     text-align: left;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   }
   .set-nav-btn:hover {
     background: var(--surface-hover) !important;
@@ -72,18 +83,19 @@
   }
   .set-nav-btn.active {
     background: #ffffff !important;
-    border-color: var(--line) !important;
+    border-color: var(--line-solid) !important;
     color: var(--ink-primary) !important;
     font-weight: 600 !important;
   }
 
   .set-content {
-    padding: 20px 24px 28px;
+    padding: 22px 26px 32px;
     overflow-y: auto;
+    background: #ffffff;
   }
   .set-pane {
     display: none;
-    max-width: 840px;
+    max-width: 860px;
   }
   .set-pane.active {
     display: block;
@@ -91,9 +103,9 @@
   }
 
   .set-sec-head {
-    padding-bottom: 10px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--line);
+    padding-bottom: 11px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line-solid);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -101,41 +113,46 @@
     flex-wrap: wrap;
   }
   .set-sec-title {
-    font-size: 14px;
+    font-size: var(--fs-data);
     font-weight: 600;
     color: var(--ink-primary);
     margin: 0;
   }
   .set-sec-desc {
-    font-size: 12px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
-    margin-top: 2px;
+    margin-top: 3px;
   }
 
   .set-hint {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
-    margin-top: 4px;
+    margin-top: 5px;
     display: block;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   .set-subcard {
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-md);
-    padding: 14px 16px;
+    padding: 15px 17px;
     background: #ffffff;
     margin-bottom: 14px;
   }
   .set-subcard-title {
-    font-size: 13px;
+    font-size: var(--fs-data);
     font-weight: 600;
     color: var(--ink-primary);
     margin: 0 0 4px;
   }
+  .set-subcard-desc {
+    font-size: var(--fs-ui);
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
 
   .set-table-wrap {
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     overflow: auto;
     background: #ffffff;
@@ -143,43 +160,60 @@
   .set-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: var(--fs-data);
     margin: 0;
   }
   .set-table th {
     background: var(--surface-subtle);
     color: var(--ink-secondary);
-    font-size: 11px;
+    font-size: var(--fs-ui);
     font-weight: 600;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--line);
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line-solid);
     position: sticky;
     top: 0;
     z-index: 5;
     text-align: left;
+    white-space: nowrap;
   }
   .set-table td {
-    padding: 8px 10px;
+    padding: 9px 12px;
     border-bottom: 1px solid var(--line-subtle);
     vertical-align: middle;
     color: var(--ink-primary);
   }
   .set-table tbody tr:last-child td { border-bottom: none; }
-  .set-table tbody tr:hover td { background: #fafbfc; }
+  .set-table tbody tr:hover td { background: #f7f9fc; }
+
+  #view-settings .input-group > .btn-ui {
+    border-color: var(--line-solid);
+    background: #ffffff;
+  }
+  #view-settings .input-group > .btn-ui:hover {
+    background: var(--surface-hover);
+  }
+  #view-settings .input-group > .btn-ui-accent {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent);
+  }
+  #view-settings .input-group > .btn-ui-accent:hover {
+    background: #dce7ff;
+  }
 
   @media (max-width: 767.98px) {
     .set-split { grid-template-columns: 1fr; }
     .set-nav {
       border-right: none;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--line-solid);
       flex-direction: row;
       overflow-x: auto;
       scrollbar-width: none;
-      padding: 6px 8px;
+      padding: 8px 10px;
     }
     .set-nav::-webkit-scrollbar { display: none; }
     .set-nav-btn { width: auto !important; flex-shrink: 0; }
-    .set-content { padding: 14px; }
+    .set-content { padding: 16px; }
   }
 </style>
 
@@ -193,6 +227,7 @@
     </div>
 
     <button type="button" class="btn-ui btn-ui-primary" onclick="saveSettingsData()">
+      <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       Lưu cài đặt
     </button>
   </div>
@@ -205,6 +240,7 @@
       <button type="button" class="set-nav-btn" onclick="window.switchSettingsTab('storage', this)">Thư mục lưu trữ</button>
       <button type="button" class="set-nav-btn" onclick="window.switchSettingsTab('ai', this)">Kết nối phân tích</button>
       <button type="button" class="set-nav-btn" onclick="window.switchSettingsTab('templates', this)">Kho biểu mẫu</button>
+      <button type="button" class="set-nav-btn d-none" id="set-nav-accounts" onclick="window.switchSettingsTab('accounts', this)">Phân quyền tài khoản</button>
     </nav>
 
     <div class="set-content">
@@ -248,14 +284,14 @@
           </div>
         </div>
 
-        <div class="set-table-wrap mb-3" style="max-height: 280px;">
+        <div class="set-table-wrap mb-3" style="max-height: 290px;">
           <table class="set-table">
             <thead>
               <tr>
-                <th style="width: 52px; text-align: center;">STT</th>
-                <th style="width: 110px;">Danh xưng</th>
+                <th style="width: 56px; text-align: center;">STT</th>
+                <th style="width: 116px;">Danh xưng</th>
                 <th>Họ và tên Thư ký</th>
-                <th style="width: 64px; text-align: center;">Xóa</th>
+                <th style="width: 68px; text-align: center;">Xóa</th>
               </tr>
             </thead>
             <tbody id="table_thuky_body">
@@ -329,7 +365,7 @@
           <div class="form-check form-switch d-flex align-items-start gap-3 m-0">
             <input class="form-check-input mt-1" type="checkbox" id="set_autoSync">
             <div>
-              <label class="form-check-label fw-semibold text-dark d-block" for="set_autoSync" style="font-size: 13px; cursor: pointer;">
+              <label class="form-check-label fw-semibold text-dark d-block" for="set_autoSync" style="font-size: 14px; cursor: pointer;">
                 Đồng bộ tự động hằng ngày (01:15)
               </label>
               <span class="set-hint mt-1">Tự động kiểm tra lại thời hạn giải quyết toàn bộ án và cập nhật đơn mới từ sổ nhận đơn gốc.</span>
@@ -351,16 +387,19 @@
           <label class="small-label" for="set_geminiKey">Google Gemini API Key</label>
           <div class="input-group">
             <input type="password" id="set_geminiKey" class="form-control tabular-nums" placeholder="Dán mã khóa API bắt đầu bằng AIzaSy...">
-            <button type="button" class="btn btn-ui" onclick="toggleGeminiKeyVisibility()" title="Ẩn hoặc hiện khóa API">
-              <i class="fas fa-eye" id="gemini_eye_icon"></i>
+            <button type="button" class="btn-ui btn-ui-icon" onclick="toggleGeminiKeyVisibility()" title="Ẩn hoặc hiện khóa API" aria-label="Ẩn hoặc hiện khóa API">
+              <svg id="gemini_eye_icon" class="svg-ico svg-ico-sm" viewBox="0 0 24 24">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
             </button>
-            <button type="button" class="btn btn-ui btn-ui-accent" onclick="testGeminiAPIConnection()">
+            <button type="button" class="btn-ui btn-ui-accent" onclick="testGeminiAPIConnection()">
               Kiểm tra kết nối
             </button>
           </div>
           <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
             <span class="set-hint m-0">Phục vụ trích xuất văn bản, đối chiếu chứng cứ và hỗ trợ phân tích hồ sơ.</span>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" style="font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 500;">
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 500;">
               Lấy khóa API tại Google AI Studio →
             </a>
           </div>
@@ -380,7 +419,7 @@
         <div class="set-subcard d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div>
             <h6 class="set-subcard-title">Danh mục từ khóa trộn văn bản</h6>
-            <div style="font-size: 12px; color: var(--ink-muted);">Các thẻ định dạng {Số thụ lý}, {Thẩm phán}, {Nội dung thỏa thuận}... dùng trong tệp Word/Docs.</div>
+            <div class="set-subcard-desc">Các thẻ định dạng {Số thụ lý}, {Thẩm phán}, {Nội dung thỏa thuận}... dùng trong tệp Word/Docs.</div>
           </div>
           <div class="d-flex gap-1">
             <button type="button" class="btn-ui" onclick="window.openDictionaryModal()">Xem danh mục từ khóa</button>
@@ -393,14 +432,14 @@
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div>
               <h6 class="set-subcard-title">Kiểm tra từ khóa biểu mẫu</h6>
-              <div style="font-size: 12px; color: var(--ink-muted);">Rà soát toàn bộ biểu mẫu trên Drive để phát hiện thẻ viết sai hoặc thiếu dấu ngoặc.</div>
+              <div class="set-subcard-desc">Rà soát toàn bộ biểu mẫu trên Drive để phát hiện thẻ viết sai hoặc thiếu dấu ngoặc.</div>
             </div>
             <button type="button" class="btn-ui" onclick="runTemplateDiagnostics()">Kiểm tra biểu mẫu</button>
           </div>
 
           <div id="scan_report_container" style="display: none;" class="mt-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="fw-semibold text-dark" style="font-size: 12px;">Kết quả kiểm tra</span>
+              <span class="fw-semibold text-dark" style="font-size: 13px;">Kết quả kiểm tra</span>
               <span id="scan_summary_badge" class="micro-flag micro-flag-info"></span>
             </div>
             <div class="set-table-wrap" style="max-height: 320px;">
@@ -408,8 +447,8 @@
                 <thead>
                   <tr>
                     <th style="width: 30%;">Tên biểu mẫu</th>
-                    <th style="width: 16%;">Phân loại</th>
-                    <th style="width: 40%;">Tình trạng từ khóa</th>
+                    <th style="width: 18%;">Phân loại</th>
+                    <th style="width: 38%;">Tình trạng từ khóa</th>
                     <th style="width: 14%; text-align: center;">Thao tác</th>
                   </tr>
                 </thead>
@@ -424,22 +463,22 @@
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div>
               <h6 class="set-subcard-title">Quản lý nội dung biểu mẫu</h6>
-              <div style="font-size: 12px; color: var(--ink-muted);">Kiểm kê mẫu còn trống trên Drive để tạo nội dung tự động hoặc tải mẫu cũ lên để gắn thẻ.</div>
+              <div class="set-subcard-desc">Kiểm kê mẫu còn trống trên Drive để tạo nội dung tự động hoặc tải mẫu cũ lên để gắn thẻ.</div>
             </div>
             <button type="button" class="btn-ui btn-ui-accent" onclick="loadAITemplateManager()">Tải danh sách biểu mẫu</button>
           </div>
 
           <div id="ai_manager_container" style="display: none;" class="mt-3">
-            <input type="text" id="ai_manager_search" class="form-control mb-2" style="max-width: 300px;" placeholder="Tìm theo số thứ tự hoặc tên biểu mẫu..." onkeyup="filterAIManagerList()" autocomplete="off">
+            <input type="text" id="ai_manager_search" class="form-control mb-2" style="max-width: 320px;" placeholder="Tìm theo số thứ tự hoặc tên biểu mẫu..." onkeyup="filterAIManagerList()" autocomplete="off">
 
             <div class="set-table-wrap" style="max-height: 400px;">
               <table class="set-table">
                 <thead>
                   <tr>
-                    <th style="width: 54px; text-align: center;">STT</th>
+                    <th style="width: 58px; text-align: center;">STT</th>
                     <th>Tên biểu mẫu</th>
-                    <th style="width: 140px; text-align: center;">Tình trạng</th>
-                    <th style="width: 210px; text-align: center;">Thao tác</th>
+                    <th style="width: 150px; text-align: center;">Tình trạng</th>
+                    <th style="width: 220px; text-align: center;">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody id="ai_manager_body"></tbody>
@@ -448,6 +487,19 @@
 
             <input type="file" id="ai_manager_file_input" class="d-none" accept=".doc,.docx,.pdf" onchange="processAITrainingUpload(this)">
           </div>
+        </div>
+      </div>
+
+      <!-- 6. PHÂN QUYỀN TÀI KHOẢN ĐƠN VỊ (SẴN SÀNG CHO GIAI ĐOẠN 2) -->
+      <div class="set-pane" id="set-pane-accounts">
+        <div class="set-sec-head">
+          <div>
+            <h6 class="set-sec-title">Phân quyền tài khoản toàn đơn vị</h6>
+            <div class="set-sec-desc">Quản lý tài khoản Cấp 1 (Quản lý đơn vị), Cấp 2 (Thẩm phán), Thư ký và Văn thư nhập đơn.</div>
+          </div>
+        </div>
+        <div id="set-accounts-container" class="set-subcard mb-0">
+          <div class="ui-empty">Chế độ đơn vị sẽ được kích hoạt khi kết nối bảng <code>5_TaiKhoan</code>.</div>
         </div>
       </div>
 
@@ -487,10 +539,16 @@
     if (!input || !icon) return;
     if (input.type === 'password') {
       input.type = 'text';
-      icon.className = 'fas fa-eye-slash';
+      icon.innerHTML =
+        '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>' +
+        '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>' +
+        '<path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>' +
+        '<line x1="2" y1="2" x2="22" y2="22"/>';
     } else {
       input.type = 'password';
-      icon.className = 'fas fa-eye';
+      icon.innerHTML =
+        '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>' +
+        '<circle cx="12" cy="12" r="3"/>';
     }
   }
 
@@ -547,7 +605,7 @@
           '<input type="text" class="form-control fw-medium" value="' + setEscapeAttr(tk.ten || '') + '" placeholder="Họ và tên Thư ký..." oninput="updateSecretaryName(' + idx + ', this.value)" onblur="this.value = window.toTitleCase ? window.toTitleCase(window.cleanHonorificFromName ? window.cleanHonorificFromName(this.value) : this.value) : this.value; updateSecretaryName(' + idx + ', this.value)">' +
         '</td>' +
         '<td style="text-align:center;">' +
-          '<button type="button" class="btn-ui btn-ui-danger btn-ui-icon" style="height:26px !important; min-height:26px !important; width:26px !important;" onclick="removeSecretaryRow(' + idx + ')" title="Xóa">' +
+          '<button type="button" class="btn-ui btn-ui-danger btn-ui-sm" style="width:28px !important; min-width:28px !important; padding:0 !important;" onclick="removeSecretaryRow(' + idx + ')" title="Xóa">' +
             '<svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
           '</button>' +
         '</td>' +
@@ -718,7 +776,7 @@
             statusHtml = '<span class="micro-flag micro-flag-ok">Hợp lệ (' + r.validCount + ' từ khóa)</span>';
           } else {
             statusHtml = r.issues.map(function(iss) {
-              return '<div class="mb-1" style="color:var(--danger); font-size:12px;"><b>' + setEscapeHtml(iss.raw) + '</b> ' +
+              return '<div class="mb-1" style="color:var(--danger); font-size:13px;"><b>' + setEscapeHtml(iss.raw) + '</b> ' +
                 (iss.suggestion ? '→ Sửa thành <code>' + setEscapeHtml(iss.suggestion) + '</code>' : '<span style="color:var(--ink-muted);">(' + setEscapeHtml(iss.message) + ')</span>') +
               '</div>';
             }).join('');
@@ -726,7 +784,7 @@
 
           var fixable = r.issues.filter(function(i) { return i.suggestion; });
           var btnFix = (r.issueCount > 0 && fixable.length > 0)
-            ? '<button type="button" class="btn-ui btn-ui-danger w-100 mt-1" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="autoFixTemplate(\'' + setEscapeAttr(r.fileId) + '\', ' + setEscapeAttr(JSON.stringify(fixable)) + ', this)">Sửa tự động</button>'
+            ? '<button type="button" class="btn-ui btn-ui-danger btn-ui-sm w-100 mt-1" onclick="autoFixTemplate(\'' + setEscapeAttr(r.fileId) + '\', ' + setEscapeAttr(JSON.stringify(fixable)) + ', this)">Sửa tự động</button>'
             : '';
 
           return '<tr>' +
@@ -734,7 +792,7 @@
             '<td><span class="micro-flag micro-flag-info">' + setEscapeHtml(r.category) + '</span></td>' +
             '<td>' + statusHtml + '</td>' +
             '<td style="text-align:center;">' +
-              '<a href="' + setEscapeAttr(r.fileUrl) + '" target="_blank" class="btn-ui w-100" style="height:26px !important; min-height:26px !important; font-size:11px !important;">Mở tệp</a>' +
+              '<a href="' + setEscapeAttr(r.fileUrl) + '" target="_blank" class="btn-ui btn-ui-sm w-100">Mở tệp</a>' +
               btnFix +
             '</td>' +
           '</tr>';
@@ -808,17 +866,17 @@
 
           var actionBtn = t.isEmpty
             ? '<div class="d-flex gap-1 justify-content-center">' +
-                '<button type="button" class="btn-ui btn-ui-primary flex-grow-1" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="triggerAIAutoGenerate(\'' + safeId + '\', \'' + safeNameAttr + '\', true)">Tạo nội dung</button>' +
-                '<button type="button" class="btn-ui flex-grow-1" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="triggerAITraining(\'' + safeId + '\', \'' + safeNameAttr + '\')">Tải tệp lên</button>' +
+                '<button type="button" class="btn-ui btn-ui-primary btn-ui-sm flex-grow-1" onclick="triggerAIAutoGenerate(\'' + safeId + '\', \'' + safeNameAttr + '\', true)">Tạo nội dung</button>' +
+                '<button type="button" class="btn-ui btn-ui-sm flex-grow-1" onclick="triggerAITraining(\'' + safeId + '\', \'' + safeNameAttr + '\')">Tải tệp lên</button>' +
               '</div>'
             : '<div class="d-flex gap-1 justify-content-center">' +
-                '<button type="button" class="btn-ui btn-ui-danger flex-grow-1" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="triggerAIAutoGenerate(\'' + safeId + '\', \'' + safeNameAttr + '\', false)">Tạo lại</button>' +
-                '<button type="button" class="btn-ui flex-grow-1" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="triggerAITraining(\'' + safeId + '\', \'' + safeNameAttr + '\')">Thay bằng tệp</button>' +
+                '<button type="button" class="btn-ui btn-ui-danger btn-ui-sm flex-grow-1" onclick="triggerAIAutoGenerate(\'' + safeId + '\', \'' + safeNameAttr + '\', false)">Tạo lại</button>' +
+                '<button type="button" class="btn-ui btn-ui-sm flex-grow-1" onclick="triggerAITraining(\'' + safeId + '\', \'' + safeNameAttr + '\')">Thay bằng tệp</button>' +
               '</div>';
 
           return '<tr class="ai-manager-row">' +
             '<td style="text-align:center; font-weight:600; color:var(--ink-secondary);" class="tabular-nums">' + num + '</td>' +
-            '<td><a href="https://docs.google.com/document/d/' + safeId + '/edit" target="_blank" class="fw-medium text-decoration-none" style="color:var(--accent); font-size:13px;">' + setEscapeHtml(t.name) + '</a></td>' +
+            '<td><a href="https://docs.google.com/document/d/' + safeId + '/edit" target="_blank" class="fw-medium text-decoration-none" style="color:var(--accent); font-size:14px;">' + setEscapeHtml(t.name) + '</a></td>' +
             '<td style="text-align:center;">' + statusBadge + '</td>' +
             '<td style="text-align:center;">' + actionBtn + '</td>' +
           '</tr>';

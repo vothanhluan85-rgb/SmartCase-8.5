@@ -6,50 +6,58 @@
 -->
 
 <style>
-  /* KIỂU DÁNG CHUNG TRONG MODAL (1PX · 6PX / 8PX / 10PX) */
+  /* KIỂU DÁNG CHUNG TRONG MODAL (IBM PLEX SANS · 6PX / 10PX · NÚT PHẲNG) */
   .modal-icon-badge {
     display: none;
   }
 
   .step-header {
-    font-size: 12px;
+    font-size: var(--fs-ui);
     font-weight: 600;
     color: var(--ink-primary);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     margin: 0;
   }
   .badge-step {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
     background: var(--cta-dark);
     color: #ffffff;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
   }
 
   .card-header-bar {
     background: var(--surface-subtle);
-    border-bottom: 1px solid var(--line);
-    padding: 8px 12px;
+    border-bottom: 1px solid var(--line-solid);
+    padding: 9px 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
   .card-body-content {
-    padding: 12px;
+    padding: 13px;
+  }
+
+  .modal .input-group > .btn-ui {
+    border-color: var(--line-solid);
+    background: #ffffff;
+  }
+  .modal .input-group > .btn-ui:hover {
+    background: var(--surface-hover);
   }
 
   .tpl-item-row {
     border: none !important;
     border-bottom: 1px solid var(--line-subtle) !important;
-    padding: 6px 6px !important;
+    padding: 7px 6px !important;
     margin-bottom: 0;
     cursor: pointer;
     transition: background-color 0.08s ease;
@@ -58,41 +66,42 @@
   .tpl-item-row:hover { background-color: var(--surface-hover) !important; }
 
   .ai-tpl-select-card {
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
-    padding: 7px 10px;
+    padding: 8px 10px;
     background: #ffffff;
     cursor: pointer;
     transition: background-color 0.1s ease, border-color 0.1s ease;
   }
-  .ai-tpl-select-card:hover { background: var(--surface-subtle); border-color: var(--line-strong); }
+  .ai-tpl-select-card:hover { background: var(--surface-subtle); border-color: #c5cdd9; }
   .ai-tpl-select-card.selected {
     background: var(--accent-soft) !important;
     border-color: var(--accent) !important;
   }
 
-  /* Ô NGÀY CHUẨN VIỆT NAM TỰ ĐỘNG CHO MODAL */
+  /* Ô NGÀY CHUẨN VIỆT NAM TỰ ĐỘNG CHO MODAL (34PX / 6PX RADIUS) */
   .md-vn-date {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: var(--h-control);
-    padding: 0 9px;
-    border: 1px solid var(--line);
+    min-height: var(--h-control);
+    padding: 0 11px;
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     background: #ffffff;
     cursor: pointer;
   }
-  .md-vn-date:hover { border-color: var(--line-strong); }
+  .md-vn-date:hover { border-color: #c5cdd9; }
   .md-vn-date-label {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--fs-data);
+    font-weight: 400;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .md-vn-date-label.is-empty { color: var(--ink-muted); font-weight: 400; }
+  .md-vn-date-label.is-empty { color: var(--ink-placeholder); }
   .md-vn-date input[type="date"] {
     position: absolute;
     inset: 0;
@@ -111,31 +120,24 @@
     align-items: center;
     gap: 4px;
     flex-wrap: wrap;
-    padding: 6px 10px;
+    padding: 7px 10px;
     border-bottom: 1px solid var(--line-subtle);
     background: #fcfcfd;
   }
-  .draft-bundle-btn {
-    height: 24px !important;
-    min-height: 24px !important;
-    padding: 0 8px !important;
-    font-size: 11px !important;
-    border-radius: 4px !important;
-  }
   .draft-preflight-panel {
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     background: var(--surface-subtle);
-    padding: 8px 10px;
+    padding: 9px 11px;
   }
   .draft-impact-box {
     border: 1px solid var(--accent-line);
     background: var(--accent-soft);
     color: var(--accent);
     border-radius: var(--r-sm);
-    padding: 7px 9px;
-    font-size: 11px;
-    line-height: 1.4;
+    padding: 8px 10px;
+    font-size: var(--fs-label);
+    line-height: 1.45;
   }
 
   /* DROPDOWN TỰ HỌC (SMARTSUGGEST PORTAL) */
@@ -143,47 +145,45 @@
     position: fixed;
     z-index: 1098;
     background: #ffffff;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-sm);
+    border: 1px solid var(--line-solid);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-float);
-    max-height: 240px;
+    max-height: 250px;
     overflow-y: auto;
     display: none;
-    padding: 4px;
+    padding: 5px;
     font-family: var(--font-ui);
   }
   .smart-suggest-group {
-    font-size: 10px;
+    font-size: var(--fs-label);
     font-weight: 600;
     color: var(--ink-muted);
-    padding: 5px 8px 2px;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    padding: 6px 8px 3px;
   }
   .smart-suggest-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 8px;
-    border-radius: 4px;
-    font-size: 12px;
+    padding: 7px 9px;
+    border-radius: var(--r-sm);
+    font-size: var(--fs-ui);
     color: var(--ink-primary);
     cursor: pointer;
-    line-height: 1.35;
+    line-height: 1.4;
   }
   .smart-suggest-item:hover,
   .smart-suggest-item.is-active {
     background: var(--surface-hover);
   }
   .smart-suggest-del {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border: none;
     background: transparent;
     color: var(--ink-muted);
     border-radius: 4px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
     display: inline-flex;
     align-items: center;
@@ -217,7 +217,7 @@
                   <label class="small-label mb-1">Rút trích từ Sổ nhận đơn (nếu có)</label>
                   <div class="input-group">
                     <input type="text" id="in_soDon_trichXuat" class="form-control fw-medium" placeholder="Nhập hoặc chọn số đơn..." autocomplete="off">
-                    <button type="button" class="btn btn-ui" onclick="window.thucHienRutTrichTuDon()">Rút trích</button>
+                    <button type="button" class="btn-ui" onclick="window.thucHienRutTrichTuDon()">Rút trích</button>
                   </div>
                 </div>
                 <div class="col-md-5 ps-md-3">
@@ -238,7 +238,7 @@
                 <div class="col-6 col-md-2">
                   <label class="small-label" for="in_soTL">Số thụ lý *</label>
                   <input type="text" id="in_soTL" class="form-control fw-semibold tabular-nums" placeholder="VD: 45" autocomplete="off">
-                  <div id="in_soTL_hint" style="font-size: 11px; margin-top: 3px; color: var(--ink-muted);"></div>
+                  <div id="in_soTL_hint" style="font-size: 12px; margin-top: 4px; color: var(--ink-muted);"></div>
                 </div>
                 <div class="col-6 col-md-3">
                   <label class="small-label" for="in_ngayTL">Ngày thụ lý *</label>
@@ -271,7 +271,7 @@
               <div class="modal-inner-card h-100 mb-0">
                 <div class="card-header-bar">
                   <span class="step-header" id="lbl_ND">Nguyên đơn</span>
-                  <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addPartyRowV3('ND', true)">+ Thêm</button>
+                  <button type="button" class="btn-ui btn-ui-sm" onclick="window.addPartyRowV3('ND', true)">+ Thêm</button>
                 </div>
                 <div class="card-body-content" id="container-ND"></div>
               </div>
@@ -281,7 +281,7 @@
               <div class="modal-inner-card h-100 mb-0">
                 <div class="card-header-bar">
                   <span class="step-header" id="lbl_BD">Bị đơn</span>
-                  <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addPartyRowV3('BD', true)">+ Thêm</button>
+                  <button type="button" class="btn-ui btn-ui-sm" onclick="window.addPartyRowV3('BD', true)">+ Thêm</button>
                 </div>
                 <div class="card-body-content" id="container-BD"></div>
               </div>
@@ -297,11 +297,11 @@
               <div class="d-flex gap-4 align-items-center flex-wrap">
                 <div class="form-check m-0 d-flex align-items-center gap-2">
                   <input class="form-check-input m-0" type="radio" name="in_fee_mode" id="fee_mode_none" value="NONE" checked onchange="document.getElementById('in_fee_receipt_box').style.display='none';">
-                  <label class="form-check-label" for="fee_mode_none" style="font-size: 12px; color: var(--ink-secondary); cursor: pointer;">Chưa có biên lai / Miễn nộp tạm ứng</label>
+                  <label class="form-check-label" for="fee_mode_none" style="font-size: 13px; color: var(--ink-secondary); cursor: pointer;">Chưa có biên lai / Miễn nộp tạm ứng</label>
                 </div>
                 <div class="form-check m-0 d-flex align-items-center gap-2">
                   <input class="form-check-input m-0" type="radio" name="in_fee_mode" id="fee_mode_receipt" value="RECEIPT" onchange="document.getElementById('in_fee_receipt_box').style.display='flex';">
-                  <label class="form-check-label fw-medium" for="fee_mode_receipt" style="font-size: 12px; color: var(--ink-primary); cursor: pointer;">Đã nộp tạm ứng án phí (nhập thông tin biên lai)</label>
+                  <label class="form-check-label fw-medium" for="fee_mode_receipt" style="font-size: 13px; color: var(--ink-primary); cursor: pointer;">Đã nộp tạm ứng án phí (nhập thông tin biên lai)</label>
                 </div>
               </div>
 
@@ -329,7 +329,7 @@
       </div>
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="window.thucHienThuLyV3()">Lưu thụ lý</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.thucHienThuLyV3()">Lưu thụ lý</button>
       </div>
     </div>
   </div>
@@ -375,17 +375,17 @@
                 <input type="text" id="edit_quanHe" class="form-control" data-suggest="quanHe" autocomplete="off">
               </div>
             </div>
-            <div class="mt-2" style="font-size: 11px; color: var(--ink-muted);">
+            <div class="mt-2" style="font-size: 12px; color: var(--ink-muted);">
               Khi thay đổi ngày thụ lý hoặc loại án, hạn giải quyết sẽ tự động tính lại theo quy định.
             </div>
           </div>
         </div>
       </div>
       <div class="modal-footer justify-content-between">
-        <span id="an_autosave_indicator" style="font-size: 11px; color: var(--success);"></span>
+        <span id="an_autosave_indicator" style="font-size: 12px; color: var(--success);"></span>
         <div class="d-flex gap-1">
           <button type="button" class="btn-ui" data-bs-dismiss="modal">Đóng</button>
-          <button type="button" class="btn btn-primary" onclick="window.submitEditCase()">Lưu thay đổi</button>
+          <button type="button" class="btn-ui btn-ui-primary" onclick="window.submitEditCase()">Lưu thay đổi</button>
         </div>
       </div>
     </div>
@@ -393,7 +393,7 @@
 </div>
 
 <!-- ======================================================= -->
-<!-- 3. MODAL SOẠN THẢO VĂN BẢN TỐ TỤNG (NÂNG CẤP TRỌNG TÂM) -->
+<!-- 3. MODAL SOẠN THẢO VĂN BẢN TỐ TỤNG -->
 <!-- ======================================================= -->
 <div class="modal fade" id="modalSoanThao" tabindex="-1" data-bs-backdrop="static">
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
@@ -412,7 +412,7 @@
                 <label class="small-label mb-1" for="draft-search-case">Tìm hoặc đổi hồ sơ vụ án</label>
                 <div class="position-relative">
                   <input type="text" id="draft-search-case" class="form-control" placeholder="Nhập số thụ lý hoặc tên đương sự..." autocomplete="off" oninput="window.handleDraftSearchCase(this.value)">
-                  <div id="draft-search-results" class="list-group position-absolute w-100" style="z-index: 1095; display: none; max-height: 240px; overflow-y: auto; top: calc(100% + 4px); left: 0; background: #ffffff; border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-float);"></div>
+                  <div id="draft-search-results" class="list-group position-absolute w-100" style="z-index: 1095; display: none; max-height: 240px; overflow-y: auto; top: calc(100% + 4px); left: 0; background: #ffffff; border: 1px solid var(--line-solid); border-radius: var(--r-md); box-shadow: var(--shadow-float);"></div>
                 </div>
               </div>
               <div class="col-md-7 ps-md-3">
@@ -420,7 +420,7 @@
                 <div id="draft-selected-case" style="display: none; align-items: center; justify-content: space-between; gap: 8px;">
                   <div>
                     <span class="small-label mb-0">Hồ sơ đang chọn</span>
-                    <div id="draft-selected-case-title" class="fw-semibold text-dark" style="font-size: 13px;">---</div>
+                    <div id="draft-selected-case-title" class="fw-semibold text-dark" style="font-size: 14px;">---</div>
                   </div>
                   <span class="micro-flag micro-flag-info" id="draft_case_type_badge" style="display: none;"></span>
                 </div>
@@ -437,33 +437,33 @@
             <div class="modal-inner-card h-100 d-flex flex-column mb-0">
               <div class="card-header-bar">
                 <div class="step-header"><span class="badge-step">1</span> Chọn biểu mẫu</div>
-                <button type="button" class="btn-link" style="font-size: 11px; color: var(--accent);" onclick="window.clearDraftSelectedTemplates()">Bỏ chọn</button>
+                <button type="button" class="btn-link" style="font-size: 12px; color: var(--accent);" onclick="window.clearDraftSelectedTemplates()">Bỏ chọn</button>
               </div>
 
               <!-- Bộ chọn nhanh theo bước tố tụng -->
               <div class="draft-bundle-bar">
-                <span style="font-size: 11px; color: var(--ink-muted); margin-right: 2px;">Bộ nhanh:</span>
-                <button type="button" class="btn-ui draft-bundle-btn" onclick="window.applyDraftBundle('thu_ly')">Thụ lý</button>
-                <button type="button" class="btn-ui draft-bundle-btn" onclick="window.applyDraftBundle('hoa_giai')">Hòa giải</button>
-                <button type="button" class="btn-ui draft-bundle-btn" onclick="window.applyDraftBundle('tham_dinh')">Thẩm định</button>
-                <button type="button" class="btn-ui draft-bundle-btn" onclick="window.applyDraftBundle('xet_xu')">Xét xử</button>
+                <span style="font-size: 12px; color: var(--ink-muted); margin-right: 2px;">Bộ nhanh:</span>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.applyDraftBundle('thu_ly')">Thụ lý</button>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.applyDraftBundle('hoa_giai')">Hòa giải</button>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.applyDraftBundle('tham_dinh')">Thẩm định</button>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.applyDraftBundle('xet_xu')">Xét xử</button>
               </div>
 
               <div class="p-2 border-bottom bg-white" style="border-color: var(--line-subtle) !important;">
                 <input type="text" id="search_tpl_an" class="form-control mb-2" placeholder="Tìm số hoặc tên biểu mẫu..." autocomplete="off" onkeyup="window.applyDraftTemplateFilters()">
                 <div class="form-check m-0 d-flex align-items-center gap-2">
                   <input class="form-check-input m-0" type="checkbox" id="draft_show_all_64" onchange="window.applyDraftTemplateFilters()">
-                  <label class="form-check-label" for="draft_show_all_64" style="font-size: 11px; color: var(--ink-secondary); cursor: pointer;">Hiện tất cả 64 biểu mẫu (gồm ngành án khác)</label>
+                  <label class="form-check-label" for="draft_show_all_64" style="font-size: 12px; color: var(--ink-secondary); cursor: pointer;">Hiện tất cả 64 biểu mẫu (gồm ngành án khác)</label>
                 </div>
               </div>
 
-              <div id="list-templates" class="flex-grow-1 p-2 overflow-auto bg-white" style="height: 255px;">
-                <div class="p-4 text-center" style="color: var(--ink-muted); font-size: 12px;">Đang tải biểu mẫu...</div>
+              <div id="list-templates" class="flex-grow-1 p-2 overflow-auto bg-white" style="height: 265px;">
+                <div class="p-4 text-center" style="color: var(--ink-muted); font-size: 13px;">Đang tải biểu mẫu...</div>
               </div>
 
               <div class="p-2 border-top bg-white d-flex justify-content-between align-items-center" style="border-color: var(--line-subtle) !important;">
-                <button type="button" class="btn-link" style="font-size: 11px; color: var(--accent);" onclick="window.openTemplateFolder()">Mở kho biểu mẫu</button>
-                <span id="draft_tpl_count_note" style="font-size: 11px; color: var(--ink-muted);"></span>
+                <button type="button" class="btn-link" style="font-size: 12px; color: var(--accent);" onclick="window.openTemplateFolder()">Mở kho biểu mẫu</button>
+                <span id="draft_tpl_count_note" style="font-size: 12px; color: var(--ink-muted);"></span>
               </div>
             </div>
           </div>
@@ -474,15 +474,15 @@
               <div class="card-header-bar">
                 <div class="step-header"><span class="badge-step">2</span> Đương sự áp dụng</div>
                 <div class="d-flex gap-2">
-                  <button type="button" class="btn-link" style="font-size: 11px; color: var(--accent);" onclick="window.toggleAllMergeParties(true)">Chọn hết</button>
-                  <button type="button" class="btn-link" style="font-size: 11px; color: var(--ink-secondary);" onclick="window.toggleAllMergeParties(false)">Bỏ hết</button>
+                  <button type="button" class="btn-link" style="font-size: 12px; color: var(--accent);" onclick="window.toggleAllMergeParties(true)">Chọn hết</button>
+                  <button type="button" class="btn-link" style="font-size: 12px; color: var(--ink-secondary);" onclick="window.toggleAllMergeParties(false)">Bỏ hết</button>
                 </div>
               </div>
-              <div class="px-3 py-2 border-bottom" style="background: #fcfcfd; border-color: var(--line-subtle) !important; font-size: 11px; color: var(--ink-secondary);">
+              <div class="px-3 py-2 border-bottom" style="background: #fcfcfd; border-color: var(--line-subtle) !important; font-size: 12px; color: var(--ink-secondary);">
                 Áp dụng cho giấy triệu tập hoặc thông báo tách trang; quyết định và bản án luôn xuất gộp chung.
               </div>
-              <div id="list-parties-merge" class="flex-grow-1 p-3 overflow-auto bg-white" style="height: 295px;">
-                <div class="p-4 text-center" style="color: var(--ink-muted); font-size: 12px;">Chưa chọn hồ sơ.</div>
+              <div id="list-parties-merge" class="flex-grow-1 p-3 overflow-auto bg-white" style="height: 310px;">
+                <div class="p-4 text-center" style="color: var(--ink-muted); font-size: 13px;">Chưa chọn hồ sơ.</div>
               </div>
             </div>
           </div>
@@ -493,7 +493,7 @@
               <div class="card-header-bar">
                 <span class="step-header"><span class="badge-step">3</span> Thông số và kiểm tra</span>
               </div>
-              <div class="card-body-content flex-grow-1 overflow-auto bg-white d-flex flex-column gap-2" style="height: 335px;">
+              <div class="card-body-content flex-grow-1 overflow-auto bg-white d-flex flex-column gap-2" style="height: 350px;">
 
                 <div class="row g-2">
                   <div class="col-6">
@@ -514,10 +514,10 @@
                 </div>
 
                 <!-- Công tắc Lịch công tác -->
-                <div class="p-2 rounded border" style="border-color: var(--line) !important; background: var(--surface-subtle);">
+                <div class="p-2 rounded border" style="border-color: var(--line-solid) !important; background: var(--surface-subtle);">
                   <div class="form-check m-0 d-flex align-items-center gap-2">
                     <input class="form-check-input m-0" type="checkbox" id="draft_toggle_schedule" onchange="window.toggleDraftScheduleSection()">
-                    <label class="form-check-label fw-medium text-dark" for="draft_toggle_schedule" style="font-size: 12px; cursor: pointer;">
+                    <label class="form-check-label fw-medium text-dark" for="draft_toggle_schedule" style="font-size: 13px; cursor: pointer;">
                       Ghi lịch hẹn / triệu tập vào Lịch công tác
                     </label>
                   </div>
@@ -544,13 +544,25 @@
                   </div>
                 </div>
 
+                <!-- Trường Cơ quan nhận cho Công văn / Phiếu chuyển -->
+                <div id="draft_congvan_fields" class="p-2 rounded border" style="display: none; border-color: var(--line-solid) !important; background: var(--surface-subtle);">
+                  <div class="mb-2">
+                    <label class="small-label" for="ext_nguoiNhan">Cơ quan / Người nhận công văn</label>
+                    <input type="text" id="ext_nguoiNhan" class="form-control" placeholder="VD: Công an xã / Văn phòng ĐKĐĐ..." autocomplete="off">
+                  </div>
+                  <div>
+                    <label class="small-label" for="ext_diaChiNhan">Địa chỉ cơ quan nhận</label>
+                    <input type="text" id="ext_diaChiNhan" class="form-control" placeholder="Địa chỉ cơ quan tiếp nhận..." autocomplete="off">
+                  </div>
+                </div>
+
                 <!-- Kiểm tra thẻ dữ liệu trực tiếp từ mẫu đã chọn -->
                 <div class="draft-preflight-panel" id="draft_live_preflight_box">
                   <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="fw-semibold text-dark" style="font-size: 11px;">Kiểm tra thẻ dữ liệu của biểu mẫu</span>
-                    <button type="button" class="btn-link" style="font-size: 11px; color: var(--accent);" onclick="window.runDraftLiveTagCheck()">Kiểm tra</button>
+                    <span class="fw-semibold text-dark" style="font-size: 12px;">Kiểm tra thẻ dữ liệu của biểu mẫu</span>
+                    <button type="button" class="btn-link" style="font-size: 12px; color: var(--accent);" onclick="window.runDraftLiveTagCheck()">Kiểm tra</button>
                   </div>
-                  <div id="draft_inline_missing_fields" style="font-size: 11px; color: var(--ink-muted);">
+                  <div id="draft_inline_missing_fields" style="font-size: 12px; color: var(--ink-muted);">
                     Chọn biểu mẫu ở cột 1 để kiểm tra dữ liệu còn thiếu.
                   </div>
                 </div>
@@ -562,8 +574,8 @@
                 <div class="pt-2 border-top mt-auto" style="border-color: var(--line-subtle) !important;">
                   <div class="small-label mb-1">Lấy thêm dữ liệu từ tài liệu</div>
                   <div class="d-flex gap-1">
-                    <button type="button" class="btn-ui flex-grow-1" style="height: 26px !important; min-height: 26px !important; font-size: 11px !important;" onclick="window.scanDriveFileDirectForDraft()">Quét thư mục vụ án</button>
-                    <button type="button" class="btn-ui flex-grow-1" style="height: 26px !important; min-height: 26px !important; font-size: 11px !important;" onclick="document.getElementById('draft_ai_upload_file').click()">Tải tệp / ảnh</button>
+                    <button type="button" class="btn-ui btn-ui-sm flex-grow-1" onclick="window.scanDriveFileDirectForDraft()">Quét thư mục vụ án</button>
+                    <button type="button" class="btn-ui btn-ui-sm flex-grow-1" onclick="document.getElementById('draft_ai_upload_file').click()">Tải tệp / ảnh</button>
                   </div>
                   <input type="file" id="draft_ai_upload_file" class="d-none" accept=".doc,.docx,.pdf,image/*" onchange="window.handleDraftDirectUpload(this)">
                 </div>
@@ -575,12 +587,12 @@
       </div>
 
       <div class="modal-footer justify-content-between align-items-center">
-        <div id="draft-batch-summary-text" style="font-size: 12px; color: var(--ink-secondary);">
+        <div id="draft-batch-summary-text" style="font-size: 13px; color: var(--ink-secondary);">
           Chọn biểu mẫu và đương sự để xuất văn bản.
         </div>
         <div class="d-flex gap-1">
           <button type="button" class="btn-ui" data-bs-dismiss="modal">Đóng</button>
-          <button type="button" class="btn btn-primary" onclick="window.executeMailMergeV3()">Xuất văn bản</button>
+          <button type="button" class="btn-ui btn-ui-primary" onclick="window.executeMailMergeV3()">Xuất văn bản</button>
         </div>
       </div>
     </div>
@@ -624,7 +636,7 @@
               <div class="card-body-content">
                 <div class="small-label mb-1">Án phí sơ thẩm</div>
                 <div class="fw-bold text-dark tabular-nums" style="font-size: 20px;"><span id="res_anPhi">0</span> đ</div>
-                <div class="mb-3" id="res_anPhiChu" style="font-size: 12px; color: var(--ink-muted);">(Không đồng)</div>
+                <div class="mb-3" id="res_anPhiChu" style="font-size: 13px; color: var(--ink-muted);">(Không đồng)</div>
                 <button type="button" class="btn-ui w-100" onclick="window.copyFee('anphi')">Sao chép án phí</button>
               </div>
             </div>
@@ -634,7 +646,7 @@
               <div class="card-body-content">
                 <div class="small-label mb-1" style="color: var(--accent);">Tạm ứng án phí</div>
                 <div class="fw-bold tabular-nums" style="font-size: 20px; color: var(--accent);"><span id="res_tamUng">0</span> đ</div>
-                <div class="mb-3" id="res_tamUngChu" style="font-size: 12px; color: var(--ink-muted);">(Không đồng)</div>
+                <div class="mb-3" id="res_tamUngChu" style="font-size: 13px; color: var(--ink-muted);">(Không đồng)</div>
                 <button type="button" class="btn-ui w-100" onclick="window.copyFee('tamung')">Sao chép tạm ứng</button>
               </div>
             </div>
@@ -675,7 +687,7 @@
                 <input type="date" id="res_ngay" class="form-control">
               </div>
             </div>
-            <div class="mt-2" style="font-size: 11px; color: var(--ink-muted);">
+            <div class="mt-2" style="font-size: 12px; color: var(--ink-muted);">
               Chọn Tạm đình chỉ, Gia hạn hoặc Tiếp tục giải quyết sẽ giữ án ở trạng thái đang xử lý và tính lại thời hạn tố tụng tương ứng.
             </div>
           </div>
@@ -685,7 +697,7 @@
         <button type="button" class="btn-ui btn-ui-danger" onclick="window.xoaKetQuaGiaiQuyet()">Xóa kết quả</button>
         <div class="d-flex gap-1">
           <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
-          <button type="button" class="btn btn-primary" onclick="window.submitResolution()">Lưu kết quả</button>
+          <button type="button" class="btn-ui btn-ui-primary" onclick="window.submitResolution()">Lưu kết quả</button>
         </div>
       </div>
     </div>
@@ -708,9 +720,9 @@
             <div class="mb-3 position-relative">
               <label class="small-label" for="task_vuAn_search">Gắn với hồ sơ vụ án (không bắt buộc)</label>
               <input type="text" id="task_vuAn_search" class="form-control" placeholder="Tìm số thụ lý hoặc tên đương sự..." autocomplete="off" oninput="window.handleTaskSearchCase(this.value)">
-              <div id="task-search-results" class="list-group position-absolute w-100" style="z-index: 1095; display: none; max-height: 220px; overflow-y: auto; top: calc(100% + 4px); left: 0; background: #ffffff; border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-float);"></div>
+              <div id="task-search-results" class="list-group position-absolute w-100" style="z-index: 1095; display: none; max-height: 220px; overflow-y: auto; top: calc(100% + 4px); left: 0; background: #ffffff; border: 1px solid var(--line-solid); border-radius: var(--r-md); box-shadow: var(--shadow-float);"></div>
               <input type="hidden" id="task_vuAn" data-id="GENERAL">
-              <div id="task-selected-case" class="mt-2" style="display: none; font-size: 12px; color: var(--success); font-weight: 500;"></div>
+              <div id="task-selected-case" class="mt-2" style="display: none; font-size: 13px; color: var(--success); font-weight: 500;"></div>
             </div>
 
             <div class="row g-2 mb-3">
@@ -735,7 +747,7 @@
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
         <div class="d-flex gap-1">
           <button type="button" class="btn-ui" onclick="window.saveTask()">Lưu lịch</button>
-          <button type="button" class="btn btn-primary" onclick="window.saveTaskAndDraft()">Lưu và soạn văn bản</button>
+          <button type="button" class="btn-ui btn-ui-primary" onclick="window.saveTaskAndDraft()">Lưu và soạn văn bản</button>
         </div>
       </div>
     </div>
@@ -761,10 +773,10 @@
                 <div class="progress" style="width: 190px; height: 6px; background: var(--line-subtle); border-radius: 99px; overflow: hidden;">
                   <div id="wizard_progress_bar" class="progress-bar" style="width: 0%; background: var(--accent);"></div>
                 </div>
-                <span id="wizard_completion_text" class="fw-semibold text-dark tabular-nums" style="font-size: 13px;">0%</span>
+                <span id="wizard_completion_text" class="fw-semibold text-dark tabular-nums" style="font-size: 14px;">0%</span>
               </div>
             </div>
-            <div style="font-size: 12px; color: var(--ink-muted);">Các ô đánh dấu là thông tin còn thiếu trong hồ sơ.</div>
+            <div style="font-size: 13px; color: var(--ink-muted);">Các ô đánh dấu là thông tin còn thiếu trong hồ sơ.</div>
           </div>
         </div>
         <div id="wizard_parties_container" class="d-flex flex-column gap-2">
@@ -773,7 +785,7 @@
       </div>
       <div class="modal-footer justify-content-between">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary" onclick="window.submitWizardBoSung()">Lưu bổ sung</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.submitWizardBoSung()">Lưu bổ sung</button>
       </div>
     </div>
   </div>
@@ -838,7 +850,7 @@
             <div class="modal-inner-card h-100 mb-0">
               <div class="card-header-bar">
                 <span class="step-header">Người khởi kiện / yêu cầu</span>
-                <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addQuickPartyRow('NKK')">+ Thêm</button>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.addQuickPartyRow('NKK')">+ Thêm</button>
               </div>
               <div class="card-body-content d-flex flex-column gap-2" id="quick-party-nkk"></div>
             </div>
@@ -847,7 +859,7 @@
             <div class="modal-inner-card h-100 mb-0">
               <div class="card-header-bar">
                 <span class="step-header">Người bị kiện / bị yêu cầu</span>
-                <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addQuickPartyRow('NBK')">+ Thêm</button>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.addQuickPartyRow('NBK')">+ Thêm</button>
               </div>
               <div class="card-body-content d-flex flex-column gap-2" id="quick-party-nbk"></div>
             </div>
@@ -856,7 +868,7 @@
             <div class="modal-inner-card mb-0">
               <div class="card-header-bar">
                 <span class="step-header">Người có quyền lợi, nghĩa vụ liên quan</span>
-                <button type="button" class="btn-ui" style="height: 24px !important; min-height: 24px !important; padding: 0 8px !important; font-size: 11px !important;" onclick="window.addQuickPartyRow('NLQ')">+ Thêm</button>
+                <button type="button" class="btn-ui btn-ui-sm" onclick="window.addQuickPartyRow('NLQ')">+ Thêm</button>
               </div>
               <div class="card-body-content row g-2" id="quick-party-nlq"></div>
             </div>
@@ -867,7 +879,7 @@
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
         <div class="d-flex gap-1">
           <button type="button" class="btn-ui" onclick="window.saveQuickEditDon(false)">Lưu đơn</button>
-          <button type="button" class="btn btn-primary" onclick="window.saveQuickEditDon(true)">Lưu và soạn văn bản</button>
+          <button type="button" class="btn-ui btn-ui-primary" onclick="window.saveQuickEditDon(true)">Lưu và soạn văn bản</button>
         </div>
       </div>
     </div>
@@ -889,22 +901,22 @@
         <div class="modal-inner-card mb-2">
           <div class="card-body-content">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2" style="border-color: var(--line-subtle) !important;">
-              <span class="text-dark fw-semibold" id="draft_top_title" style="font-size: 13px;"></span>
-              <button type="button" class="btn-ui" onclick="window.backToQuickEdit()">Sửa thông tin đơn</button>
+              <span class="text-dark fw-semibold" id="draft_top_title" style="font-size: 14px;"></span>
+              <button type="button" class="btn-ui btn-ui-sm" onclick="window.backToQuickEdit()">Sửa thông tin đơn</button>
             </div>
-            <div class="fw-medium mb-2" id="draft_top_quanHe" style="font-size: 12px; color: var(--ink-secondary);"></div>
+            <div class="fw-medium mb-2" id="draft_top_quanHe" style="font-size: 13px; color: var(--ink-secondary);"></div>
             <div class="row g-3">
               <div class="col-md-4 border-end pe-md-3" style="border-color: var(--line-subtle) !important;">
                 <div class="small-label mb-1">Bên khởi kiện / yêu cầu</div>
-                <div id="draft_top_nkk" style="font-size: 12px; color: var(--ink-body); line-height: 1.5;"></div>
+                <div id="draft_top_nkk" style="font-size: 13px; color: var(--ink-body); line-height: 1.55;"></div>
               </div>
               <div class="col-md-4 border-end px-md-3" style="border-color: var(--line-subtle) !important;">
                 <div class="small-label mb-1">Bên bị kiện / bị yêu cầu</div>
-                <div id="draft_top_nbk" style="font-size: 12px; color: var(--ink-body); line-height: 1.5;"></div>
+                <div id="draft_top_nbk" style="font-size: 13px; color: var(--ink-body); line-height: 1.55;"></div>
               </div>
               <div class="col-md-4 ps-md-3">
                 <div class="small-label mb-1">Người liên quan</div>
-                <div id="draft_top_nlq" style="font-size: 12px; color: var(--ink-body); line-height: 1.5;"></div>
+                <div id="draft_top_nlq" style="font-size: 13px; color: var(--ink-body); line-height: 1.55;"></div>
               </div>
             </div>
           </div>
@@ -925,12 +937,12 @@
                 <input type="text" id="draft_don_giaTri" class="form-control tabular-nums mb-2" placeholder="Giá trị tranh chấp..." oninput="window.formatCurrency(this); window.recalcDraftFee()" autocomplete="off">
                 <div class="row g-2 text-center">
                   <div class="col-6 p-2 rounded border" style="border-color: var(--line-subtle) !important; background: var(--surface-subtle);">
-                    <span class="d-block" style="font-size: 11px; color: var(--ink-muted);">Án phí</span>
-                    <b class="text-dark tabular-nums" id="draft_lbl_anPhi" style="font-size: 13px;">0</b>
+                    <span class="d-block" style="font-size: 12px; color: var(--ink-muted);">Án phí</span>
+                    <b class="text-dark tabular-nums" id="draft_lbl_anPhi" style="font-size: 14px;">0</b>
                   </div>
                   <div class="col-6 p-2 rounded border" style="border-color: var(--accent-line) !important; background: var(--accent-soft);">
-                    <span class="d-block" style="font-size: 11px; color: var(--accent);">Tạm ứng</span>
-                    <b class="tabular-nums" id="draft_lbl_tamUng" style="font-size: 13px; color: var(--accent);">0</b>
+                    <span class="d-block" style="font-size: 12px; color: var(--accent);">Tạm ứng</span>
+                    <b class="tabular-nums" id="draft_lbl_tamUng" style="font-size: 14px; color: var(--accent);">0</b>
                   </div>
                 </div>
               </div>
@@ -973,7 +985,7 @@
 
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary" onclick="window.executeQuickDraftDon()">Xuất văn bản</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.executeQuickDraftDon()">Xuất văn bản</button>
       </div>
     </div>
   </div>
@@ -996,7 +1008,7 @@
         <input type="hidden" id="sms_target_sodon">
 
         <div class="modal-inner-card mb-2">
-          <div class="card-body-content py-2" style="font-size: 13px;">
+          <div class="card-body-content py-2" style="font-size: 14px;">
             Người nhận: <b id="sms_display_name"></b> · Số điện thoại: <b id="sms_display_phone" class="tabular-nums"></b>
           </div>
         </div>
@@ -1013,7 +1025,7 @@
       </div>
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="window.executeFastSMS()">Lưu lịch và mở tin nhắn</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.executeFastSMS()">Lưu lịch và mở tin nhắn</button>
       </div>
     </div>
   </div>
@@ -1033,7 +1045,7 @@
         <div class="row g-3">
           <div class="col-md-5 border-end pe-md-3" style="border-color: var(--line-subtle) !important;">
             <label class="small-label mb-2">Danh sách đã chọn (<span id="bulk_don_list_count">0</span>)</label>
-            <div id="bulk_don_list_preview" class="border bg-white rounded p-2 overflow-auto" style="height: 230px; border-color: var(--line) !important;"></div>
+            <div id="bulk_don_list_preview" class="border bg-white rounded p-2 overflow-auto" style="height: 230px; border-color: var(--line-solid) !important;"></div>
           </div>
           <div class="col-md-7 ps-md-3">
             <div class="row g-2 mb-2">
@@ -1042,13 +1054,13 @@
               <div class="col-12"><label class="small-label">Địa điểm</label><input type="text" id="bulk_don_location" class="form-control" data-suggest="diaDiem" value="Tổ Hành chính tư pháp - Văn phòng Tòa án"></div>
             </div>
             <label class="small-label mb-1">Nội dung tin nhắn mẫu</label>
-            <textarea id="bulk_don_sms_template" class="form-control" rows="3" style="font-size: 12px;">TAND Khu vuc 2 - Lam Dong thong bao: Da nhan don cua [TenDuongSu] (So don: [SoDon] - [NgayNhan]). Vui long lien he [DiaDiem] vao luc [GioHen] ngay [NgayHen] de duoc huong dan. Luu y: He thong khong nhan cuoc goi hoac tin nhan phan hoi.</textarea>
+            <textarea id="bulk_don_sms_template" class="form-control" rows="3" style="font-size: 13px;">TAND Khu vuc 2 - Lam Dong thong bao: Da nhan don cua [TenDuongSu] (So don: [SoDon] - [NgayNhan]). Vui long lien he [DiaDiem] vao luc [GioHen] ngay [NgayHen] de duoc huong dan. Luu y: He thong khong nhan cuoc goi hoac tin nhan phan hoi.</textarea>
           </div>
         </div>
       </div>
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="window.executeBulkDonAction()">Lưu lịch và tạo tin nhắn</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.executeBulkDonAction()">Lưu lịch và tạo tin nhắn</button>
       </div>
     </div>
   </div>
@@ -1070,7 +1082,7 @@
       </div>
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Đóng</button>
-        <button type="button" class="btn btn-primary" onclick="window.saveQuickNoteFromModal()">Lưu</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.saveQuickNoteFromModal()">Lưu</button>
       </div>
     </div>
   </div>
@@ -1129,7 +1141,7 @@
       </div>
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" onclick="window.cancelSbsForm()">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="window.submitSbsForm()">Xuất thông báo</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.submitSbsForm()">Xuất thông báo</button>
       </div>
     </div>
   </div>
@@ -1150,7 +1162,7 @@
           <div class="card-body-content py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
               <span class="small-label mb-0">Tệp nguồn đã chọn</span>
-              <b id="ai_tpl_filename" class="text-dark" style="font-size: 13px;">Chưa chọn tệp</b>
+              <b id="ai_tpl_filename" class="text-dark" style="font-size: 14px;">Chưa chọn tệp</b>
             </div>
           </div>
         </div>
@@ -1159,18 +1171,18 @@
           <div class="card-body-content">
             <div class="form-check mb-2 d-flex align-items-center gap-2">
               <input class="form-check-input m-0" type="radio" name="aiTplMode" id="aiTplMode_Overwrite" value="OVERWRITE" checked onchange="window.toggleAiTplMode()">
-              <label class="form-check-label fw-semibold text-dark" for="aiTplMode_Overwrite" style="cursor: pointer; font-size: 13px;">
+              <label class="form-check-label fw-semibold text-dark" for="aiTplMode_Overwrite" style="cursor: pointer; font-size: 14px;">
                 Cập nhật nội dung vào biểu mẫu có sẵn
               </label>
             </div>
 
             <div class="ps-4 mt-2" id="ai_tpl_overwrite_section">
               <input type="text" id="ai_tpl_search_modal" class="form-control mb-2" placeholder="Tìm nhanh biểu mẫu theo số hoặc tên..." autocomplete="off" oninput="window.filterAiOverrideTemplates(this.value)">
-              <div id="ai_tpl_list_modal" class="border rounded bg-white overflow-auto p-2" style="max-height: 210px; min-height: 130px; border-color: var(--line) !important;">
-                <div class="p-3 text-center" style="color: var(--ink-muted); font-size: 12px;">Đang tải danh mục biểu mẫu...</div>
+              <div id="ai_tpl_list_modal" class="border rounded bg-white overflow-auto p-2" style="max-height: 210px; min-height: 130px; border-color: var(--line-solid) !important;">
+                <div class="p-3 text-center" style="color: var(--ink-muted); font-size: 13px;">Đang tải danh mục biểu mẫu...</div>
               </div>
               <input type="hidden" id="ai_selected_target_tpl_id" value="">
-              <div id="ai_selected_tpl_alert" class="mt-2 fw-medium" style="display: none; font-size: 12px; color: var(--success);">
+              <div id="ai_selected_tpl_alert" class="mt-2 fw-medium" style="display: none; font-size: 13px; color: var(--success);">
                 Đã chọn biểu mẫu: <span id="ai_selected_tpl_name"></span>
               </div>
             </div>
@@ -1181,7 +1193,7 @@
           <div class="card-body-content">
             <div class="form-check mb-2 d-flex align-items-center gap-2">
               <input class="form-check-input m-0" type="radio" name="aiTplMode" id="aiTplMode_New" value="NEW" onchange="window.toggleAiTplMode()">
-              <label class="form-check-label fw-semibold text-dark" for="aiTplMode_New" style="cursor: pointer; font-size: 13px;">
+              <label class="form-check-label fw-semibold text-dark" for="aiTplMode_New" style="cursor: pointer; font-size: 14px;">
                 Tạo thành biểu mẫu mới trên Google Drive
               </label>
             </div>
@@ -1194,7 +1206,7 @@
       </div>
       <div class="modal-footer justify-content-end">
         <button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-primary" onclick="window.executeAITemplateCreation()">Thực hiện</button>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="window.executeAITemplateCreation()">Thực hiện</button>
       </div>
     </div>
   </div>
@@ -1211,12 +1223,12 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
       </div>
       <div class="modal-body p-0">
-        <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-color: var(--line) !important;">
-          <span style="font-size: 12px; color: var(--ink-secondary);">Nhấp vào từ khóa để sao chép và dán trực tiếp vào tệp biểu mẫu Word hoặc Google Docs.</span>
-          <input type="text" id="dict_search_input" class="form-control" style="max-width: 280px;" placeholder="Tìm nhanh từ khóa..." oninput="window.filterDictPlaceholderRows(this.value)" autocomplete="off">
+        <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-color: var(--line-solid) !important;">
+          <span style="font-size: 13px; color: var(--ink-secondary);">Nhấp vào từ khóa để sao chép và dán trực tiếp vào tệp biểu mẫu Word hoặc Google Docs.</span>
+          <input type="text" id="dict_search_input" class="form-control" style="max-width: 290px;" placeholder="Tìm nhanh từ khóa..." oninput="window.filterDictPlaceholderRows(this.value)" autocomplete="off">
         </div>
         <div class="table-responsive px-3 py-2" style="max-height: 460px;">
-          <table class="table table-hover bg-white mb-0" style="font-size: 12px;">
+          <table class="table table-hover bg-white mb-0" style="font-size: 13px;">
             <thead>
               <tr>
                 <th style="width: 28%;">Từ khóa mẫu</th>
@@ -1248,7 +1260,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
       </div>
       <div class="modal-body">
-        <div class="mb-2" style="font-size: 12px; color: var(--ink-secondary);">
+        <div class="mb-2" style="font-size: 13px; color: var(--ink-secondary);">
           Danh sách các lịch làm việc trong 7 ngày qua chưa đánh dấu hoàn thành hoặc các vụ án đã quá hạn chuẩn bị xét xử.
         </div>
         <div id="backlog_items_container" class="d-flex flex-column gap-2" style="min-height: 120px; max-height: 420px; overflow-y: auto;">
@@ -1854,6 +1866,7 @@
 
     var checked = Array.from(document.querySelectorAll('.tpl-merge-check:checked'));
     var needsSchedule = false;
+    var needsRecipient = false;
     var impactMsgs = [];
 
     checked.forEach(function(cb) {
@@ -1863,6 +1876,9 @@
 
       if ([4, 16, 18, 31, 32, 34, 36, 48, 54].includes(num) || name.includes('triệu tập') || name.includes('phiên họp') || name.includes('xét xử')) {
         needsSchedule = true;
+      }
+      if (name.includes('công văn') || name.includes('phiếu chuyển') || name.includes('yêu cầu cung cấp') || name.includes('giấy mời')) {
+        needsRecipient = true;
       }
       if (name.includes('hòa giải thành') || name.includes('tự nguyện ly hôn')) {
         impactMsgs.push('Tự động tạo lịch nhắc ngày thứ 8 sau khi xuất biên bản.');
@@ -1883,6 +1899,9 @@
       }
     }
 
+    var cvBox = document.getElementById('draft_congvan_fields');
+    if (cvBox) cvBox.style.display = needsRecipient ? 'block' : 'none';
+
     var impactEl = document.getElementById('draft_impact_notice');
     if (impactEl) {
       var uniqueMsgs = Array.from(new Set(impactMsgs));
@@ -1894,7 +1913,6 @@
       }
     }
 
-    // Tự động kiểm tra thẻ {Placeholder} sau 500ms khi chọn mẫu
     clearTimeout(tagScanTimer);
     if (checked.length > 0) {
       tagScanTimer = setTimeout(window.runDraftLiveTagCheck, 550);
@@ -1944,12 +1962,12 @@
           box.innerHTML = '<span style="color:var(--success); font-weight:500;">Đã đủ dữ liệu cơ bản cho ' + tags.length + ' thẻ trong biểu mẫu.</span>';
         } else {
           var html = '<div class="mb-1" style="color:var(--warning); font-weight:600;">Cần bổ sung ' + missingCustom.length + ' mục (tự lưu khi xuất):</div>';
-          missingCustom.slice(0, 6).forEach(function(tag, idx) {
+          missingCustom.slice(0, 6).forEach(function(tag) {
             var cleanLabel = tag.replace(/[{}]/g, '');
             var safeTag = tag.replace(/"/g, '&quot;');
-            html += '<div class="mb-1">' +
-              '<label class="small-label mb-0" style="font-size:10px;">' + cleanLabel + '</label>' +
-              '<input type="text" class="form-control mt-1" style="height:26px; min-height:26px; font-size:11px;" placeholder="Nhập ' + cleanLabel.toLowerCase() + '..." oninput="window.currentCaseVariables = window.currentCaseVariables || {}; window.currentCaseVariables[\'' + safeTag.replace(/'/g, "\\'") + '\'] = this.value;">' +
+            html += '<div class="mb-2">' +
+              '<label class="small-label mb-1" style="font-size:12px;">' + cleanLabel + '</label>' +
+              '<input type="text" class="form-control" style="height:var(--h-control-sm); min-height:var(--h-control-sm); font-size:13px;" placeholder="Nhập ' + cleanLabel.toLowerCase() + '..." oninput="window.currentCaseVariables = window.currentCaseVariables || {}; window.currentCaseVariables[\'' + safeTag.replace(/'/g, "\\'") + '\'] = this.value;">' +
             '</div>';
           });
           box.innerHTML = html;
@@ -1961,7 +1979,6 @@
       .api_ScanTemplateRequirements(checkedIds);
   };
 
-  // Gắn lắng nghe cho #list-templates và #modalSoanThao
   var tplBoxEl = document.getElementById('list-templates');
   if (tplBoxEl) {
     new MutationObserver(function() {
@@ -1984,6 +2001,10 @@
         toggleCb.checked = Boolean(dateVal);
         window.toggleDraftScheduleSection();
       }
+      var extNn = document.getElementById('ext_nguoiNhan');
+      var extDc = document.getElementById('ext_diaChiNhan');
+      if (extNn) extNn.value = '';
+      if (extDc) extDc.value = '';
       window.applyDraftTemplateFilters();
       window.syncDraftTemplateState();
     });

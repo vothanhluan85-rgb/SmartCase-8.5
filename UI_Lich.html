@@ -1,18 +1,21 @@
 <!--
   =========================================================================
   HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
-  TỆP: UI_Lich.html — Lịch công tác (Đơn sắc · Đường kẻ 1px · Chấm phân loại)
+  TỆP: UI_Lich.html — Lịch công tác (IBM Plex Sans · Phẳng · Tên đương sự gọn)
   =========================================================================
 -->
 
 <style>
+  #view-schedule {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
   .cal-sheet {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - var(--header-height) - 16px);
+    height: calc(100vh - var(--header-height) - (var(--shell-gap, 8px) * 2) - 2px);
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
     overflow: hidden;
   }
 
@@ -22,18 +25,18 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--line);
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line-solid);
     background: #ffffff;
     flex-shrink: 0;
     flex-wrap: wrap;
   }
   .cal-month-heading {
-    font-size: 14px;
+    font-size: var(--fs-title);
     font-weight: 600;
     color: var(--ink-primary);
-    margin: 0 0 0 6px;
-    min-width: 145px;
+    margin: 0 0 0 8px;
+    min-width: 155px;
   }
 
   /* 2. THANH TAB GẠCH CHÂN LỌC PHÂN LOẠI (KÈM CHẤM CHÚ THÍCH MÀU) */
@@ -41,27 +44,27 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 0 10px;
-    border-bottom: 1px solid var(--line);
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line-solid);
     background: var(--surface-subtle);
     overflow-x: auto;
     scrollbar-width: none;
     flex-shrink: 0;
-    min-height: 38px;
+    min-height: 42px;
   }
   .cal-tabs-bar::-webkit-scrollbar { display: none; }
 
   .cal-capsule-btn {
     position: relative;
-    height: 38px !important;
-    min-height: 38px !important;
-    padding: 0 12px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 13px !important;
     border: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     color: var(--ink-secondary) !important;
     font-family: var(--font-ui) !important;
-    font-size: 12px !important;
+    font-size: var(--fs-ui) !important;
     font-weight: 500 !important;
     white-space: nowrap;
     cursor: pointer;
@@ -88,7 +91,7 @@
   /* 3. LƯỚI CHÍNH: LỊCH THÁNG (TRÁI) | DANH SÁCH NGÀY (PHẢI) */
   .cal-split {
     display: grid;
-    grid-template-columns: minmax(0, 1.75fr) minmax(300px, 0.9fr);
+    grid-template-columns: minmax(0, 1.75fr) minmax(320px, 0.92fr);
     flex: 1;
     min-height: 0;
   }
@@ -96,7 +99,7 @@
   .cal-grid-wrap {
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--line-solid);
     min-width: 0;
     min-height: 0;
     overflow: hidden;
@@ -105,14 +108,14 @@
   .cal-grid-header {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    background: #ffffff;
-    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line-solid);
     flex-shrink: 0;
   }
   .cal-grid-weekday {
-    padding: 7px 4px;
+    padding: 9px 4px;
     text-align: center;
-    font-size: 11px;
+    font-size: var(--fs-ui);
     font-weight: 600;
     color: var(--ink-secondary);
     border-right: 1px solid var(--line-subtle);
@@ -130,7 +133,7 @@
   }
 
   .cal-day-cell {
-    padding: 5px 6px;
+    padding: 6px;
     background: #ffffff;
     border-right: 1px solid var(--line-subtle);
     border-bottom: 1px solid var(--line-subtle);
@@ -156,11 +159,11 @@
     margin-bottom: 4px;
   }
   .cal-date-num {
-    font-size: 12px;
+    font-size: var(--fs-ui);
     font-weight: 500;
     color: var(--ink-primary);
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 99px;
     display: inline-flex;
     align-items: center;
@@ -180,21 +183,21 @@
 
   /* THẺ SỰ KIỆN ĐƠN SẮC + CHẤM PHÂN LOẠI */
   .cal-event-pill {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 500;
     color: var(--ink-primary);
     background: #f7f8fa;
     border: 1px solid var(--line-subtle);
-    border-radius: 4px;
-    padding: 2px 5px;
-    margin-bottom: 2px;
+    border-radius: 5px;
+    padding: 2px 6px;
+    margin-bottom: 3px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     display: flex;
     align-items: center;
     gap: 5px;
-    line-height: 1.35;
+    line-height: 1.38;
     cursor: pointer;
     transition: background-color 0.1s ease, border-color 0.1s ease;
   }
@@ -203,8 +206,8 @@
     border-color: var(--line-strong);
   }
   .cal-event-dot {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 99px;
     flex-shrink: 0;
     background: #64748b;
@@ -216,24 +219,24 @@
   .dot-thamdinh { background: #1d4ed8; }
   .dot-general { background: #64748b; }
 
-  .cal-event-pill.pill-past { opacity: 0.5; }
-  .cal-event-pill.pill-past:hover { opacity: 0.9; }
+  .cal-event-pill.pill-past { opacity: 0.55; }
+  .cal-event-pill.pill-past:hover { opacity: 0.92; }
   .cal-event-pill.pill-done {
     text-decoration: line-through;
-    opacity: 0.5;
+    opacity: 0.55;
   }
 
-  /* 4. CỘT PHẢI: DANH SÁCH LỊCH TRONG NGÀY (TÁCH TÊN CLASS KHỎI UI_ChiTiet) */
+  /* 4. CỘT PHẢI: DANH SÁCH LỊCH TRONG NGÀY */
   .cal-agenda-col {
     display: flex;
     flex-direction: column;
-    background: #fcfcfd;
+    background: #f8f9fb;
     min-width: 0;
     min-height: 0;
   }
   .cal-agenda-head {
-    padding: 9px 14px;
-    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line-solid);
     background: #ffffff;
     display: flex;
     align-items: center;
@@ -241,30 +244,30 @@
     flex-shrink: 0;
   }
   .cal-agenda-body {
-    padding: 12px;
+    padding: 12px 14px;
     overflow-y: auto;
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
   .agenda-task-card {
     background: #ffffff;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-md);
-    padding: 10px 12px;
+    padding: 11px 13px;
     transition: border-color 0.1s ease;
   }
-  .agenda-task-card:hover { border-color: var(--line-strong); }
+  .agenda-task-card:hover { border-color: #c5cdd9; }
   .agenda-task-card.is-today-card {
     border-left: 3px solid var(--cta-dark);
   }
   .agenda-task-card.is-completed,
   .agenda-task-card.is-past-card {
-    opacity: 0.6;
+    opacity: 0.65;
   }
-  .agenda-task-card.is-past-card:hover { opacity: 0.95; }
+  .agenda-task-card.is-past-card:hover { opacity: 0.96; }
 
   /* Dropdown tìm nhanh vụ án trong modal lịch */
   .case-search-dropdown {
@@ -274,18 +277,18 @@
     right: 0;
     z-index: 1065;
     background: #ffffff;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-md);
     box-shadow: var(--shadow-pop);
-    max-height: 200px;
+    max-height: 210px;
     overflow-y: auto;
     display: none;
   }
   .case-search-item {
-    padding: 7px 10px;
+    padding: 8px 11px;
     border-bottom: 1px solid var(--line-subtle);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--fs-ui);
   }
   .case-search-item:last-child { border-bottom: none; }
   .case-search-item:hover { background: var(--surface-hover); }
@@ -297,20 +300,21 @@
     align-items: center;
     justify-content: space-between;
     height: var(--h-control);
-    padding: 0 9px;
-    border: 1px solid var(--line);
+    min-height: var(--h-control);
+    padding: 0 11px;
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     background: #ffffff;
     cursor: pointer;
   }
-  .cal-vn-date:hover { border-color: var(--line-strong); }
+  .cal-vn-date:hover { border-color: #c5cdd9; }
   .cal-vn-date-label {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--fs-data);
+    font-weight: 400;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
   }
-  .cal-vn-date-label.is-empty { color: var(--ink-muted); font-weight: 400; }
+  .cal-vn-date-label.is-empty { color: var(--ink-placeholder); }
   .cal-vn-date-native {
     position: absolute;
     inset: 0;
@@ -324,12 +328,12 @@
   }
 
   @media (max-width: 991.98px) {
-    .cal-sheet { height: auto; min-height: calc(100vh - var(--header-height) - 16px); }
+    .cal-sheet { height: auto; min-height: calc(100vh - var(--header-height)); }
     .cal-split { grid-template-columns: 1fr; }
-    .cal-grid-wrap { border-right: none; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .cal-grid-wrap { border-right: none; border-bottom: 1px solid var(--line-solid); overflow-x: auto; }
     .cal-grid-header, .cal-grid-body { min-width: 660px; }
     .cal-grid-body { grid-auto-rows: minmax(82px, auto); }
-    .cal-agenda-body { max-height: 420px; }
+    .cal-agenda-body { max-height: 440px; }
   }
 </style>
 
@@ -394,7 +398,7 @@
 
     <div class="cal-agenda-col">
       <div class="cal-agenda-head">
-        <h6 class="m-0 fw-semibold text-dark" id="timeline-header-title" style="font-size: 13px;">Lịch trong ngày</h6>
+        <h6 class="m-0 fw-semibold text-dark" id="timeline-header-title" style="font-size: 14px;">Lịch trong ngày</h6>
         <span class="micro-flag micro-flag-info tabular-nums" id="timeline-count-badge">0 việc</span>
       </div>
       <div class="cal-agenda-body" id="timeline-task-list"></div>
@@ -528,11 +532,33 @@
   function getShortPartyName(fullName) {
     if (!fullName) return '';
     var clean = String(fullName).trim()
-      .replace(/^(ông|bà|anh|chị|tổ chức|công ty|ngân hàng|ubnd)\s+/i, '')
+      .replace(/^(ông\/bà|ông|bà|anh|chị|tổ chức|công ty|ngân hàng|ubnd)\s+/i, '')
       .replace(/\(.*?\)/g, '')
       .trim();
-    var words = clean.split(/\s+/);
-    return words[words.length - 1];
+    var firstParty = clean.split(/[;,]/)[0].trim();
+    var words = firstParty.split(/\s+/);
+    return words[words.length - 1] || '';
+  }
+
+  function extractShortPartyPair(an, ev) {
+    var ndRaw = an ? (an.nguyenDon || '') : '';
+    var bdRaw = an ? (an.biDon || '') : '';
+
+    if (!bdRaw && ndRaw && ndRaw.includes(',')) {
+      var splitNd = ndRaw.split(',');
+      ndRaw = splitNd[0].trim();
+      bdRaw = splitNd.slice(1).join(',').trim();
+    }
+
+    var p1 = getShortPartyName(ndRaw);
+    var p2 = getShortPartyName(bdRaw);
+
+    if ((!p1 || !p2) && ev && ev.duongSuText) {
+      var parts = String(ev.duongSuText).split(/\s*[–\-]\s*|\s+v\.\s+|\s+và\s+|\s+vs\s+/i);
+      if (!p1 && parts[0]) p1 = getShortPartyName(parts[0]);
+      if (!p2 && parts[1]) p2 = getShortPartyName(parts[1]);
+    }
+    return { p1: p1, p2: p2 };
   }
 
   function getShortActionVerb(title) {
@@ -549,7 +575,7 @@
     if (t.includes('ngày thứ 8') || t.includes('ngày thứ 16') || t.includes('nhắc') || t.includes('mốc 24h')) return 'Mốc 24h';
     if (t.includes('tiếp dân') || t.includes('tiếp công dân')) return 'Tiếp dân';
     var clean = title.replace(/^\[.*?\]\s*/, '').trim();
-    return clean.split(/\s+/).slice(0, 2).join(' ');
+    return clean.split(/\s+/).slice(0, 3).join(' ');
   }
 
   function formatCompactCalendarPill(ev) {
@@ -558,25 +584,37 @@
     if (ev.idVuAn && ev.idVuAn !== 'GENERAL' && window.G_An && Array.isArray(window.G_An)) {
       an = window.G_An.find(function(c) { return c.id === ev.idVuAn; });
     }
-    if (an) {
-      var ndShort = getShortPartyName(an.nguyenDon);
-      var bdShort = getShortPartyName(an.biDon);
-      if (ndShort && bdShort) return action + ' · ' + ndShort + ' - ' + bdShort;
-      if (ndShort) return action + ' · ' + ndShort;
-    }
-    if (ev.duongSuText) {
-      var parts = ev.duongSuText.split(/(?:v\.|và|vs|-|,)/i);
-      if (parts.length >= 2) {
-        var p1 = getShortPartyName(parts[0]);
-        var p2 = getShortPartyName(parts[1]);
-        if (p1 && p2) return action + ' · ' + p1 + ' - ' + p2;
-      } else if (parts.length === 1) {
-        var pSingle = getShortPartyName(parts[0]);
-        if (pSingle) return action + ' · ' + pSingle;
-      }
-    }
+    var pair = extractShortPartyPair(an, ev);
+    if (pair.p1 && pair.p2) return action + ' · ' + pair.p1 + ' – ' + pair.p2;
+    if (pair.p1) return action + ' · ' + pair.p1;
     var cleanT = (ev.title || '').replace(/^\[.*?\]\s*/, '').trim();
-    return cleanT.length > 24 ? cleanT.substring(0, 22) + '...' : cleanT;
+    return cleanT.length > 26 ? cleanT.substring(0, 24) + '...' : cleanT;
+  }
+
+  function formatCaseScheduleTitle(rawAction, idVuAn, soTLPass) {
+    var cleanAction = String(rawAction || '').replace(/^\[.*?\]\s*/, '').trim();
+    if (!idVuAn || idVuAn === 'GENERAL') return cleanAction;
+
+    var an = (window.G_An || window.G_Cases || []).find(function(c) { return c.id === idVuAn; });
+    if (!an) return cleanAction;
+
+    var pair = extractShortPartyPair(an, null);
+    var partyStr = pair.p1 && pair.p2 ? (pair.p1 + ' – ' + pair.p2) : (pair.p1 || '');
+    if (!partyStr) return cleanAction;
+
+    var lowTitle = cleanAction.toLowerCase();
+    if (lowTitle.includes(pair.p1.toLowerCase()) && (!pair.p2 || lowTitle.includes(pair.p2.toLowerCase()))) {
+      return cleanAction;
+    }
+
+    var soShort = String(soTLPass || an.soTL || '').split('/')[0].replace(/\D/g, '').trim();
+    var verb = getShortActionVerb(cleanAction);
+    var isKnownVerb = ['Hòa giải', 'Đối thoại', 'Thẩm định', 'Triệu tập', 'Lấy lời khai', 'Đối chất', 'Xét xử', 'Tuyên án', 'Mốc 24h'].includes(verb);
+
+    if (isKnownVerb) {
+      return verb + ' vụ ' + partyStr + (soShort ? (' (' + soShort + ')') : '');
+    }
+    return cleanAction + ' · ' + partyStr + (soShort ? (' (' + soShort + ')') : '');
   }
 
   window.loadSchedule = function() {
@@ -689,7 +727,7 @@
       });
 
       if (dayEvents.length > 3) {
-        evHtml += '<div style="font-size:11px; color:var(--accent); font-weight:500; padding-left:4px;">+' + (dayEvents.length - 3) + ' việc khác</div>';
+        evHtml += '<div style="font-size:12px; color:var(--accent); font-weight:500; padding-left:4px;">+' + (dayEvents.length - 3) + ' việc khác</div>';
       }
       return evHtml;
     }
@@ -771,8 +809,8 @@
 
     if (dayTasks.length === 0) {
       listEl.innerHTML =
-        '<div class="text-center p-4 bg-white rounded border" style="border-color:var(--line) !important;">' +
-          '<div class="fw-medium text-dark" style="font-size:13px;">' + (isToday ? 'Không có lịch công tác trong ngày' : 'Không có lịch trong ngày này') + '</div>' +
+        '<div class="text-center p-4 bg-white rounded border" style="border-color:var(--line-solid) !important;">' +
+          '<div class="fw-medium text-dark" style="font-size:14px;">' + (isToday ? 'Không có lịch công tác trong ngày' : 'Không có lịch trong ngày này') + '</div>' +
           '<div class="mt-1" style="font-size:12px; color:var(--ink-muted);">Nhấp đúp vào ngày trên lịch để thêm lịch.</div>' +
         '</div>';
       return;
@@ -789,6 +827,10 @@
       var cardClass = 'agenda-task-card' + (isToday ? ' is-today-card' : '') + (isDone ? ' is-completed' : (isPast ? ' is-past-card' : ''));
       var isMilestone = (task.title || '').includes('ngày thứ 8') || (task.title || '').includes('ngày thứ 16') || (task.title || '').includes('Mốc 24h');
 
+      var displayTitle = (task.idVuAn && task.idVuAn !== 'GENERAL')
+        ? formatCaseScheduleTitle(task.title, task.idVuAn, task.soTL)
+        : (task.title || 'Lịch công tác');
+
       var caseDetailsHtml = '';
       if (task.idVuAn && task.idVuAn !== 'GENERAL') {
         caseDetailsHtml =
@@ -797,7 +839,7 @@
               '<span class="micro-flag micro-flag-info tabular-nums">' + calEscapeHtml(task.soTL || 'Hồ sơ') + '</span>' +
               '<span class="text-truncate" style="font-size:12px; color:var(--ink-secondary);">' + calEscapeHtml(task.quanHe || '') + '</span>' +
             '</div>' +
-            (task.duongSuText ? '<div class="fw-medium text-dark" style="font-size:12px;">' + calEscapeHtml(task.duongSuText) + '</div>' : '') +
+            (task.duongSuText ? '<div class="fw-medium text-dark" style="font-size:13px;">' + calEscapeHtml(task.duongSuText) + '</div>' : '') +
           '</div>';
       }
 
@@ -805,22 +847,22 @@
       html +=
         '<div class="' + cardClass + '">' +
           '<div class="d-flex justify-content-between align-items-center mb-2">' +
-            '<span class="fw-semibold tabular-nums" style="font-size:12px; color:var(--accent);">' + timeStr + '</span>' +
+            '<span class="fw-semibold tabular-nums" style="font-size:13px; color:var(--accent);">' + timeStr + '</span>' +
             '<div class="d-flex align-items-center gap-2">' +
               (isMilestone ? '<span class="micro-flag micro-flag-warn">Mốc 24h</span>' : '') +
               '<input class="form-check-input" type="checkbox" ' + (isDone ? 'checked' : '') + ' onchange="window.toggleTaskDone(\'' + calEscapeAttr(taskIdVal) + '\', this.checked)" title="Đánh dấu hoàn thành">' +
             '</div>' +
           '</div>' +
           caseDetailsHtml +
-          '<div class="fw-medium text-dark mb-1 ' + (isDone ? 'text-decoration-line-through text-muted' : '') + '" style="font-size:13px;">' + calEscapeHtml(task.title) + '</div>' +
+          '<div class="fw-semibold text-dark mb-1 ' + (isDone ? 'text-decoration-line-through text-muted' : '') + '" style="font-size:14px; line-height:1.45;">' + calEscapeHtml(displayTitle) + '</div>' +
           (task.ghiChu ? '<div class="mb-2" style="font-size:12px; color:var(--ink-muted);">' + calEscapeHtml(task.ghiChu) + '</div>' : '') +
           '<div class="d-flex justify-content-end gap-1 pt-2 border-top mt-2" style="border-color:var(--line-subtle) !important;">' +
             (task.idVuAn && task.idVuAn !== 'GENERAL'
-              ? '<button type="button" class="btn-ui btn-ui-accent" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="window.openDraftingModal(\'' + calEscapeAttr(task.idVuAn) + '\', { trieuTapDate: \'' + datePart + '\', trieuTapTime: \'' + timeStr + '\', noiDungThem: \'' + calEscapeAttr(task.title || '') + '\' })">Soạn văn bản</button>' +
-                '<button type="button" class="btn-ui" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="window.moChiTiet(\'' + calEscapeAttr(task.idVuAn) + '\')">Mở hồ sơ</button>'
+              ? '<button type="button" class="btn-ui btn-ui-accent btn-ui-sm" onclick="window.openDraftingModal(\'' + calEscapeAttr(task.idVuAn) + '\', { trieuTapDate: \'' + datePart + '\', trieuTapTime: \'' + timeStr + '\', noiDungThem: \'' + calEscapeAttr(task.title || '') + '\' })">Soạn văn bản</button>' +
+                '<button type="button" class="btn-ui btn-ui-sm" onclick="window.moChiTiet(\'' + calEscapeAttr(task.idVuAn) + '\')">Mở hồ sơ</button>'
               : '') +
-            '<button type="button" class="btn-ui" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="window.openEditCalendarEventModal(\'' + calEscapeAttr(taskIdVal) + '\')">Sửa</button>' +
-            '<button type="button" class="btn-ui btn-ui-danger" style="height:26px !important; min-height:26px !important; font-size:11px !important;" onclick="window.deleteCalendarEvent(\'' + calEscapeAttr(taskIdVal) + '\')">Xóa</button>' +
+            '<button type="button" class="btn-ui btn-ui-sm" onclick="window.openEditCalendarEventModal(\'' + calEscapeAttr(taskIdVal) + '\')">Sửa</button>' +
+            '<button type="button" class="btn-ui btn-ui-danger btn-ui-sm" onclick="window.deleteCalendarEvent(\'' + calEscapeAttr(taskIdVal) + '\')">Xóa</button>' +
           '</div>' +
         '</div>';
     });
@@ -895,13 +937,13 @@
     }).slice(0, 10);
 
     if (matched.length === 0) {
-      dropdown.innerHTML = '<div class="p-3 text-center" style="font-size:12px; color:var(--ink-muted);">Không tìm thấy hồ sơ phù hợp.</div>';
+      dropdown.innerHTML = '<div class="p-3 text-center" style="font-size:13px; color:var(--ink-muted);">Không tìm thấy hồ sơ phù hợp.</div>';
     } else {
       dropdown.innerHTML = matched.map(function(c) {
         var pSummary = c.duongSuText || c.partiesSummary || (c.nguyenDon ? c.nguyenDon + ' - ' + c.biDon : '');
         return '<div class="case-search-item" onclick="window.selectCaseForCal(\'' + calEscapeAttr(c.id) + '\', \'' + calEscapeAttr(c.soTL || '') + '\', \'' + calEscapeAttr(c.quanHe || '') + '\')">' +
           '<div class="fw-semibold text-dark">' + calEscapeHtml(c.soTL || 'Hồ sơ') + ' · <span class="fw-normal">' + calEscapeHtml(c.quanHe || '') + '</span></div>' +
-          '<div style="font-size:11px; color:var(--ink-muted);">' + calEscapeHtml(pSummary) + '</div>' +
+          '<div style="font-size:12px; color:var(--ink-muted);">' + calEscapeHtml(pSummary) + '</div>' +
         '</div>';
       }).join('');
     }
@@ -927,20 +969,24 @@
     var idVuAn = document.getElementById('cal_selected_idVuAn').value || 'GENERAL';
     var ngay = document.getElementById('cal_modal_ngay').value;
     var gio = document.getElementById('cal_modal_gio').value;
-    var noiDung = document.getElementById('cal_modal_noiDung').value.trim();
+    var rawNoiDung = document.getElementById('cal_modal_noiDung').value.trim();
     var ghiChu = document.getElementById('cal_modal_ghiChu').value.trim();
 
-    if (!ngay || !noiDung) {
+    if (!ngay || !rawNoiDung) {
       AppUI.showToast('Vui lòng nhập ngày và nội dung công việc.', 'error');
       return;
     }
 
+    var anObj = (idVuAn !== 'GENERAL') ? (window.G_An || window.G_Cases || []).find(function(c) { return c.id === idVuAn; }) : null;
+    var finalNoiDung = (idVuAn !== 'GENERAL') ? formatCaseScheduleTitle(rawNoiDung, idVuAn, anObj ? anObj.soTL : '') : rawNoiDung;
+
     var payload = {
       idLich: editingIdLich || '',
       idVuAn: idVuAn,
+      soTL: anObj ? (anObj.soTL || '') : '',
       ngay: ngay,
       gio: gio,
-      noiDung: noiDung,
+      noiDung: finalNoiDung,
       ghiChu: ghiChu
     };
 
@@ -953,7 +999,7 @@
         AppUI.showToast(editingIdLich ? 'Đã cập nhật lịch.' : 'Đã lưu lịch công tác.', 'success');
         window.loadSchedule();
         if (isDraftNext && idVuAn !== 'GENERAL') {
-          window.openDraftingModal(idVuAn, { trieuTapDate: ngay, trieuTapTime: gio, noiDungThem: noiDung });
+          window.openDraftingModal(idVuAn, { trieuTapDate: ngay, trieuTapTime: gio, noiDungThem: rawNoiDung });
         }
       } else {
         AppUI.showToast('Lỗi: ' + (res ? res.error : 'Không thể lưu'), 'error');

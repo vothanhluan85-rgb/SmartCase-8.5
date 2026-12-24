@@ -153,9 +153,9 @@
 
   .search-inline {
     position: relative;
-    flex: 1 1 210px;
-    max-width: 280px;
-    min-width: 170px;
+    flex: 1 1 200px;
+    max-width: 270px;
+    min-width: 160px;
   }
   .search-inline .svg-ico-search {
     position: absolute;
@@ -262,7 +262,7 @@
     flex: 1;
     overflow: auto;
     background: #ffffff;
-    padding-bottom: 56px;
+    padding-bottom: 64px;
   }
   #list-data .fw-semibold { font-size: 14px !important; font-weight: 600 !important; }
   #list-data .fw-medium { font-size: 14px !important; font-weight: 500 !important; }
@@ -278,7 +278,7 @@
   #list-data .micro-flag { font-size: 11px !important; padding: 2px 7px !important; }
   #list-data .party-prefix { font-size: 11px !important; font-weight: 600 !important; }
 
-  /* 5. THANH CHỌN HÀNG LOẠT NỔI (PHẲNG, ĐỒNG BỘ NỀN TRẮNG) */
+  /* 5. THANH CHỌN HÀNG LOẠT NỔI (PHẲNG, ĐỒNG BỘ NỀN TRẮNG VỚI SỔ ĐƠN) */
   .bulk-floating-bar {
     position: fixed;
     bottom: 24px;
@@ -293,7 +293,7 @@
     box-shadow: var(--shadow-float);
     display: none;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     animation: bulkPopIn 0.18s var(--ease-ui) forwards;
   }
   .bulk-floating-bar.is-visible { display: flex; }
@@ -301,32 +301,6 @@
     from { opacity: 0; transform: translate(-50%, 14px); }
     to   { opacity: 1; transform: translate(-50%, 0); }
   }
-  .bulk-floating-btn-cancel {
-    height: 28px;
-    min-height: 28px;
-    padding: 0 10px;
-    border-radius: 6px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ink-secondary);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .bulk-floating-btn-cancel:hover { background: var(--surface-hover); color: var(--ink-primary); }
-  .bulk-floating-btn-del {
-    height: 28px;
-    min-height: 28px;
-    padding: 0 10px;
-    border-radius: 6px;
-    border: 1px solid var(--danger-line);
-    background: transparent;
-    color: var(--danger);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .bulk-floating-btn-del:hover { background: var(--danger-soft); }
 
   @media (max-width: 1280px) {
     .list-toolbar { flex-wrap: wrap; }
@@ -433,7 +407,7 @@
     <div class="tb-left">
       <div class="search-inline">
         <svg class="svg-ico svg-ico-sm svg-ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" id="txtSearchMain" class="form-control" placeholder="Tìm số thụ lý, đương sự, quan hệ..." oninput="window.handleMainSearchInput(this)">
+        <input type="text" id="txtSearchMain" class="form-control" placeholder="Tìm số thụ lý, đương sự, quan hệ..." oninput="window.handleMainSearchInput(this)" autocomplete="off">
         <button type="button" id="btn-clear-main-search" class="search-clear-btn" onclick="window.clearMainSearchInput()" title="Xóa từ khóa">
           <svg class="svg-ico svg-ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -452,12 +426,12 @@
         <svg class="svg-ico svg-ico-xs" style="color: var(--ink-muted); margin-right: 2px; pointer-events: none;" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
 
-      <select id="filter-loaiAn" class="form-select tb-select" style="width: 158px;" onchange="window.setFilter('loaiAn', this.value, event)">
+      <select id="filter-loaiAn" class="form-select tb-select" style="width: 152px;" onchange="window.setFilter('loaiAn', this.value, event)">
         <option value="ALL">Tất cả loại án</option>
         <option value="1. Hình sự">1. Hình sự</option>
         <option value="2. Dân sự">2. Dân sự</option>
         <option value="3. Hôn nhân">3. Hôn nhân &amp; GĐ</option>
-        <option value="4. Kinh doanh thương mại">4. Kinh doanh TM</option>
+        <option value="4. Kinh doanh">4. Kinh doanh TM</option>
         <option value="5. Lao động">5. Lao động</option>
         <option value="6. Hành chính">6. Hành chính</option>
         <option value="7. Việc dân sự">7. Việc dân sự</option>
@@ -469,10 +443,18 @@
         <option value="BAN_AN">Bản án sơ thẩm</option>
         <option value="THOA_THUAN">CN sự thỏa thuận</option>
         <option value="THUAN_TINH">Thuận tình ly hôn</option>
+        <option value="VIEC_DAN_SU">QĐ giải quyết việc DS</option>
         <option value="DINH_CHI">Đình chỉ</option>
+        <option value="TRA_HO_SO">Trả hồ sơ ĐTBS</option>
         <option value="CHUYEN_AN">Chuyển án</option>
+        <option value="NHAP_VU">Nhập vụ án</option>
         <option value="HGDT_THANH">HGĐT thành</option>
         <option value="HGDT_KHONG_THANH">HGĐT không thành</option>
+      </select>
+
+      <!-- Sẵn sàng cho chế độ Quản lý đơn vị Cấp 1 ở Giai đoạn 2 -->
+      <select id="filter-thamPhan" class="form-select tb-select d-none" style="width: 156px;" onchange="window.setFilter('thamPhan', this.value, event)">
+        <option value="ALL">Tất cả Thẩm phán</option>
       </select>
 
       <button type="button" class="btn-ui btn-ui-icon" onclick="window.clearAllFilters()" title="Đặt lại toàn bộ bộ lọc">
@@ -539,8 +521,8 @@
       Đã chọn <b class="tabular-nums" id="bulk-selected-count">0</b> hồ sơ
     </span>
     <div class="d-flex align-items-center gap-2">
-      <button type="button" class="bulk-floating-btn-cancel" onclick="window.clearBulkSelection()">Bỏ chọn</button>
-      <button type="button" class="bulk-floating-btn-del" onclick="window.deleteSelectedCases()">Xóa đã chọn</button>
+      <button type="button" class="btn-ui btn-ui-sm" onclick="window.clearBulkSelection()">Bỏ chọn</button>
+      <button type="button" class="btn-ui btn-danger btn-ui-sm" onclick="window.deleteSelectedCases()">Xóa đã chọn</button>
     </div>
   </div>
 
@@ -586,7 +568,7 @@
   };
 
   window.triggerSafeExcelExport = function() {
-    var fn = window.exportFilteredToExcel || window.exportCasesToExcel || window.exportToExcel || window.exportExcel || window.xuatExcelDanhSach || window.xuatExcel;
+    var fn = window.xuatExcelDanhSachAn || window.exportFilteredToExcel || window.exportCasesToExcel || window.exportToExcel || window.exportExcel || window.xuatExcelDanhSach || window.xuatExcel;
     if (typeof fn === 'function') { fn(); return; }
     if (typeof XLSX === 'undefined') { AppUI.showToast('Thư viện xuất Excel chưa sẵn sàng.', 'error'); return; }
     var list = window.G_FilteredCases || [];

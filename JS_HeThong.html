@@ -23,7 +23,7 @@ try {
   });
 } catch (e) {}
 
-window.G_Filter = { keyword: "", category: "ALL", start: "", end: "", loaiAn: "ALL", ketQua: "ALL" };
+window.G_Filter = { keyword: "", category: "ALL", start: "", end: "", loaiAn: "ALL", ketQua: "ALL", thamPhan: "ALL" };
 window.G_FilterDon = { keyword: "", start: "", end: "" };
 
 window.currentCaseId = null;
@@ -143,7 +143,7 @@ window.standardizeResolutionAbbr = function(raw) {
   if (sLow.includes("tra ho so") || sLow.includes("dieu tra bo sung")) return "Trả HS ĐTBS";
   if (sLow.includes("gia han")) return "Gia hạn";
   if (sLow.includes("tiep tuc")) return "Tiếp tục giải quyết";
-  if (sLow.includes("chuyen ho so") || sLow.includes("chuyen vu an")) return "Chuyển hồ sơ";
+  if (sLow.includes("chuyen ho so") || sLow.includes("chuyen vu an") || sLow.includes("chuyen an")) return "Chuyển hồ sơ";
   if (sLow.includes("nhap vu an") || sLow.includes("nhap vu viec")) return "Nhập vụ án";
   if (sLow.includes("viec dan su") || sLow.includes("giai quyet viec")) return "QĐGQ-VDS";
 
@@ -450,12 +450,9 @@ window.forceCleanupModals = function() {
 };
 
 // =========================================================================
-// 5. ĐỊNH DẠNG PHẢN HỒI & HÀNH ĐỘNG CHO TRỢ LÝ AI (DÙNG CHUNG TRONG HỒ SƠ & KẾ HOẠCH)
+// 5. ĐỊNH DẠNG PHẢN HỒI & HÀNH ĐỘNG CHO TRỢ LÝ AI
 // =========================================================================
 
-// Điều hướng tương thích nếu còn nơi gọi toggleCopilotChat():
-// - Đang mở chi tiết vụ án -> bật tab Trợ lý AI ngay bên phải hồ sơ
-// - Đang ở ngoài -> mở màn hình Kế hoạch & Tiến độ
 window.toggleCopilotChat = function() {
   var detailView = document.getElementById("view-detail");
   if (detailView && detailView.style.display === "block" && typeof window.switchCaseSideTab === "function") {
@@ -545,8 +542,6 @@ window.handleCopilotAction = function(fnName, p1, p2) {
     window.openTemplateFolder();
   } else if (fnName === "openDetailDrive" && typeof window.openDetailDrive === "function") {
     window.openDetailDrive();
-  } else if (fnName === "copyDataForQLTA" && typeof window.copyDataForQLTA === "function") {
-    window.copyDataForQLTA();
   } else if (fnName === "moModalThemMoi" && typeof window.moModalThemMoi === "function") {
     window.moModalThemMoi();
   } else if (fnName === "chuyenDonSangThuLy" && typeof window.chuyenDonSangThuLy === "function") {
@@ -720,11 +715,14 @@ window.clearAllFilters = window.resetFilter = function() {
   var ketQuaSelect = document.getElementById("filter-ketQua");
   if (ketQuaSelect) ketQuaSelect.value = "ALL";
 
+  var tpSelect = document.getElementById("filter-thamPhan");
+  if (tpSelect) tpSelect.value = "ALL";
+
   var startDate = getStatisticalStartDate();
   if (document.getElementById("filter-start")) document.getElementById("filter-start").value = startDate;
   if (document.getElementById("filter-end")) document.getElementById("filter-end").value = "";
 
-  window.G_Filter = { keyword: "", category: "ALL", start: startDate, end: "", loaiAn: "ALL", ketQua: "ALL" };
+  window.G_Filter = { keyword: "", category: "ALL", start: startDate, end: "", loaiAn: "ALL", ketQua: "ALL", thamPhan: "ALL" };
   window.setFilter("category", "ALL");
 };
 
@@ -967,6 +965,21 @@ function getCaseTbodyElement() {
          document.querySelector("#view-list tbody");
 }
 
+function matchKetQuaFilter(filterKetQua, kqLower, isHGDT, isDone) {
+  if (!filterKetQua || filterKetQua === "ALL") return true;
+  if (filterKetQua === "BAN_AN") return kqLower.includes("ban an") || kqLower.includes("xet xu") || kqLower.includes("tuyen an");
+  if (filterKetQua === "THOA_THUAN") return (kqLower.includes("thoa thuan") || kqLower.includes("qdcntt") || kqLower.includes("qđcntt") || kqLower.includes("hoa giai thanh")) && !kqLower.includes("thuan tinh") && !isHGDT;
+  if (filterKetQua === "THUAN_TINH") return kqLower.includes("thuan tinh") || kqLower.includes("ttlh") || kqLower.includes("qdcnttlh") || kqLower.includes("qđcnttlh");
+  if (filterKetQua === "DINH_CHI") return kqLower.includes("dinh chi") && !kqLower.includes("tam dinh chi");
+  if (filterKetQua === "TRA_HO_SO") return kqLower.includes("tra ho so") || kqLower.includes("dieu tra bo sung") || kqLower.includes("dtbs");
+  if (filterKetQua === "VIEC_DAN_SU") return kqLower.includes("giai quyet viec") || kqLower.includes("viec dan su") || kqLower.includes("vds") || kqLower.includes("qdgq-vds");
+  if (filterKetQua === "CHUYEN_DI" || filterKetQua === "CHUYEN_AN") return kqLower.includes("chuyen ho so") || kqLower.includes("chuyen vu an") || kqLower.includes("chuyen di") || kqLower.includes("chuyen an");
+  if (filterKetQua === "NHAP_VU") return kqLower.includes("nhap vu an") || kqLower.includes("nhap vu viec") || kqLower.includes("nhap vu");
+  if (filterKetQua === "HGDT_THANH") return isHGDT && isDone && !kqLower.includes("khong thanh");
+  if (filterKetQua === "HGDT_KHONG_THANH") return isHGDT && (kqLower.includes("khong thanh") || kqLower.includes("khong hoa giai"));
+  return true;
+}
+
 window.loadCaseList = function(isForceRefresh) {
   if (window.G_An && window.G_An.length > 0 && !isForceRefresh) { window.runFilterEngine(); return; }
 
@@ -987,6 +1000,10 @@ window.loadCaseList = function(isForceRefresh) {
 
       window.requestAnimationFrame(function() {
         window.runFilterEngine();
+        var plannerEl = document.getElementById("view-planner");
+        if (plannerEl && plannerEl.style.display === "block" && typeof window.loadPlannerView === "function") {
+          window.loadPlannerView();
+        }
       });
     })
     .withFailureHandler(function(err) {
@@ -1021,7 +1038,11 @@ window.runFilterEngine = function() {
   var filterKetQua = ketQuaSelect ? ketQuaSelect.value : (window.G_Filter.ketQua || "ALL");
   window.G_Filter.ketQua = filterKetQua;
 
-  if (filterLoaiAn === "HGĐT" || String(filterLoaiAn).toLowerCase().includes("hòa giải")) {
+  var tpSelect = document.getElementById("filter-thamPhan");
+  var filterThamPhan = (tpSelect && !tpSelect.classList.contains("d-none") && tpSelect.value) ? tpSelect.value : (window.G_Filter.thamPhan || "ALL");
+  window.G_Filter.thamPhan = filterThamPhan;
+
+  if (filterLoaiAn === "HGĐT" || String(filterLoaiAn).toLowerCase().includes("hòa giải") || filterKetQua === "HGDT_THANH" || filterKetQua === "HGDT_KHONG_THANH") {
     currentCat = "HGDT";
   }
 
@@ -1043,12 +1064,20 @@ window.runFilterEngine = function() {
     "DINH_CHI": "Đình chỉ",
     "TRA_HO_SO": "Trả HS ĐTBS",
     "VIEC_DAN_SU": "Việc dân sự",
+    "CHUYEN_AN": "Chuyển án",
     "CHUYEN_DI": "Chuyển đi",
-    "NHAP_VU": "Nhập vụ án"
+    "NHAP_VU": "Nhập vụ án",
+    "HGDT_THANH": "HGĐT thành",
+    "HGDT_KHONG_THANH": "HGĐT không thành"
   };
 
   for (var j = 0; j < window.G_An.length; j++) {
     var an = window.G_An[j];
+
+    if (filterThamPhan && filterThamPhan !== "ALL") {
+      if (String(an.thamPhan || "").toLowerCase() !== String(filterThamPhan).toLowerCase()) continue;
+    }
+
     var isHGDT = checkIsHGDT(an);
 
     var kqRaw = String(an.ketQuaGiaiQuyet || "").trim();
@@ -1074,36 +1103,14 @@ window.runFilterEngine = function() {
 
     if (isHGDT) {
       cHGDT_Total++;
-      if (isDone) cHGDT_Success++;
+      if (isDone && !kqLower.includes("khong thanh")) cHGDT_Success++;
     } else {
       if (acceptedTime < sTime) cuChuyenSang++;
       else thuLyMoi++;
 
       if (isDone) {
         cFinishedTotal++;
-
-        var isMatchFilteredResult = false;
-        if (filterKetQua === "ALL") {
-          isMatchFilteredResult = true;
-        } else if (filterKetQua === "BAN_AN") {
-          isMatchFilteredResult = kqLower.includes("ban an") || kqLower.includes("xet xu") || kqLower.includes("tuyen an");
-        } else if (filterKetQua === "THOA_THUAN") {
-          isMatchFilteredResult = (kqLower.includes("thoa thuan") || kqLower.includes("qdcntt") || kqLower.includes("qđcntt") || kqLower.includes("hoa giai thanh")) && !kqLower.includes("thuan tinh");
-        } else if (filterKetQua === "THUAN_TINH") {
-          isMatchFilteredResult = kqLower.includes("thuan tinh") || kqLower.includes("ttlh") || kqLower.includes("qdcnttlh") || kqLower.includes("qđcnttlh");
-        } else if (filterKetQua === "DINH_CHI") {
-          isMatchFilteredResult = kqLower.includes("dinh chi") && !kqLower.includes("tam dinh chi");
-        } else if (filterKetQua === "TRA_HO_SO") {
-          isMatchFilteredResult = kqLower.includes("tra ho so") || kqLower.includes("dieu tra bo sung") || kqLower.includes("dtbs");
-        } else if (filterKetQua === "VIEC_DAN_SU") {
-          isMatchFilteredResult = kqLower.includes("giai quyet viec") || kqLower.includes("viec dan su") || kqLower.includes("vds") || kqLower.includes("qdgq-vds");
-        } else if (filterKetQua === "CHUYEN_DI") {
-          isMatchFilteredResult = kqLower.includes("chuyen ho so") || kqLower.includes("chuyen vu an") || kqLower.includes("chuyen di");
-        } else if (filterKetQua === "NHAP_VU") {
-          isMatchFilteredResult = kqLower.includes("nhap vu an") || kqLower.includes("nhap vu viec") || kqLower.includes("nhap vu");
-        }
-
-        if (isMatchFilteredResult) cFinishedFiltered++;
+        if (matchKetQuaFilter(filterKetQua, kqLower, isHGDT, isDone)) cFinishedFiltered++;
       } else {
         cPending++;
         if (an.liveStatus === "Tạm đình chỉ" || an.trangThai === "Tạm đình chỉ") {
@@ -1127,19 +1134,7 @@ window.runFilterEngine = function() {
       }
     }
 
-    if (filterKetQua && filterKetQua !== "ALL") {
-      var matchKq = false;
-      if (filterKetQua === "BAN_AN") matchKq = kqLower.includes("ban an") || kqLower.includes("xet xu") || kqLower.includes("tuyen an");
-      else if (filterKetQua === "THOA_THUAN") matchKq = (kqLower.includes("thoa thuan") || kqLower.includes("qdcntt") || kqLower.includes("qđcntt") || kqLower.includes("hoa giai thanh")) && !kqLower.includes("thuan tinh");
-      else if (filterKetQua === "THUAN_TINH") matchKq = kqLower.includes("thuan tinh") || kqLower.includes("ttlh") || kqLower.includes("qdcnttlh") || kqLower.includes("qđcnttlh");
-      else if (filterKetQua === "DINH_CHI") matchKq = kqLower.includes("dinh chi") && !kqLower.includes("tam dinh chi");
-      else if (filterKetQua === "TRA_HO_SO") matchKq = kqLower.includes("tra ho so") || kqLower.includes("dieu tra bo sung") || kqLower.includes("dtbs");
-      else if (filterKetQua === "VIEC_DAN_SU") matchKq = kqLower.includes("giai quyet viec") || kqLower.includes("viec dan su") || kqLower.includes("vds") || kqLower.includes("qdgq-vds");
-      else if (filterKetQua === "CHUYEN_DI") matchKq = kqLower.includes("chuyen ho so") || kqLower.includes("chuyen vu an") || kqLower.includes("chuyen di");
-      else if (filterKetQua === "NHAP_VU") matchKq = kqLower.includes("nhap vu an") || kqLower.includes("nhap vu viec") || kqLower.includes("nhap vu");
-
-      if (!matchKq) continue;
-    }
+    if (!matchKetQuaFilter(filterKetQua, kqLower, isHGDT, isDone)) continue;
 
     var passCat = false;
     if (currentCat === "HGDT") {
@@ -1504,7 +1499,7 @@ window.loadBacklogItems = function() {
         : "";
 
       html +=
-        '<div class="d-flex align-items-center justify-content-between p-3 bg-white border rounded animate-fadeIn" style="border-color:var(--line) !important;" id="backlog-row-' + idx + '">' +
+        '<div class="d-flex align-items-center justify-content-between p-3 bg-white border rounded animate-fadeIn" style="border-color:var(--line-solid) !important;" id="backlog-row-' + idx + '">' +
           '<div class="overflow-hidden me-3">' +
             '<div class="d-flex align-items-center gap-2 mb-1">' +
               '<span class="micro-flag micro-flag-danger">' + escapeHtmlText(item.timeLabel) + "</span>" +
@@ -1576,7 +1571,7 @@ window.openBacklogModal = function() {
 window.cycleWarningCases = window.executeCurrentReminderAction;
 
 // =========================================================================
-// 11. HIỂN THỊ BẢNG SỔ THỤ LÝ (GỌN, SẮC NÉT, BỎ ICON MẮT THỪA)
+// 11. HIỂN THỊ BẢNG SỔ THỤ LÝ (GIỮ NGUYÊN NHÃN CHƯA QLTA ĐẾN KHI XÁC NHẬN)
 // =========================================================================
 
 function renderCaseTable(data) {
@@ -1630,8 +1625,8 @@ function renderCaseTable(data) {
       }
 
       var qltaTag = (an.qltaStatus !== "Xong")
-        ? '<span class="micro-flag micro-flag-danger" onclick="event.stopPropagation(); window.updateSystemTag(\'' + escapeHtmlAttr(an.id) + '\', \'QLTA\')" title="Đánh dấu đã nhập QLTA">Chưa QLTA</span>'
-        : '<span class="micro-flag micro-flag-ok">QLTA</span>';
+        ? '<span class="micro-flag micro-flag-danger" onclick="event.stopPropagation(); window.updateSystemTag(\'' + escapeHtmlAttr(an.id) + '\', \'QLTA\')" title="Bấm để xác nhận đã nhập vào QLTA">Chưa QLTA</span>'
+        : "";
 
       var cbTag = (an.liveStatus === "Đã giải quyết" && an.congBoStatus !== "Đã đăng")
         ? '<span class="micro-flag micro-flag-warn" onclick="event.stopPropagation(); window.updateSystemTag(\'' + escapeHtmlAttr(an.id) + '\', \'CONGBO\')" title="Đánh dấu đã công bố">Chưa CB</span>'
@@ -1660,7 +1655,7 @@ function renderCaseTable(data) {
             '<input type="checkbox" class="form-check-input case-select-checkbox" data-id="' + safeId + '">' +
           "</td>" +
           "<td>" +
-            '<div class="fw-semibold tabular-nums text-truncate" style="font-size:13.5px; color:var(--ink-primary);" title="' + safeSoTL + '">' + escapeHtmlText(an.soTL) + "</div>" +
+            '<div class="fw-semibold tabular-nums text-truncate" style="font-size:14px; color:var(--ink-primary);" title="' + safeSoTL + '">' + escapeHtmlText(an.soTL) + "</div>" +
             '<div class="d-flex align-items-center gap-1 mt-1 flex-wrap">' +
               '<span class="tabular-nums me-1" style="font-size:12px; color:var(--ink-muted);">' + dateVN(an.rawDate) + "</span>" +
               qltaTag + cbTag +
@@ -1669,7 +1664,7 @@ function renderCaseTable(data) {
           "<td>" +
             '<div class="d-flex align-items-center overflow-hidden" title="' + escapeHtmlAttr(ndClean) + '">' +
               '<span class="party-prefix is-lead">' + (isVhn ? "YC1" : "NĐ") + "</span>" +
-              '<span class="fw-semibold text-truncate" style="font-size:13.5px; color:var(--ink-primary);">' + escapeHtmlText(ndClean) + "</span>" +
+              '<span class="fw-semibold text-truncate" style="font-size:14px; color:var(--ink-primary);">' + escapeHtmlText(ndClean) + "</span>" +
             "</div>" +
             '<div class="d-flex align-items-center overflow-hidden mt-1" title="' + escapeHtmlAttr(bdClean) + '">' +
               '<span class="party-prefix">' + (isVhn ? "YC2" : "BĐ") + "</span>" +
@@ -1677,7 +1672,7 @@ function renderCaseTable(data) {
             "</div>" +
           "</td>" +
           "<td>" +
-            '<div class="fw-medium text-truncate" style="font-size:13.5px; color:var(--ink-primary);" title="' + escapeHtmlAttr(an.quanHe) + '">' + escapeHtmlText(an.quanHe) + "</div>" +
+            '<div class="fw-medium text-truncate" style="font-size:14px; color:var(--ink-primary);" title="' + escapeHtmlAttr(an.quanHe) + '">' + escapeHtmlText(an.quanHe) + "</div>" +
             '<div class="text-truncate mt-1" style="font-size:12px; color:var(--ink-muted);">' + escapeHtmlText(an.loaiAn) + "</div>" +
           "</td>" +
           "<td>" + statusContent + "</td>" +
@@ -1701,7 +1696,7 @@ function renderCaseTable(data) {
 window.updateSystemTag = function(idVuAn, type) {
   var title = type === "QLTA" ? "Xác nhận QLTA" : "Xác nhận công bố";
   var msg = type === "QLTA"
-    ? "Đánh dấu hồ sơ này đã nhập trên phần mềm QLTA?"
+    ? "Xác nhận hồ sơ này đã nhập trên phần mềm QLTA?"
     : "Đánh dấu hồ sơ này đã công bố trên Cổng thông tin điện tử?";
 
   AppUI.confirm(title, msg, "primary", function() {
@@ -1758,8 +1753,11 @@ function buildExcelExportFileName() {
       "DINH_CHI": "Dinh_chi",
       "TRA_HO_SO": "Tra_HS_DTBS",
       "VIEC_DAN_SU": "Viec_dan_su",
+      "CHUYEN_AN": "Chuyen_an",
       "CHUYEN_DI": "Chuyen_di",
-      "NHAP_VU": "Nhap_vu"
+      "NHAP_VU": "Nhap_vu",
+      "HGDT_THANH": "HGDT_thanh",
+      "HGDT_KHONG_THANH": "HGDT_khong_thanh"
     };
     parts.push(kqMap[f.ketQua] || f.ketQua);
   }
@@ -1877,6 +1875,10 @@ window.onload = function() {
       .withSuccessHandler(function(events) {
         window.G_LichTrinh = events || [];
         if (window.G_An && window.G_An.length > 0) window.runFilterEngine();
+        var plannerEl = document.getElementById("view-planner");
+        if (plannerEl && plannerEl.style.display === "block" && typeof window.loadPlannerView === "function") {
+          window.loadPlannerView();
+        }
       })
       .withFailureHandler(function(err) {
         console.warn("Lỗi tải lịch trình:", err);
@@ -1890,6 +1892,10 @@ window.onload = function() {
         var viewDon = document.getElementById("view-danh-sach-don");
         if (viewDon && viewDon.style.display === "block" && typeof window.runFilterDonEngine === "function") {
           window.runFilterDonEngine();
+        }
+        var plannerEl = document.getElementById("view-planner");
+        if (plannerEl && plannerEl.style.display === "block" && typeof window.loadPlannerView === "function") {
+          window.loadPlannerView();
         }
       })
       .withFailureHandler(function(err) {

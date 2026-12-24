@@ -109,6 +109,58 @@ function nvGetFileSvgIcon(name, mime) {
   return '<svg class="svg-ico flex-shrink-0" style="color:var(--ink-secondary);" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
 }
 
+function nvGetShortPartyLastName(fullName) {
+  if (!fullName) return "";
+  var clean = String(fullName).trim()
+    .replace(/^(ông\/bà|ông|bà|anh|chị|tổ chức|công ty|ngân hàng|ubnd)\s+/i, "")
+    .replace(/\(.*?\)/g, "")
+    .trim();
+  var firstParty = clean.split(/[;,]/)[0].trim();
+  var words = firstParty.split(/\s+/);
+  return words[words.length - 1] || "";
+}
+
+function nvGetShortActionVerb(title) {
+  var t = String(title || "").toLowerCase();
+  if (t.includes("hòa giải")) return "Hòa giải";
+  if (t.includes("đối thoại")) return "Đối thoại";
+  if (t.includes("đo vẽ") || t.includes("thẩm định") || t.includes("định giá")) return "Thẩm định";
+  if (t.includes("triệu tập")) return "Triệu tập";
+  if (t.includes("lấy lời khai") || t.includes("bản tự khai")) return "Lấy lời khai";
+  if (t.includes("đối chất")) return "Đối chất";
+  if (t.includes("xét xử") || t.includes("phiên tòa")) return "Xét xử";
+  if (t.includes("tuyên án")) return "Tuyên án";
+  if (t.includes("tống đạt")) return "Tống đạt";
+  return "";
+}
+
+function nvFormatCaseScheduleTitle(rawAction, idVuAn) {
+  var cleanAction = String(rawAction || "").replace(/^\[.*?\]\s*/, "").trim();
+  if (!idVuAn || idVuAn === "GENERAL") return cleanAction;
+  var an = (window.G_An || window.G_Cases || []).find(function(c) { return c.id === idVuAn; });
+  if (!an) return cleanAction;
+
+  var ndRaw = an.nguyenDon || "";
+  var bdRaw = an.biDon || "";
+  if (!bdRaw && ndRaw && ndRaw.includes(",")) {
+    var parts = ndRaw.split(",");
+    ndRaw = parts[0].trim();
+    bdRaw = parts.slice(1).join(",").trim();
+  }
+  var p1 = nvGetShortPartyLastName(ndRaw);
+  var p2 = nvGetShortPartyLastName(bdRaw);
+  var partyStr = p1 && p2 ? (p1 + " – " + p2) : p1;
+  if (!partyStr) return cleanAction;
+
+  var low = cleanAction.toLowerCase();
+  if (low.includes(p1.toLowerCase()) && (!p2 || low.includes(p2.toLowerCase()))) return cleanAction;
+
+  var soShort = String(an.soTL || "").split("/")[0].replace(/\D/g, "").trim();
+  var verb = nvGetShortActionVerb(cleanAction);
+  if (verb) return verb + " vụ " + partyStr + (soShort ? (" (" + soShort + ")") : "");
+  return cleanAction + " · " + partyStr + (soShort ? (" (" + soShort + ")") : "");
+}
+
 // =========================================================================
 // 1. NHẬN DIỆN VAI TRÒ TỐ TỤNG THEO NGÀNH ÁN
 // =========================================================================
@@ -260,10 +312,10 @@ window.handleIngestedEvidenceResult = function(res, fileName) {
         '<div class="small-label mb-2">1. Bổ sung thông tin đương sự đã có (' + existingPartyUpdates.length + ")</div>" +
         '<div class="d-flex flex-column gap-2">' +
           existingPartyUpdates.map(function(item, idx) {
-            return '<div class="p-3 bg-white border rounded" style="border-color:var(--line) !important;">' +
+            return '<div class="p-3 bg-white border rounded" style="border-color:var(--line-solid) !important;">' +
               '<div class="form-check m-0 d-flex align-items-center gap-2">' +
                 '<input class="form-check-input check-update-existing m-0" type="checkbox" id="chk_exist_' + idx + '" checked data-idx="' + idx + '">' +
-                '<label class="form-check-label fw-semibold text-dark" for="chk_exist_' + idx + '" style="cursor:pointer; font-size:13.5px;">' + nvEscapeHtml(item.hoTen) + "</label>" +
+                '<label class="form-check-label fw-semibold text-dark" for="chk_exist_' + idx + '" style="cursor:pointer; font-size:14px;">' + nvEscapeHtml(item.hoTen) + "</label>" +
               "</div>" +
               '<div class="mt-1 ps-4" style="font-size:13px; color:var(--success);">Bổ sung: ' + item.changesText + "</div>" +
             "</div>";
@@ -289,15 +341,15 @@ window.handleIngestedEvidenceResult = function(res, fileName) {
             var selLC = currentRole.includes("làm chứng") ? "selected" : "";
             var selLQ = (!selND && !selBD && !selYC && !selLC) ? "selected" : "";
 
-            return '<div class="p-3 bg-white border rounded" style="border-color:var(--line) !important;">' +
+            return '<div class="p-3 bg-white border rounded" style="border-color:var(--line-solid) !important;">' +
               '<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">' +
                 '<div class="form-check m-0 d-flex align-items-center gap-2">' +
                   '<input class="form-check-input check-add-new-party m-0" type="checkbox" id="chk_new_' + i + '" checked data-idx="' + i + '">' +
-                  '<label class="form-check-label fw-semibold text-dark" for="chk_new_' + i + '" style="cursor:pointer; font-size:13.5px;">' + nvEscapeHtml(safeXh + " " + safeName) + "</label>" +
+                  '<label class="form-check-label fw-semibold text-dark" for="chk_new_' + i + '" style="cursor:pointer; font-size:14px;">' + nvEscapeHtml(safeXh + " " + safeName) + "</label>" +
                 "</div>" +
                 '<div class="d-flex align-items-center gap-2">' +
                   '<span style="font-size:12px; color:var(--ink-secondary);">Tư cách:</span>' +
-                  '<select class="form-select select-new-role" id="select_role_' + i + '" style="width:auto; min-height:30px; height:30px; font-size:12.5px;">' +
+                  '<select class="form-select select-new-role" id="select_role_' + i + '" style="width:auto; min-height:30px; height:30px; font-size:13px;">' +
                     '<option value="Nguyên đơn" ' + selND + ">Nguyên đơn</option>" +
                     '<option value="Bị đơn" ' + selBD + ">Bị đơn</option>" +
                     '<option value="Người yêu cầu" ' + selYC + ">Người yêu cầu</option>" +
@@ -306,7 +358,7 @@ window.handleIngestedEvidenceResult = function(res, fileName) {
                   "</select>" +
                 "</div>" +
               "</div>" +
-              '<div class="row g-2 ps-4" style="font-size:12.5px; color:var(--ink-muted);">' +
+              '<div class="row g-2 ps-4" style="font-size:13px; color:var(--ink-muted);">' +
                 '<div class="col-md-3">Năm sinh: ' + nvEscapeHtml(p.namSinh || "---") + "</div>" +
                 '<div class="col-md-6">Địa chỉ: ' + nvEscapeHtml(p.diaChi || "Chưa rõ") + "</div>" +
                 '<div class="col-md-3">CCCD: ' + nvEscapeHtml(p.cccd || "---") + "</div>" +
@@ -338,7 +390,7 @@ window.handleIngestedEvidenceResult = function(res, fileName) {
             '<button type="button" class="btn-ui" data-bs-dismiss="modal" onclick="window.executeApplyEvidenceCanvasV85(\'STATEMENT_ONLY\', [], [])">Chỉ nạp nội dung (bỏ qua đương sự)</button>' +
             '<div class="d-flex gap-2">' +
               '<button type="button" class="btn-ui" data-bs-dismiss="modal">Hủy</button>' +
-              '<button type="button" class="btn btn-primary" id="btn_confirm_evidence_unified">Xác nhận cập nhật</button>' +
+              '<button type="button" class="btn-ui btn-ui-primary" id="btn_confirm_evidence_unified">Xác nhận cập nhật</button>' +
             "</div>" +
           "</div>" +
         "</div>" +
@@ -690,8 +742,21 @@ window.moChiTiet = function(idAn) {
   window.partyDirtyOnEdit = false;
 
   if (window.partyAutoSaveTimer) { clearTimeout(window.partyAutoSaveTimer); window.partyAutoSaveTimer = null; }
+  if (window.caseVarSaveTimer) { clearTimeout(window.caseVarSaveTimer); window.caseVarSaveTimer = null; }
+  if (window.openCanvasAutoSaveTimer) { clearTimeout(window.openCanvasAutoSaveTimer); window.openCanvasAutoSaveTimer = null; }
+
   var ind = document.getElementById("party_editor_autosave_indicator");
   if (ind) ind.innerHTML = "";
+  var canvasInd = document.getElementById("open_canvas_autosave_indicator");
+  if (canvasInd) canvasInd.innerHTML = "";
+
+  // Xóa trắng ngay vùng ghi chú và các ô dữ liệu để tránh nháy dữ liệu của vụ án trước
+  var ta = document.getElementById("case_free_narrative_text");
+  if (ta) ta.value = "";
+  var fBox = document.getElementById("det-files");
+  if (fBox) fBox.innerHTML = '<div class="ui-empty">Đang tải danh sách tệp...</div>';
+  var tlBox = document.getElementById("det-timeline-list");
+  if (tlBox) tlBox.innerHTML = '<div class="ui-empty">Đang tải tiến trình...</div>';
 
   var caseFromRAM = (window.G_Cases || window.G_An) ? (window.G_Cases || window.G_An).find(function(c) { return c.id === idAn; }) : null;
 
@@ -776,13 +841,20 @@ window.moChiTiet = function(idAn) {
         window.renderCaseAIChatForCurrent();
       }
 
-      if (res.info && res.info.folderUrl) {
-        var btnDrive = document.getElementById("btn-open-drive");
+      var btnDrive = document.getElementById("btn-open-drive");
+      if (res.info && res.info.folderUrl && res.info.folderUrl.includes("http")) {
         if (btnDrive) {
           btnDrive.setAttribute("data-url", res.info.folderUrl);
           btnDrive.classList.remove("disabled");
         }
         window.refreshDetailFiles();
+      } else {
+        if (btnDrive) {
+          btnDrive.setAttribute("data-url", "");
+          btnDrive.classList.add("disabled");
+        }
+        var fBoxEmpty = document.getElementById("det-files");
+        if (fBoxEmpty) fBoxEmpty.innerHTML = '<div class="ui-empty">Hồ sơ chưa liên kết thư mục Drive.</div>';
       }
 
       window.loadCaseTimeline(idAn);
@@ -885,7 +957,7 @@ window.deleteTimelineEvent = function(idLich) {
 };
 
 // =========================================================================
-// 4. THÀNH PHẦN ĐƯƠNG SỰ — PHÂN CẤP RÕ, MÀU CHỈ THỊ TRẦM, XÓA ĐƯỢC MỌI DÒNG
+// 4. THÀNH PHẦN ĐƯƠNG SỰ
 // =========================================================================
 
 window.loadCaseToPartyState = function(dsList, loaiAnOpt, quanHeOpt) {
@@ -1085,12 +1157,11 @@ window.renderPartyEditor = function() {
   var quanHe = window.currentCaseData && window.currentCaseData.info ? window.currentCaseData.info.quanHe : "";
   var rolesInfo = window.getProceduralRoleInfo(loaiAn, quanHe);
 
-  // Bảng màu chỉ thị đối tượng trầm, trang nhã — tách biệt rõ mà không lòe loẹt
   var roleConfigs = [
-    { key: "nd", title: rolesInfo.ndTitle, color: "#1d4ed8", dot: "#1d4ed8" }, // Xanh lam tư pháp
-    { key: "bd", title: rolesInfo.bdTitle, color: "#9f1239", dot: "#9f1239" }, // Đỏ đô trầm (không trùng đỏ quá hạn)
-    { key: "lq", title: "Người có quyền lợi, nghĩa vụ liên quan", color: "#9a4a06", dot: "#b45309" }, // Hổ phách trầm
-    { key: "lc", title: "Người làm chứng", color: "#15803d", dot: "#15803d" }  // Xanh lục trầm
+    { key: "nd", title: rolesInfo.ndTitle, color: "#1d4ed8", dot: "#1d4ed8" },
+    { key: "bd", title: rolesInfo.bdTitle, color: "#9f1239", dot: "#9f1239" },
+    { key: "lq", title: "Người có quyền lợi, nghĩa vụ liên quan", color: "#9a4a06", dot: "#b45309" },
+    { key: "lc", title: "Người làm chứng", color: "#15803d", dot: "#15803d" }
   ];
 
   var closeOnEnter = 'onkeydown="if(event.key===\'Enter\'){event.preventDefault(); window.closeAllPartyEditors();}"';
@@ -1159,7 +1230,6 @@ window.renderPartyEditor = function() {
             '<input type="text" class="pf-w-addr" placeholder="' + (isPhapNhan ? "Nhập địa chỉ trụ sở..." : "Nhập địa chỉ cư trú...") + '" value="' + nvEscapeAttr(m.address || "") + '" ' + closeOnEnter + ' oninput="window.updatePartyField(\'' + group.roleKey + '\',\'' + m.id + '\',\'address\',this.value)">'
           : '<span style="font-size:12.5px; color:var(--ink-muted); flex:1;">Đang dùng chung địa chỉ với cả nhóm bên dưới.</span>';
 
-        // LUÔN hiện nút Xóa cho mọi đương sự (kể cả khi chỉ có 1 người trong Người liên quan / Người làm chứng)
         var deleteLabel = (memberCount === 1) ? "Xóa khỏi nhóm" : "Xóa người này";
 
         html +=
@@ -1172,7 +1242,6 @@ window.renderPartyEditor = function() {
             "</div>" +
           "</div>";
       } else {
-        // CHẾ ĐỘ XEM: Tên nổi bật (14px đậm #0b1220), thông tin phụ nét thường dịu hơn (13.5px #334155)
         var xhText = !isPhapNhan ? ((m.title && m.title !== "Ông/Bà" ? m.title : "Ông/bà") + " ") : "";
         var hasName = Boolean(m.name && m.name.trim());
         var nameHtml = hasName
@@ -1185,10 +1254,10 @@ window.renderPartyEditor = function() {
         }
         line1Text += ";";
 
-        var linesHtml = '<div style="font-size:13.5px; line-height:1.58; color:#334155; font-weight:400;">' + line1Text + "</div>";
+        var linesHtml = '<div style="font-size:14px; line-height:1.58; color:#334155; font-weight:400;">' + line1Text + "</div>";
 
         if (!group.sameAddress && m.address && String(m.address).trim()) {
-          linesHtml += '<div style="font-size:13.5px; line-height:1.54; color:#334155; font-weight:400;">Địa chỉ: ' + nvEscapeHtml(String(m.address).trim()) + ".</div>";
+          linesHtml += '<div style="font-size:14px; line-height:1.54; color:#334155; font-weight:400;">Địa chỉ: ' + nvEscapeHtml(String(m.address).trim()) + ".</div>";
         }
 
         var contactParts = [];
@@ -1198,7 +1267,7 @@ window.renderPartyEditor = function() {
           contactParts.push("Số CCCD: " + nvEscapeHtml(String(m.idCard).trim()));
         }
         if (contactParts.length > 0) {
-          linesHtml += '<div style="font-size:13.5px; line-height:1.54; color:#334155; font-weight:400;" class="tabular-nums">' + contactParts.join("; ") + ".</div>";
+          linesHtml += '<div style="font-size:14px; line-height:1.54; color:#334155; font-weight:400;" class="tabular-nums">' + contactParts.join("; ") + ".</div>";
         }
 
         html +=
@@ -1689,12 +1758,15 @@ window.saveTask = function(callbackAfterSave) {
   var idAn = document.getElementById("task_vuAn").getAttribute("data-id") || "GENERAL";
   var ngay = document.getElementById("task_ngay").value;
   var gio = document.getElementById("task_gio").value;
-  var noiDung = document.getElementById("task_noidung").value.trim();
+  var rawNoiDung = document.getElementById("task_noidung").value.trim();
 
-  if (!ngay || !gio || !noiDung) {
+  if (!ngay || !gio || !rawNoiDung) {
     AppUI.alert("Thiếu thông tin", "Vui lòng chọn ngày, giờ và nhập nội dung công việc.");
     return;
   }
+
+  var noiDung = (idAn !== "GENERAL") ? nvFormatCaseScheduleTitle(rawNoiDung, idAn) : rawNoiDung;
+  var anObj = (idAn !== "GENERAL") ? (window.G_An || window.G_Cases || []).find(function(c) { return c.id === idAn; }) : null;
 
   var modalEl = document.getElementById("modalLich");
   var editingIdLich = (modalEl ? modalEl.getAttribute("data-editing-id-lich") : null) || window.currentEditingTaskId;
@@ -1702,6 +1774,7 @@ window.saveTask = function(callbackAfterSave) {
   var payload = {
     idLich: editingIdLich || "",
     idVuAn: idAn,
+    soTL: anObj ? (anObj.soTL || "") : "",
     ngay: ngay,
     gio: gio,
     noiDung: noiDung
@@ -1720,6 +1793,9 @@ window.saveTask = function(callbackAfterSave) {
           item.start = ngay + "T" + gio + ":00";
           item.idVuAn = idAn;
         }
+      } else if (res.eventObj) {
+        window.G_LichTrinh = window.G_LichTrinh || [];
+        window.G_LichTrinh.push(res.eventObj);
       }
 
       if (modalEl) {
@@ -1736,7 +1812,7 @@ window.saveTask = function(callbackAfterSave) {
         window.loadCaseTimeline(idAn);
       }
       if (typeof callbackAfterSave === "function") {
-        callbackAfterSave(idAn, ngay, gio, noiDung);
+        callbackAfterSave(idAn, ngay, gio, rawNoiDung);
       }
     } else {
       AppUI.showToast("Lỗi: " + (res ? res.error : "Không thể lưu"), "error");
@@ -2119,18 +2195,8 @@ window.doActualMailMergePostflight = function() {
       .withSuccessHandler(function(res) {
         isMergingDocument = false;
         if (res && res.success) {
-          if (payload.trieuTapDate && payload.trieuTapTime) {
-            var evTitle = payload.autoEventTitle || ("[" + (anInfo.soTL || "") + "] " + (payload.noiDungThem || "Làm việc"));
-            google.script.run.api_LuuLichMoi_Logic({
-              idVuAn: payload.idVuAn,
-              soTL: anInfo.soTL,
-              ngay: payload.trieuTapDate,
-              gio: payload.trieuTapTime,
-              noiDung: evTitle,
-              ghiChu: payload.diaDiemLamViec || "Trụ sở Tòa án"
-            });
-          }
-
+          // 6_VanBan.gs (api_RunMailMergeV3_Logic) đã tự động ghi lịch với tiêu đề tên đương sự rút gọn;
+          // không gọi đè api_LuuLichMoi_Logic từ client nữa để tránh mất tên đương sự trên Google Calendar mobile.
           if (payload.reminderDays > 0) {
             google.script.run.api_LuuLichNhacNho_Logic({
               idVuAn: payload.idVuAn,
@@ -2138,6 +2204,15 @@ window.doActualMailMergePostflight = function() {
               days: payload.reminderDays,
               noiDung: payload.reminderText
             });
+          }
+
+          if (payload.trieuTapDate || payload.reminderDays > 0) {
+            google.script.run.withSuccessHandler(function(events) {
+              if (Array.isArray(events)) {
+                window.G_LichTrinh = events;
+                if (typeof window.runFilterEngine === "function") window.runFilterEngine();
+              }
+            }).api_LayLichTrinhCongTac();
           }
 
           if (payload.isFormalPromulgation) {
@@ -2178,11 +2253,11 @@ window.doActualMailMergePostflight = function() {
             var shortTitle = (dashIdx !== -1) ? rawName.substring(0, dashIdx).trim() : rawName;
 
             var docxBtn = f.docxUrl
-              ? '<a href="' + nvEscapeAttr(f.docxUrl) + '" target="_blank" class="btn-ui btn-ui-sm" style="height:24px !important; min-height:24px !important; padding:0 8px !important; font-size:11.5px !important;" title="Tải tệp Word (.docx)">.docx</a>'
+              ? '<a href="' + nvEscapeAttr(f.docxUrl) + '" target="_blank" class="btn-ui btn-ui-sm" style="height:24px !important; min-height:24px !important; padding:0 8px !important; font-size:12px !important;" title="Tải tệp Word (.docx)">.docx</a>'
               : "";
 
-            return '<div style="display:flex; align-items:center; justify-content:space-between; padding:5px 8px; background:var(--surface-subtle); border:1px solid var(--line); border-radius:6px; gap:8px;">' +
-              '<a href="' + nvEscapeAttr(f.url) + '" target="_blank" style="font-size:12.5px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1;" title="' + nvEscapeAttr(f.name) + '">' + nvEscapeHtml(shortTitle) + "</a>" +
+            return '<div style="display:flex; align-items:center; justify-content:space-between; padding:5px 8px; background:var(--surface-subtle); border:1px solid var(--line-solid); border-radius:6px; gap:8px;">' +
+              '<a href="' + nvEscapeAttr(f.url) + '" target="_blank" style="font-size:13px; font-weight:600; color:var(--accent); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1;" title="' + nvEscapeAttr(f.name) + '">' + nvEscapeHtml(shortTitle) + "</a>" +
               docxBtn +
             "</div>";
           }).join("");
@@ -2246,6 +2321,8 @@ window.executeMailMergeV3 = function() {
   var noiDungThem = document.getElementById("ext_noiDung").value.trim() || "Làm rõ một số vấn đề liên quan đến vụ án";
   var extXhThuKy = document.getElementById("ext_xhThuKy") ? document.getElementById("ext_xhThuKy").value : "";
   var extTenThuKy = document.getElementById("ext_tenThuKy") ? document.getElementById("ext_tenThuKy").value : "";
+  var extNguoiNhan = document.getElementById("ext_nguoiNhan") ? document.getElementById("ext_nguoiNhan").value.trim() : "";
+  var extDiaChiNhan = document.getElementById("ext_diaChiNhan") ? document.getElementById("ext_diaChiNhan").value.trim() : "";
 
   var reminderDays = 0, reminderText = "";
   var isStatusChanger = false, changerType = "";
@@ -2310,6 +2387,8 @@ window.executeMailMergeV3 = function() {
     trieuTapTime: extGio,
     diaDiemLamViec: extDiaDiem || "Trụ sở Tòa án",
     noiDungThem: noiDungThem,
+    nguoiNhan: extNguoiNhan,
+    diaChiNhan: extDiaChiNhan,
     soPhatHanh: soPhatHanh,
     xhThuKy: extXhThuKy,
     tenThuKy: extTenThuKy,
@@ -2347,7 +2426,7 @@ window.executeMailMergeV3 = function() {
 };
 
 // =========================================================================
-// 7. THỤ LÝ MỚI, RÀ SOÁT ĐƯƠNG SỰ, KẾT QUẢ & QLTA
+// 7. THỤ LÝ MỚI, RÀ SOÁT ĐƯƠNG SỰ, KẾT QUẢ & XÓA HỒ SƠ
 // =========================================================================
 
 window.handleCaseTypeChangeV3 = function() {
@@ -2554,7 +2633,7 @@ window.addPartyRowV3 = function(type, showDel, presetData) {
 
   var div = document.createElement("div");
   div.className = "party-row-v3 position-relative p-3 mb-2 border rounded bg-white animate-fadeIn";
-  div.style.borderColor = "var(--line)";
+  div.style.borderColor = "var(--line-solid)";
 
   var xh = presetData ? (presetData.xungHo || "Ông/Bà") : "Ông/Bà";
   var hoTen = presetData ? (presetData.hoTen || "") : "";
@@ -2755,7 +2834,7 @@ window.openWizardCapNhatDuongSu = function() {
           ? '<span class="micro-flag micro-flag-ok">Đầy đủ thông tin</span>'
           : '<span class="micro-flag micro-flag-warn">Thiếu: ' + nvEscapeHtml(p.missingFields.join(", ")) + "</span>";
 
-        return '<div class="border rounded p-3 wizard-party-row bg-white" style="border-color:var(--line) !important;" data-hoten="' + nvEscapeAttr(p.hoTen) + '" data-tucach="' + nvEscapeAttr(p.tuCach) + '">' +
+        return '<div class="border rounded p-3 wizard-party-row bg-white" style="border-color:var(--line-solid) !important;" data-hoten="' + nvEscapeAttr(p.hoTen) + '" data-tucach="' + nvEscapeAttr(p.tuCach) + '">' +
           '<div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom flex-wrap gap-2" style="border-color:var(--line-subtle) !important;">' +
             '<div class="d-flex align-items-center gap-2">' +
               '<span class="micro-flag micro-flag-info">' + nvEscapeHtml(p.tuCach) + "</span>" +
@@ -3035,48 +3114,6 @@ window.submitEditCase = function(isAutoSave) {
       if (!isAutoSave) AppUI.showToast("Lỗi: " + err.message, "error");
     })
     .api_CapNhatThongTinAn(payload);
-};
-
-window.copyDataForQLTA = function(idAn) {
-  var id = idAn || (window.currentCaseData ? window.currentCaseData.info.id : null);
-  if (!id) return AppUI.alert("Thông báo", "Vui lòng mở một hồ sơ trước khi sao chép.");
-
-  var c = (window.G_Cases || window.G_An || []).find(function(x) { return x.id === id; });
-  if (!c) return;
-
-  var dsList = (window.currentCaseData && window.currentCaseData.info && window.currentCaseData.info.id === id)
-    ? window.currentCaseData.ds
-    : (c.chiTietDuongSu || []);
-
-  var ndList = [], bdList = [], lqList = [];
-  dsList.forEach(function(d) {
-    var tc = String(d.tuCach || "").toLowerCase();
-    var text = d.hoTen + " (" + (d.namSinh || "Chưa rõ NS") + ", " + (d.diaChi || "Chưa rõ ĐC") + ")";
-    if (tc.includes("nguyên đơn") || tc.includes("khởi kiện") || tc.includes("yêu cầu") || tc.includes("bị hại")) ndList.push(text);
-    else if (tc.includes("bị đơn") || tc.includes("bị cáo") || tc.includes("bị kiện")) bdList.push(text);
-    else lqList.push(text);
-  });
-
-  var qltaText = "THÔNG TIN VỤ ÁN (NHẬP LIỆU QLTA)\n" +
-    "--------------------------------------------------\n" +
-    "Số thụ lý: " + c.soTL + "\n" +
-    "Ngày thụ lý: " + c.ngayTL + "\n" +
-    "Loại án: " + c.loaiAn + "\n" +
-    "Quan hệ pháp luật: " + c.quanHe + "\n" +
-    "Hạn giải quyết: " + c.hanGQ + "\n" +
-    "Trạng thái: " + (c.liveStatus || c.trangThai) + "\n" +
-    "Kết quả giải quyết: " + (c.ketQuaGiaiQuyet ? c.ketQuaGiaiQuyet.replace(/\n/g, " - ") : "Chưa có") + "\n\n" +
-    "ĐƯƠNG SỰ:\n" +
-    "- Bên khởi kiện / Yêu cầu: " + (ndList.join("; ") || "Chưa có") + "\n" +
-    "- Bên bị kiện / Bị yêu cầu: " + (bdList.join("; ") || "Chưa có") + "\n" +
-    "- Người liên quan: " + (lqList.join("; ") || "Không có") + "\n" +
-    "--------------------------------------------------";
-
-  navigator.clipboard.writeText(qltaText).then(function() {
-    AppUI.showToast("Đã sao chép thông tin nhập liệu QLTA.", "success");
-  }).catch(function(err) {
-    AppUI.alert("Lỗi sao chép", err.message);
-  });
 };
 
 window.confirmDeleteCase = function() {

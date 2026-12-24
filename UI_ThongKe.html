@@ -1,18 +1,21 @@
 <!--
   =========================================================================
   HỆ THỐNG HỖ TRỢ GIẢI QUYẾT ÁN
-  TỆP: UI_ThongKe.html — Báo cáo thống kê khoa học (Cân đối · Ma trận · SVG)
+  TỆP: UI_ThongKe.html — Báo cáo thống kê (IBM Plex Sans · Phẳng · Ma trận)
   =========================================================================
 -->
 
 <style>
+  #view-stats {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
   .tk-sheet {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - var(--header-height) - 16px);
+    min-height: calc(100vh - var(--header-height) - (var(--shell-gap, 8px) * 2) - 2px);
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
     overflow: hidden;
   }
 
@@ -23,20 +26,21 @@
     justify-content: space-between;
     gap: 12px;
     padding: 10px 16px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-solid);
     background: #ffffff;
     flex-wrap: wrap;
   }
   .tk-title {
-    font-size: 15px;
+    font-size: var(--fs-title);
     font-weight: 600;
     color: var(--ink-primary);
     margin: 0;
     line-height: 1.25;
   }
   .tk-subtitle {
-    font-size: 12px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
+    margin-top: 2px;
   }
 
   /* 2. THANH LỌC KỲ BÁO CÁO */
@@ -45,10 +49,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 0 14px 0 10px;
-    border-bottom: 1px solid var(--line);
+    padding: 0 16px 0 10px;
+    border-bottom: 1px solid var(--line-solid);
     background: var(--surface-subtle);
-    min-height: 40px;
+    min-height: 42px;
     flex-wrap: wrap;
   }
   .tk-tabs {
@@ -62,15 +66,15 @@
 
   .tk-capsule-btn {
     position: relative;
-    height: 40px !important;
-    min-height: 40px !important;
-    padding: 0 11px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 13px !important;
     border: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     color: var(--ink-secondary) !important;
     font-family: var(--font-ui) !important;
-    font-size: 12px !important;
+    font-size: var(--fs-ui) !important;
     font-weight: 500 !important;
     white-space: nowrap;
     cursor: pointer;
@@ -93,34 +97,34 @@
   .tk-date-pair {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     background: #ffffff;
     height: var(--h-control);
-    padding: 0 6px;
+    padding: 0 7px;
     gap: 4px;
   }
-  .tk-date-pair:hover { border-color: var(--line-strong); }
+  .tk-date-pair:hover { border-color: #c5cdd9; }
   .tk-vn-date {
     position: relative;
     display: inline-flex;
     align-items: center;
     height: 26px;
-    padding: 0 5px;
-    border-radius: 4px;
+    padding: 0 6px;
+    border-radius: 5px;
     cursor: pointer;
   }
   .tk-vn-date:hover { background: var(--surface-hover); }
   .tk-vn-date-label {
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--fs-ui);
+    font-weight: 400;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
-    min-width: 68px;
+    min-width: 74px;
     text-align: center;
     white-space: nowrap;
   }
-  .tk-vn-date-label.is-empty { color: var(--ink-muted); font-weight: 400; }
+  .tk-vn-date-label.is-empty { color: var(--ink-placeholder); }
   .tk-vn-date-native {
     position: absolute;
     inset: 0;
@@ -136,14 +140,14 @@
   /* 3. TẦNG 1: PHƯƠNG TRÌNH CÂN ĐỐI THỤ LÝ – GIẢI QUYẾT */
   .tk-eq-strip {
     display: grid;
-    grid-template-columns: repeat(6, minmax(110px, 1fr));
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: repeat(6, minmax(120px, 1fr));
+    border-bottom: 1px solid var(--line-solid);
     background: #ffffff;
     overflow-x: auto;
   }
   .tk-eq-cell {
     position: relative;
-    padding: 12px 14px;
+    padding: 13px 16px;
     border-right: 1px solid var(--line-subtle);
     display: flex;
     flex-direction: column;
@@ -151,19 +155,19 @@
     gap: 2px;
   }
   .tk-eq-cell:last-child { border-right: none; }
-  .tk-eq-cell.is-focus { background: #fafbfd; }
+  .tk-eq-cell.is-focus { background: #f8faff; }
   .tk-eq-op {
     position: absolute;
-    left: -8px;
+    left: -9px;
     top: 50%;
     transform: translateY(-50%);
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 99px;
     background: #ffffff;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     color: var(--ink-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -171,21 +175,21 @@
     z-index: 2;
   }
   .tk-eq-label {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 500;
     color: var(--ink-secondary);
     white-space: nowrap;
   }
   .tk-eq-val {
-    font-size: 20px;
+    font-size: var(--fs-kpi);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.18;
     letter-spacing: -0.02em;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
   }
   .tk-eq-sub {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -193,7 +197,7 @@
 
   /* 4. TẦNG 2: BẢNG MA TRẬN 8 NGÀNH ÁN */
   .tk-matrix-section {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-solid);
   }
   .tk-sec-head {
     display: flex;
@@ -206,17 +210,17 @@
     flex-wrap: wrap;
   }
   .tk-sec-title {
-    font-size: 13px;
+    font-size: var(--fs-ui);
     font-weight: 600;
     color: var(--ink-primary);
     margin: 0;
   }
   .tk-sec-note {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
 
   .tk-matrix-wrap {
@@ -225,16 +229,16 @@
   .tk-matrix-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 760px;
-    font-size: 12px;
+    min-width: 780px;
+    font-size: var(--fs-data);
   }
   .tk-matrix-table th {
-    padding: 7px 10px;
-    font-size: 11px;
+    padding: 9px 12px;
+    font-size: var(--fs-ui);
     font-weight: 600;
     color: var(--ink-secondary);
     background: var(--surface-subtle);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-solid);
     text-align: right;
     white-space: nowrap;
   }
@@ -242,7 +246,7 @@
   .tk-matrix-table th:last-child { text-align: left; }
 
   .tk-matrix-table td {
-    padding: 8px 10px;
+    padding: 9px 12px;
     border-bottom: 1px solid var(--line-subtle);
     color: var(--ink-primary);
     text-align: right;
@@ -251,7 +255,7 @@
   }
   .tk-matrix-table td:first-child,
   .tk-matrix-table td:last-child { text-align: left; }
-  .tk-matrix-table tbody tr:hover td { background: #fafbfc; }
+  .tk-matrix-table tbody tr:hover td { background: #f7f9fc; }
 
   .tk-matrix-table tr.is-hgdt-row td {
     background: #fcfcfd;
@@ -260,7 +264,7 @@
   .tk-matrix-table tr.is-total-row td {
     background: var(--surface-subtle);
     font-weight: 600;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-solid);
     border-bottom: none;
   }
 
@@ -283,10 +287,10 @@
   .tk-seg-intime { background: #cbd5e1; height: 100%; }
   .tk-seg-overdue { background: #dc2626; height: 100%; }
   .tk-stack-pct {
-    min-width: 40px;
+    min-width: 44px;
     text-align: right;
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--fs-ui);
     color: var(--ink-primary);
   }
 
@@ -298,7 +302,7 @@
     min-height: 0;
   }
   .tk-bottom-left {
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--line-solid);
     display: flex;
     flex-direction: column;
   }
@@ -306,7 +310,7 @@
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr);
     gap: 16px;
-    padding: 14px 16px;
+    padding: 16px;
     align-items: center;
     flex: 1;
   }
@@ -326,14 +330,14 @@
     pointer-events: none;
   }
   .tk-donut-num {
-    font-size: 20px;
+    font-size: var(--fs-kpi);
     font-weight: 700;
     color: var(--ink-primary);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .tk-donut-sub {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
   }
 
@@ -342,8 +346,8 @@
     flex-direction: column;
   }
   .tk-right-block {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--line);
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line-solid);
   }
   .tk-right-block:last-child { border-bottom: none; }
 
@@ -351,9 +355,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: 7px 0;
     border-bottom: 1px solid var(--line-subtle);
-    font-size: 12px;
+    font-size: var(--fs-ui);
     gap: 8px;
   }
   .tk-kv-row:last-child { border-bottom: none; }
@@ -368,7 +372,7 @@
     font-weight: 400;
     color: var(--ink-muted);
     margin-left: 4px;
-    min-width: 44px;
+    min-width: 48px;
     display: inline-block;
     text-align: right;
   }
@@ -376,33 +380,34 @@
   .tk-don-summary-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-solid);
     border-radius: var(--r-sm);
     background: var(--surface-subtle);
     overflow: hidden;
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .tk-don-sum-cell {
-    padding: 8px 10px;
+    padding: 9px 10px;
     border-right: 1px solid var(--line-subtle);
     text-align: center;
   }
   .tk-don-sum-cell:last-child { border-right: none; }
   .tk-don-sum-num {
-    font-size: 16px;
+    font-size: var(--fs-title);
     font-weight: 600;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
-    line-height: 1.2;
+    line-height: 1.25;
   }
   .tk-don-sum-lbl {
-    font-size: 11px;
+    font-size: var(--fs-label);
     color: var(--ink-muted);
+    margin-top: 2px;
   }
 
   @media (max-width: 991.98px) {
     .tk-bottom-split { grid-template-columns: 1fr; }
-    .tk-bottom-left { border-right: none; border-bottom: 1px solid var(--line); }
+    .tk-bottom-left { border-right: none; border-bottom: 1px solid var(--line-solid); }
   }
   @media (max-width: 575.98px) {
     .tk-donut-grid { grid-template-columns: 1fr; }
@@ -421,7 +426,7 @@
     <div class="d-flex align-items-center gap-2 flex-wrap">
       <div class="form-check form-switch d-flex align-items-center gap-2 m-0 me-2">
         <input class="form-check-input m-0" type="checkbox" id="tk_toggle_include_hgdt" onchange="loadStatsPage()">
-        <label class="form-check-label" for="tk_toggle_include_hgdt" style="font-size: 12px; font-weight: 500; color: var(--ink-body); cursor: pointer;">
+        <label class="form-check-label" for="tk_toggle_include_hgdt" style="font-size: 13px; font-weight: 500; color: var(--ink-body); cursor: pointer;">
           Gộp án HGĐT vào tổng số liệu
         </label>
       </div>
@@ -450,7 +455,12 @@
       <button type="button" class="tk-capsule-btn" id="btn-filter-all" onclick="setStatsFilter('ALL', this)">Toàn bộ</button>
     </div>
 
-    <div class="d-flex align-items-center gap-1 py-1">
+    <div class="d-flex align-items-center gap-2 py-1 flex-wrap">
+      <!-- Sẵn sàng cho chế độ Quản lý đơn vị Cấp 1 ở Giai đoạn 2 -->
+      <select id="tk_filter_thamPhan" class="form-select d-none" style="width: 156px; height: var(--h-control); min-height: var(--h-control); font-size: 13px;" onchange="loadStatsPage()">
+        <option value="ALL">Tất cả Thẩm phán</option>
+      </select>
+
       <div class="tk-date-pair">
         <div class="tk-vn-date" onclick="window.openStatsDatePicker('tk_filter_start')">
           <span class="tk-vn-date-label is-empty" id="tk_start_vn">Từ ngày</span>
@@ -615,11 +625,11 @@
         </div>
 
         <div class="tk-kv-row">
-          <span class="tk-kv-name">Hòa giải thành trong tố tụng <span style="color: var(--ink-muted); font-size: 11px;">(DS, HNGĐ, KDTM, LĐ)</span></span>
+          <span class="tk-kv-name">Hòa giải thành trong tố tụng <span style="color: var(--ink-muted); font-size: 12px;">(DS, HNGĐ, KDTM, LĐ)</span></span>
           <span class="tk-kv-val" style="color: var(--success);" id="tk_hg_rate_totung">0% (0/0)</span>
         </div>
         <div class="tk-kv-row">
-          <span class="tk-kv-name">Thành theo Luật HGĐT <span style="color: var(--ink-muted); font-size: 11px;">(trên số đã kết thúc)</span></span>
+          <span class="tk-kv-name">Thành theo Luật HGĐT <span style="color: var(--ink-muted); font-size: 12px;">(trên số đã kết thúc)</span></span>
           <span class="tk-kv-val" style="color: var(--accent);" id="tk_hg_rate_hgdt">0% (0/0)</span>
         </div>
         <div class="tk-kv-row">
@@ -880,6 +890,14 @@
     var rawAnList = window.G_An || window.G_Cases || [];
     syncStatsFilterUI();
 
+    var tpSelect = document.getElementById('tk_filter_thamPhan');
+    var selectedTP = (tpSelect && !tpSelect.classList.contains('d-none')) ? tpSelect.value : 'ALL';
+    if (selectedTP && selectedTP !== 'ALL') {
+      rawAnList = rawAnList.filter(function(c) {
+        return String(c.thamPhan || '').toLowerCase() === selectedTP.toLowerCase();
+      });
+    }
+
     var isIncludeHGDT = document.getElementById('tk_toggle_include_hgdt') ? document.getElementById('tk_toggle_include_hgdt').checked : false;
     var filterObj = window.G_Filter || {};
     var startStr = document.getElementById('tk_filter_start') ? document.getElementById('tk_filter_start').value : (filterObj.start || '');
@@ -907,7 +925,6 @@
     var resCount_BanAn = 0, resCount_ThoaThuan = 0, resCount_ThuanTinh = 0;
     var resCount_DinhChi = 0, resCount_DinhChiDoanTu = 0, resCount_TraHoSo = 0, resCount_ViecDanSu = 0;
 
-    // Mẫu số hòa giải tố tụng (DS, HNGĐ, KDTM, LĐ đã giải quyết)
     var ttMediationEligibleDone = 0;
     var chuaQLTA = 0, chuaCB = 0;
 
@@ -936,7 +953,6 @@
         if (hasActualResult && kqDateTS && kqDateTS < sTime) return;
       }
 
-      // Xác định đúng 1 trong 8 ngành án
       var catKey = '2. Dân sự';
       if (isHGDT) catKey = '8. Hòa giải, đối thoại (Luật HGĐT)';
       else if (isCriminal) catKey = '1. Hình sự';
@@ -971,13 +987,11 @@
         else if (c.liveStatus === 'Tạm đình chỉ' || c.trangThai === 'Tạm đình chỉ') bucket.tdc++;
       }
 
-      // Kiểm soát QLTA / Công bố (trên các vụ thuộc phạm vi báo cáo)
       if (!isHGDT || isIncludeHGDT) {
         if (c.qltaStatus !== 'Xong') chuaQLTA++;
         if (isDone && c.congBoStatus !== 'Đã đăng') chuaCB++;
       }
 
-      // Phân loại kết quả giải quyết (bỏ HGĐT nếu không gộp, trừ thống kê riêng HGĐT)
       if (isDone && (!isHGDT || isIncludeHGDT)) {
         var isMediationGroup = (catKey === '2. Dân sự' || catKey === '3. Hôn nhân và gia đình' || catKey === '4. Kinh doanh thương mại' || catKey === '5. Lao động');
         if (isMediationGroup) ttMediationEligibleDone++;
@@ -997,7 +1011,6 @@
       }
     });
 
-    // Cộng tổng theo tùy chọn gộp HGĐT
     var activeKeys = isIncludeHGDT ? orderKeys : orderKeys.slice(0, 7);
     var totCu = 0, totMoi = 0, totChuyen = 0, totPhaiGQ = 0, totDone = 0, totPending = 0, totOverdue = 0, totSapHan = 0, totTDC = 0;
 
@@ -1033,7 +1046,6 @@
     setTxt('tk_quaHan', 'Quá hạn: ' + totOverdue);
     setTxt('tk_sapHan', 'Sắp hết: ' + totSapHan);
 
-    // Ma trận 8 ngành án
     var tbody = document.getElementById('tk_matrix_body');
     if (tbody) {
       var rowsHtml = orderKeys.map(function(k) {
@@ -1094,7 +1106,6 @@
       tbody.innerHTML = rowsHtml;
     }
 
-    // Donut & Bảng hình thức
     function fmtPct(cnt) {
       return totDone > 0 ? ('(' + ((cnt / totDone) * 100).toFixed(1) + '%)') : '(0.0%)';
     }
@@ -1119,7 +1130,6 @@
       { value: resCount_TraHoSo + resCount_ViecDanSu, color: '#cbd5e1' }
     ], totDone);
 
-    // Tỷ lệ hòa giải thành (đúng mẫu số khoa học)
     var ttMediated = resCount_ThoaThuan + resCount_ThuanTinh + resCount_DinhChiDoanTu;
     var rateTT = ttMediationEligibleDone > 0 ? ((ttMediated / ttMediationEligibleDone) * 100).toFixed(1) : '0.0';
     setTxt('tk_hg_rate_totung', rateTT + '% (' + ttMediated + '/' + ttMediationEligibleDone + ')');
@@ -1127,7 +1137,6 @@
     var hgdtBucket = cats['8. Hòa giải, đối thoại (Luật HGĐT)'];
     var hgdtDone = hgdtBucket.done;
     var rateHGDT = hgdtDone > 0 ? '100.0' : '0.0';
-    // Đếm chính xác số thành trong HGĐT đã xong
     var hgdtThanhCount = 0;
     rawAnList.forEach(function(c) {
       var laClean = tkRemoveAccents(String(c.loaiAn || '')).toLowerCase();
@@ -1146,15 +1155,18 @@
     var rateComb = combDen > 0 ? ((combNum / combDen) * 100).toFixed(1) : '0.0';
     setTxt('tk_lbl_tyle_hg_chung', rateComb + '% (' + combNum + '/' + combDen + ')');
 
-    // Kiểm soát thời hạn & tuân thủ
     setTxt('tk_row_quaHan', totOverdue);
     setTxt('tk_row_sapHan', totSapHan);
     setTxt('tk_row_tdc', totTDC);
     setTxt('tk_ctrl_qlta', chuaQLTA);
     setTxt('tk_ctrl_cb', chuaCB);
 
-    // Tóm tắt Sổ nhận đơn trong kỳ
     var donList = window.G_Don || [];
+    if (selectedTP && selectedTP !== 'ALL') {
+      donList = donList.filter(function(d) {
+        return String(d.thamPhan || '').toLowerCase() === selectedTP.toLowerCase();
+      });
+    }
     var donTong = 0, donChua = 0, donQuaHan = 0;
     donList.forEach(function(d) {
       if (isPeriodFilter && d.rawDate) {
@@ -1172,7 +1184,6 @@
     setTxt('tk_don_chua', donChua);
     setTxt('tk_don_quahan', donQuaHan);
 
-    // Lưu snapshot phục vụ xuất Excel
     window.TK_LAST_SNAPSHOT = {
       orderKeys: orderKeys,
       cats: cats,
